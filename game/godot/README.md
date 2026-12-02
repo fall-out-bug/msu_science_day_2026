@@ -1,0 +1,125 @@
+# Ночь открытий: приключение в обсерватории
+
+Настольная игра на Godot 4.7.2 Standard и GDScript. Вместе с Никой игрок
+находит галактики на карте, размечает снимки, исправляет старые метки,
+сравнивает результаты и собирает свою свёрточную сеть. После итоговой
+проверки можно исследовать звёздное небо. Управление мышью и клавиатурой.
+Прогресс хранится локально в `user://campaign.json`.
+
+## Подготовка и запуск
+
+Выполняйте команды из корня полного репозитория. Нужен
+[Godot 4.7.2 Standard][godot]. В примерах `godot` — исполняемый файл движка
+в `PATH`. На macOS можно подставить полный путь к
+`Godot.app/Contents/MacOS/Godot`. Для подготовки ресурсов нужны Python 3
+и `node` в `PATH`. Node читает исходные карточки открытий при подготовке
+атласа. Готовая игра работает офлайн и запускается без Python и Node.
+
+```sh
+python3 game/godot/prepare_assets.py
+python3 game/godot/prepare_sky.py
+godot --headless --path game/godot --editor --import
+godot --path game/godot
+```
+
+Скрипты собирают ресурсы из исходников репозитория. Научные данные
+попадают в `game/godot/assets/generated/`, атлас — в его подкаталог `sky/`.
+Ресурсы и кэш импорта `game/godot/.godot/` игнорируются Git. В чистой копии
+репозитория и после удаления этих каталогов повторите подготовку и импорт.
+
+## Проверки данных и игрового маршрута
+
+```sh
+python3 game/godot/check_data.py
+python3 game/godot/check_sky.py
+godot --headless --path game/godot --script res://check_campaign.gd
+godot --headless --path game/godot --script res://check_sky_scene.gd
+```
+
+Первые две команды заново собирают пакеты во временных каталогах и сверяют
+покрытие и содержимое с исходными данными. Две проверки Godot используют
+уже подготовленные и импортированные ресурсы.
+
+Проверки сцены подают события ввода на видимые элементы. Для каждого
+нового маршрута используйте свой файл сохранения. Пара `stop-map` и
+`resume-map` использует один файл и два отдельных запуска движка.
+Для проверки мышью нужен графический сеанс с окном 1280 × 720.
+Сценарий `resource-recovery` проверяет, что при отсутствии научного пакета
+или повреждении атласа игра показывает ошибку, а после восстановления
+файлов повторно читает их и открывает смену с прежним прогрессом.
+
+```sh
+checkpoints="$(mktemp -d)"
+godot --headless --path game/godot --script res://check_scene.gd -- keyboard --checkpoint="$checkpoints/keyboard.json"
+godot --path game/godot --script res://check_scene.gd -- mouse --checkpoint="$checkpoints/mouse.json"
+godot --headless --path game/godot --script res://check_scene.gd -- stop-map --checkpoint="$checkpoints/map.json"
+godot --headless --path game/godot --script res://check_scene.gd -- resume-map --checkpoint="$checkpoints/map.json"
+godot --headless --path game/godot --script res://check_scene.gd -- zero --checkpoint="$checkpoints/zero.json"
+godot --headless --path game/godot --script res://check_scene.gd -- resource-recovery --checkpoint="$checkpoints/resource-recovery.json"
+```
+
+## Экспорт PCK и приложения macOS
+
+После подготовки ресурсов и импорта экспортируйте PCK пресетом `macOS`.
+PCK содержит игру и данные. Для запуска нужен отдельный бинарник Godot
+4.7.2 Standard. Команда запуска переходит в каталог экспорта, чтобы
+проект из исходников не участвовал в запуске. [Командная строка Godot][cli]
+
+```sh
+build_dir="$(mktemp -d)"
+godot --headless --path game/godot --export-pack macOS "$build_dir/night-of-discoveries.pck"
+(cd "$build_dir" && godot --main-pack "$build_dir/night-of-discoveries.pck")
+```
+
+Для отдельного приложения установите официальные шаблоны экспорта
+Godot 4.7.2 Standard через `Editor → Manage Export Templates`. Затем
+выполните из корня репозитория в том же сеансе терминала. Приложение
+содержит свой движок и открывается из Finder или командой `open`.
+[Экспорт на macOS][macos]
+
+```sh
+godot --headless --path game/godot --export-release macOS "$build_dir/Night of Discoveries.app"
+open "$build_dir/Night of Discoveries.app"
+```
+
+PCK занимает около 135 МиБ. Его запуск проверен с заблокированной сетью.
+Приложение занимает около 300 МиБ. Локальный запуск проверен на Apple M4.
+У сборки отсутствуют действительная подпись приложения и нотарификация.
+Чтобы Gatekeeper разрешал обычное открытие скачанного приложения,
+его нужно подписать и нотарифицировать.
+
+Проверки кампании и карты прошли. Сценарии ввода проверены при 1280 × 720.
+Визуальная проверка N08 в четырёх разрешениях (1280 × 720, 1366 × 768,
+1440 × 900 и 1920 × 1080) ещё не пройдена. Она требует проверить переходы
+во времени, включая мерцание, скачки схемы, прокрутки и фокуса.
+[Критерии приёмки][design]
+
+## Научные данные и права
+
+Научный пакет содержит 15 снимков Hubble и 48 114 готовых результатов
+для 22 архитектур. Игра выбирает результат по схеме сети и семи изменяемым
+меткам вместо повторного обучения. В протоколе 9 обучающих, 3 проверочных
+и 3 итоговых снимка. Итоговый набор был известен из предыдущих опытов.
+[Таблица экспериментов][table] · [Протокол][protocol]
+
+В атласе 2 058 звёзд, линии восьми созвездий, 24 архивные галактики и
+19 историй открытий. У десяти историй есть точка на карте. Девять историй
+без точных координат вынесены в раздел «Открытия по всему небу».
+Генераторы сверяют SHA-256 исходных данных и сохраняют контрольные суммы,
+сведения о происхождении и условия использования материалов в пакетах.
+
+Архивные снимки ESA/Hubble и NASA из учебного набора используются по
+CC BY 4.0 с кредитом каждого кадра. Иллюстрации Ники и обсерватории
+созданы для Science Day с OpenAI image_gen и распространяются по
+CC BY 4.0 в пределах прав участников проекта. Для материалов атласа
+действуют условия, указанные в их источниках.
+[Лицензии и атрибуция][notices] · [Происхождение иллюстраций][art]
+
+[godot]: https://godotengine.org/download/archive/4.7.2-stable/
+[cli]: https://docs.godotengine.org/en/stable/tutorials/editor/command_line_tutorial.html
+[macos]: https://docs.godotengine.org/en/stable/tutorials/export/exporting_for_macos.html
+[design]: ../../docs/design-2026-10-09/night-of-discoveries.md#приёмка
+[table]: ../../designlab/galaxy-shift/experiments/cnn-label-correction/cnn-experiments.json
+[protocol]: ../../designlab/galaxy-shift/experiments/cnn-label-correction/protocol.json
+[notices]: ../../THIRD_PARTY_NOTICES.md
+[art]: ../../designlab/galaxy-shift/assets/art/ART-CREDITS.md

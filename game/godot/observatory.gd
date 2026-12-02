@@ -1,0 +1,1000 @@
+extends Control
+
+const Investigation = preload("res://investigation.gd")
+const LayerHandle = preload("res://layer_handle.gd")
+const SkyMap = preload("res://sky_map.tscn")
+const TITLE := "Ночь открытий: приключение в обсерватории"
+const INK := Color("#e8f1f8")
+const MUTED := Color("#acc2d6")
+const GOLD := Color("#ffd487")
+const TEAL := Color("#86e2d0")
+const PANEL := Color("#101d2eee")
+const DARK := Color("#091420")
+const EDITOR_STAGES := ["independent", "independent-observe", "complete"]
+
+
+class ClassSample:
+	extends Control
+
+	var kind := ""
+
+	func _draw() -> void:
+		var centre := size / 2.0
+		draw_set_transform(centre)
+		var ink := Color("#b7e5df")
+		match kind:
+			"smooth":
+				for radius in [10.0, 7.0, 4.0]:
+					draw_circle(Vector2.ZERO, radius, Color(ink, 0.3), true, -1.0, true)
+			"spiral":
+				for direction in [1.0, -1.0]:
+					var arm := PackedVector2Array()
+					for index in range(22):
+						var angle := index * 0.18
+						arm.append(Vector2.from_angle(angle) * (2.0 + index * 0.38) * direction)
+					draw_polyline(arm, ink, 1.8, true)
+			"edge_on":
+				draw_set_transform(centre, -0.24, Vector2(1.0, 0.27))
+				draw_circle(Vector2.ZERO, 12.0, ink, true, -1.0, true)
+
+
+var investigation := Investigation.new()
+var room: Control
+var room_actions: Control
+var computer: Button
+var room_message: Label
+var warning: Label
+var desk_photo: TextureRect
+var sky: Control
+var modal_shade: ColorRect
+var body: VBoxContainer
+var notice: Label
+var class_feedback: Label
+var label_progress: Label
+var station_next: Button
+var active_photo: TextureRect
+var photo_frame: Button
+var guide_photo: TextureRect
+var guide_credit: Label
+var guide_tabs: Array[Button] = []
+var guide_speech: Label
+var guide_scheme: Label
+var guide_fixed_stages: Label
+var guide_results: Label
+var guide_action: Button
+var guide_metrics: Button
+var finish: Button
+var camera_timer: Timer
+var guide_editor: VBoxContainer
+var depth_button: Button
+var add_batchnorm: Button
+var add_dropout: Button
+var editor_rows: Array[HBoxContainer] = []
+
+
+func _ready() -> void:
+	_load_game()
+
+
+func _load_game(previous: Control = null) -> void:
+	if previous != null:
+		remove_child(previous)
+		previous.queue_free()
+	var failure := investigation.load_catalog()
+	if not failure.is_empty():
+		var card := _card(self)
+		var panel := card.get_parent() as PanelContainer
+		panel.add_theme_stylebox_override("panel", _style(PANEL, TEAL, 1, 16, 24))
+		panel.position = Vector2(188, 155)
+		panel.size = Vector2(904, 360)
+		card.add_theme_constant_override("separation", 20)
+		card.add_child(_label("Не удалось загрузить материалы игры", 30, GOLD))
+		card.add_child(_label(failure, 22))
+		card.add_child(_label(Investigation.RESOURCE_HELP, 20))
+		var retry := _button("Повторить загрузку", _load_game.bind(panel))
+		card.add_child(retry)
+		retry.grab_focus()
+		return
+	investigation.restore_progress()
+	_build_room()
+	_show_room()
+
+
+func _build_room() -> void:
+	room = Control.new()
+	_fixed(self, room, Rect2(0, 0, 1280, 720))
+	var background := ColorRect.new()
+	background.color = DARK
+	_fixed(room, background, Rect2(0, 0, 1280, 720))
+	var art := _texture(Investigation.ROOM)
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	_fixed(room, art, Rect2(0, 86, 1280, 634))
+	_fixed(room, _label(TITLE, 30), Rect2(35, 18, 904, 57))
+
+	room_actions = Control.new()
+	_fixed(room, room_actions, Rect2(0, 0, 1280, 720))
+	var credits := _button("О проекте", _show_credits)
+	_fixed(room_actions, credits, Rect2(930, 20, 132, 45))
+	var reset := _button("Новая смена", _ask_restart)
+	_fixed(room_actions, reset, Rect2(1075, 20, 169, 45))
+
+	var speech := _card(room_actions).get_parent() as PanelContainer
+	speech.add_theme_stylebox_override(
+		"panel", _style(Color("#101e30f4"), Color("#548097"), 1, 14, 14)
+	)
+	var copy := speech.get_child(0) as VBoxContainer
+	copy.add_child(_label("Ника", 18, TEAL))
+	room_message = _label("", 20)
+	copy.add_child(room_message)
+	# The portrait is already painted into the room, next to the speech.
+	speech.position = Vector2(382, 247)
+	speech.size = Vector2(334, 172)
+	computer = _button("Помочь Нике", _open_current)
+	_fixed(room_actions, computer, Rect2(973, 336, 237, 51))
+	desk_photo = _texture("")
+	_fixed(room, desk_photo, Rect2(963, 154, 120, 110))
+	warning = _label("", 17, GOLD)
+	_fixed(room, warning, Rect2(28, 664, 1216, 48))
+
+
+func _show_room() -> void:
+	_drop_panel()
+	room.show()
+	room_actions.show()
+	warning.text = investigation.save_warning
+	var phase: String = investigation.campaign.state.phase
+	var resumed := phase == "intro" and investigation.view != Investigation.INTRO
+	if investigation.view == Investigation.INTRO:
+		room_message.text = (
+			"Привет, я Ника! Поможешь мне научить модель различать галактики? "
+			+ "Начнём за компьютером."
+		)
+		computer.text = "Помочь Нике"
+	elif resumed:
+		room_message.text = "Снимки и твои метки остались на столе. Продолжим?"
+		computer.text = "Продолжить смену"
+	else:
+		room_message.text = "Продолжим работу за компьютером."
+		computer.text = "Продолжить смену"
+	desk_photo.visible = not investigation.found_ids.is_empty()
+	if desk_photo.visible:
+		desk_photo.texture = _asset(investigation.photo(investigation.found_ids[-1]).file)
+	computer.grab_focus()
+
+
+func _open_current() -> void:
+	if investigation.view == Investigation.INTRO:
+		if not _perform("START"):
+			return
+		investigation.view = "briefing"
+		_checkpoint()
+	elif investigation.campaign.state.phase == "intro" and not _perform("RESUME"):
+		return
+	match investigation.view:
+		"map":
+			_open_map()
+		"free-sky":
+			_open_map(true)
+		"final":
+			_show_final()
+		"final-metrics", "final-metrics-detail":
+			_show_metrics(investigation.view == "final-metrics-detail")
+		"tutorial", "labels", "repair":
+			_show_station()
+		"workbench":
+			_show_workbench()
+		"metrics", "metrics-detail":
+			_show_metrics(investigation.view == "metrics-detail")
+		"review":
+			_show_review()
+		_:
+			_show_briefing()
+
+
+func _show_briefing() -> void:
+	_open_panel("Найдём галактики для нашей модели")
+	body.add_child(_label(Investigation.EUCLID_BRIEFING, 24))
+	body.add_child(_label("Источник · ESA: Euclid Galaxy Zoo и ZooBot", 17, MUTED))
+	var progress := investigation.found_ids.size()
+	var prompt := (
+		"Первый снимок — M85, в созвездии Волосы Вероники. "
+		+ "Найдём четыре галактики и сравним их форму."
+	)
+	if progress > 0:
+		prompt = (
+			"Собрано %d из %d снимков. Вернёмся к карте и закончим."
+			% [progress, investigation.task_ids.size()]
+		)
+	var ready := investigation.collection_complete()
+	if ready:
+		prompt = "Все четыре снимка собраны. Теперь разметим один пример вместе."
+	body.add_child(_label(prompt, 22, GOLD))
+	var next := _button(
+		"К рабочему столу" if ready else "Найти галактики на карте",
+		_begin_trial if ready else _open_map
+	)
+	body.add_child(next)
+	next.grab_focus()
+
+
+func _open_map(free := false) -> void:
+	_drop_panel()
+	room.hide()
+	investigation.view = "free-sky" if free else "map"
+	_checkpoint()
+	if is_instance_valid(sky) and sky.show_tasks != free:
+		sky.show()
+		return
+	if is_instance_valid(sky):
+		sky.queue_free()
+	sky = SkyMap.instantiate()
+	if free:
+		sky.set_script(Investigation.FreeSky)
+		sky.set("initial_camera", investigation.camera)
+		sky.connect("camera_moved", _remember_camera)
+		camera_timer = Timer.new()
+		camera_timer.one_shot = true
+		camera_timer.wait_time = 0.25
+		sky.add_child(camera_timer)
+		camera_timer.timeout.connect(_checkpoint)
+	else:
+		sky.set("task_ids", investigation.task_ids)
+		sky.set("found_ids", investigation.found_ids.duplicate())
+		sky.connect("target_collected", _record_target)
+	sky.set("show_tasks", not free)
+	sky.connect("closed", _close_map)
+	add_child(sky)
+
+
+func _remember_camera(position: Array) -> void:
+	investigation.camera = position
+	camera_timer.start()
+
+
+func _exit_tree() -> void:
+	if investigation.view == "free-sky" and investigation.campaign.state.get("phase") == "final":
+		investigation.save_progress()
+
+
+func _record_target(id: String) -> void:
+	if id in investigation.task_ids and id not in investigation.found_ids:
+		investigation.found_ids.append(id)
+		_checkpoint()
+
+
+func _close_map() -> void:
+	room.show()
+	if investigation.view == "free-sky":
+		camera_timer.stop()
+		_show_final()
+		return
+	investigation.view = "briefing"
+	_checkpoint()
+	_show_briefing()
+
+
+func _begin_trial() -> void:
+	investigation.view = "tutorial"
+	_checkpoint()
+	_show_station()
+
+
+func _show_station(keep_tab_focus := false) -> void:
+	var trial: bool = investigation.view == "tutorial"
+	var repair := investigation.view == "repair"
+	var catalog: Dictionary = investigation.campaign.catalog
+	var child_ids: Array = catalog.oldIds if repair else catalog.childIds
+	var id: String = catalog.tutorialId
+	var selected: Variant = investigation.trial_choice
+	if not trial:
+		id = child_ids[investigation.sample_index]
+		selected = investigation.campaign.state.labels[id]
+	var photo: Dictionary = investigation.photo(id)
+	var title := "Разберём один снимок" if trial else "Разметим учебные примеры"
+	_open_panel("Проверим старые метки" if repair else title)
+	if not trial:
+		_add_sample_tabs(child_ids, id)
+	var study := _row(body, 20)
+	_add_photo(study, photo)
+	var station := VBoxContainer.new()
+	station.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	station.add_theme_constant_override("separation", 6)
+	study.add_child(station)
+	var dialogue := _row(station)
+	var portrait_space := Control.new()
+	portrait_space.custom_minimum_size = Vector2(180, 174)
+	portrait_space.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dialogue.add_child(portrait_space)
+	var portrait := _texture("nika-warm-v1.png")
+	portrait.name = "StationNika"
+	portrait_space.add_child(portrait)
+	portrait.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+	portrait.offset_left = -18
+	portrait.offset_top = -174
+	portrait.size = Vector2(216, 216)
+	var explanation := VBoxContainer.new()
+	explanation.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	explanation.add_theme_constant_override("separation", 7)
+	dialogue.add_child(explanation)
+	explanation.add_child(_label(photo.name, 24, GOLD))
+	if repair:
+		var old: String = catalog.initialOldLabels[id]
+		var caption := "Старая подпись · " + investigation.class_label(old)
+		explanation.add_child(_label(caption, 16, MUTED))
+	var briefing: String = (
+		Investigation.TRIAL_BRIEFING if trial else Investigation.LABEL_BRIEFINGS[id]
+	)
+	explanation.add_child(_label("Ника · " + briefing, 19))
+	class_feedback = _label("", 17, TEAL)
+	explanation.add_child(class_feedback)
+	_add_classes(station, id, trial, selected)
+	var help := _button("Попросить подсказку", _show_hint.bind(photo.explanation))
+	if repair:
+		var buttons := _row(station)
+		buttons.add_child(help)
+		buttons.add_child(_button("Подтвердить прежнюю метку", _confirm_old.bind(id)))
+	else:
+		station.add_child(help)
+	label_progress = _label("", 17, TEAL)
+	body.add_child(label_progress)
+	if not trial and not repair:
+		body.add_child(_label(Investigation.REVIEW_BRIEFING, 15, MUTED))
+	var next_action := _start_labels if trial else _run_first
+	var next_text := "Перейти к разметке" if trial else "Проверить на других снимках"
+	if repair:
+		next_action = _run_repair
+		next_text = "Проверить исправления"
+	station_next = _button(next_text, next_action)
+	body.add_child(station_next)
+	_update_station(trial, photo, selected)
+	if not keep_tab_focus or trial:
+		photo_frame.grab_focus()
+
+
+func _add_sample_tabs(ids: Array, current_id: String) -> void:
+	var tabs := _row(body)
+	for index in range(ids.size()):
+		var id: String = ids[index]
+		var tab := _button(investigation.photo(id).name, _switch_sample.bind(index))
+		tab.toggle_mode = true
+		tab.button_pressed = current_id == id
+		tab.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		tabs.add_child(tab)
+		if current_id == id:
+			tab.grab_focus()
+
+
+func _add_photo(parent: Control, photo: Dictionary) -> void:
+	var gallery := VBoxContainer.new()
+	parent.add_child(gallery)
+	photo_frame = _button("", _zoom_centre)
+	photo_frame.tooltip_text = "Увеличить снимок"
+	photo_frame.custom_minimum_size = Vector2(460, 254)
+	photo_frame.clip_contents = true
+	photo_frame.gui_input.connect(_pick_photo_part)
+	gallery.add_child(photo_frame)
+	active_photo = _texture(photo.file)
+	active_photo.set_meta("zoom", false)
+	_fixed(photo_frame, active_photo, Rect2(Vector2(4, 4), Vector2(452, 246)))
+	gallery.add_child(_button("Увеличить снимок", _zoom_centre))
+	gallery.add_child(_label(photo.credit, 13, MUTED))
+
+
+func _add_classes(parent: Control, id: String, trial: bool, selected: Variant) -> void:
+	var row := _row(parent)
+	var group := ButtonGroup.new()
+	for entry: Dictionary in investigation.campaign.catalog.classes:
+		var card := _card(row)
+		var sample := ClassSample.new()
+		sample.kind = entry.id
+		sample.custom_minimum_size.y = 25
+		sample.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		card.add_child(sample)
+		var choice := _button(entry.label, _choose_class.bind(id, entry.id, trial))
+		choice.toggle_mode = true
+		choice.button_group = group
+		choice.button_pressed = entry.id == selected
+		card.add_child(choice)
+		card.add_child(_label(entry.hint, 14, MUTED))
+
+
+func _choose_class(id: String, value: String, trial: bool) -> void:
+	if trial:
+		investigation.trial_choice = value
+	elif not _perform("SET_LABEL", {"id": id, "label": value}):
+		return
+	_checkpoint()
+	_update_station(trial, investigation.photo(id), value)
+
+
+func _confirm_old(id: String) -> void:
+	var value: String = investigation.campaign.catalog.initialOldLabels[id]
+	if _perform("SET_LABEL", {"id": id, "label": value}):
+		_checkpoint()
+		_show_station(true)
+
+
+func _update_station(trial: bool, photo: Dictionary, selected: Variant) -> void:
+	if trial:
+		class_feedback.text = "Как выглядит галактика на снимке?"
+		if not investigation.trial_choice.is_empty():
+			class_feedback.text = (
+				"Твоя пробная метка — «%s». %s Проба не меняет обучающие метки."
+				% [investigation.class_label(investigation.trial_choice), photo.explanation]
+			)
+		label_progress.hide()
+		station_next.disabled = investigation.trial_choice.is_empty()
+	else:
+		class_feedback.text = (
+			"Твоя метка · " + investigation.class_label(selected)
+			if selected != null
+			else "Выбери одну метку для снимка."
+		)
+		if investigation.view == "repair":
+			var count_old: int = investigation.campaign.state.reviewedOldIds.size()
+			label_progress.text = "Подтверждено %d из 3" % count_old
+			station_next.disabled = count_old != investigation.campaign.catalog.oldIds.size()
+			return
+		var count := investigation.label_count()
+		label_progress.text = "Размечено %d из 4" % count
+		station_next.disabled = count != investigation.task_ids.size()
+
+
+func _show_hint(text: String) -> void:
+	class_feedback.text = text
+
+
+func _switch_sample(index: int) -> void:
+	investigation.sample_index = index
+	_checkpoint()
+	_show_station(true)
+
+
+func _pick_photo_part(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		_zoom_photo(event.position)
+		photo_frame.accept_event()
+
+
+func _zoom_centre() -> void:
+	_zoom_photo(photo_frame.size / 2.0)
+
+
+func _zoom_photo(point: Vector2) -> void:
+	var zoom: bool = not active_photo.get_meta("zoom")
+	active_photo.set_meta("zoom", zoom)
+	var canvas := photo_frame.size - Vector2(8, 8)
+	active_photo.size = canvas * (1.65 if zoom else 1.0)
+	var fraction := (point / photo_frame.size).clamp(Vector2.ZERO, Vector2.ONE)
+	active_photo.position = Vector2(4, 4) + (canvas - active_photo.size) * fraction
+
+
+func _start_labels() -> void:
+	if not _perform("LABELS"):
+		return
+	investigation.view = "labels"
+	_checkpoint()
+	_show_station()
+
+
+func _run_first() -> void:
+	if not _perform("RUN"):
+		return
+	investigation.view = "review"
+	_checkpoint()
+	_show_review()
+
+
+func _show_review() -> void:
+	_open_panel("Первые предсказания")
+	body.add_child(_label(Investigation.AI_BRIEFING, 20))
+	body.add_child(_label(Investigation.REVIEW_BRIEFING, 20))
+	body.add_child(_label("Показан заранее рассчитанный результат для твоих меток.", 17, TEAL))
+	var results: Dictionary = investigation.campaign.state.current.result.review
+	_result_cards(results)
+	var score := "Совпадения со справочными метками: %d из %d." % [results.correct, results.total]
+	body.add_child(_label(score, 19, GOLD))
+	var repair := _button("Проверить старые метки", _start_repair)
+	body.add_child(repair)
+	repair.grab_focus()
+
+
+func _result_cards(results: Dictionary) -> void:
+	var cards := _row(body, 12)
+	for prediction: Dictionary in results.predictions:
+		var photo: Dictionary = investigation.photo(prediction.id)
+		var card := _card(cards)
+		var image := _texture(photo.file)
+		image.custom_minimum_size.y = 145
+		card.add_child(image)
+		var model_label := investigation.class_label(prediction.predicted)
+		card.add_child(_label("%s · Модель: %s" % [photo.name, model_label], 17))
+		card.add_child(
+			_label("Справочная метка: " + investigation.class_label(prediction.expected), 16, MUTED)
+		)
+		card.add_child(_label(photo.credit, 12, MUTED))
+
+
+func _finish_shift() -> void:
+	if _perform("FINISH"):
+		_show_final()
+
+
+func _show_final() -> void:
+	investigation.view = "final"
+	_checkpoint()
+	_open_panel("Смена завершена")
+	var result: Dictionary = investigation.campaign.state.current.result.final
+	body.add_child(
+		_label("На итоговых снимках: %d из %d" % [result.correct, result.total], 23, GOLD)
+	)
+	body.add_child(_label(Investigation.FINAL_EXPLANATION, 18))
+	_result_cards(result)
+	var actions := _row(body)
+	var explore := _button("Исследовать звёздное небо", _open_map.bind(true))
+	actions.add_child(explore)
+	actions.add_child(_button("Итоговые метрики", _show_metrics.bind(false)))
+	actions.add_child(_button("О проекте", _show_credits))
+	explore.grab_focus()
+
+
+func _start_repair() -> void:
+	if not _perform("REPAIR"):
+		return
+	investigation.view = "repair"
+	investigation.sample_index = 0
+	_checkpoint()
+	_show_station()
+
+
+func _run_repair() -> void:
+	if not _perform("RUN"):
+		return
+	investigation.view = "workbench"
+	investigation.sample_index = 0
+	_checkpoint()
+	_show_workbench()
+
+
+func _show_workbench() -> void:
+	_open_panel("Рабочий стол · проверка сети")
+	var desk := _row(body, 20)
+	var gallery := VBoxContainer.new()
+	gallery.custom_minimum_size.x = 345
+	desk.add_child(gallery)
+	guide_photo = _texture("")
+	guide_photo.custom_minimum_size = Vector2(335, 249)
+	gallery.add_child(guide_photo)
+	var tabs := _row(gallery)
+	guide_tabs.clear()
+	for i in investigation.campaign.catalog.reviewIds.size():
+		var id: String = investigation.campaign.catalog.reviewIds[i]
+		var photo := investigation.photo(id)
+		var tab := _button(photo.name, _choose_review_photo.bind(i))
+		tab.toggle_mode = true
+		tab.add_theme_font_size_override("font_size", 13)
+		tab.icon = _asset(photo.file)
+		tab.add_theme_constant_override("icon_max_width", 26)
+		tabs.add_child(tab)
+		guide_tabs.append(tab)
+	guide_credit = _label("", 12, MUTED)
+	gallery.add_child(guide_credit)
+	gallery.add_child(_label(Investigation.TRAINING_SOURCE, 16, MUTED))
+	var study := VBoxContainer.new()
+	study.add_theme_constant_override("separation", 8)
+	study.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	desk.add_child(study)
+	guide_speech = _label("", 18)
+	study.add_child(guide_speech)
+	guide_scheme = _label("", 17, TEAL)
+	study.add_child(guide_scheme)
+	_build_editor(study)
+	guide_results = _label("", 17, GOLD)
+	study.add_child(guide_results)
+	guide_fixed_stages = _label(Investigation.FIXED_STAGES_BRIEFING, 16, MUTED)
+	body.add_child(guide_fixed_stages)
+	var controls := _row(body)
+	guide_action = _button("", _advance_guide)
+	guide_metrics = _button("Ошибки и метрики", _show_metrics.bind(false))
+	finish = _button("К итоговым снимкам", _finish_shift)
+	for button in [guide_action, guide_metrics, finish]:
+		controls.add_child(button)
+	_update_guide()
+	_focus_workbench()
+
+
+func _choose_review_photo(index: int) -> void:
+	investigation.sample_index = index
+	_checkpoint()
+	_update_guide_photo()
+
+
+func _update_guide_photo() -> void:
+	var index := investigation.sample_index
+	var id: String = investigation.campaign.catalog.reviewIds[index]
+	var photo := investigation.photo(id)
+	guide_photo.texture = _asset(photo.file)
+	guide_credit.text = "%s · %s" % [photo.name, photo.credit]
+	for i in guide_tabs.size():
+		guide_tabs[i].set_pressed_no_signal(i == index)
+
+
+func _build_editor(parent: Control) -> void:
+	guide_editor = VBoxContainer.new()
+	parent.add_child(guide_editor)
+	var controls := _row(guide_editor)
+	depth_button = _button("", _edit_layers.bind("depth"))
+	add_batchnorm = _button("Добавить BatchNorm", _edit_layers.bind("add", "bn"))
+	add_dropout = _button("Добавить Dropout", _edit_layers.bind("add", "d"))
+	for button in [depth_button, add_batchnorm, add_dropout]:
+		controls.add_child(button)
+	editor_rows.clear()
+	for i in range(3):
+		var row := _row(guide_editor)
+		editor_rows.append(row)
+		row.add_child(LayerHandle.new(investigation, i, _edit_layers, INK))
+		row.add_child(_button("", _edit_layers.bind("move", i, -1)))
+		row.add_child(_button("", _edit_layers.bind("move", i, 1)))
+		row.add_child(_button("", _edit_layers.bind("remove", i)))
+
+
+func _edit_layers(operation: String, arg: Variant = null, offset := 0) -> void:
+	if not _show_action_result(investigation.edit_layers(operation, arg, offset)):
+		return
+	var focus := get_viewport().gui_get_focus_owner() as Button
+	_checkpoint()
+	_update_guide()
+	if operation == "move":
+		var row := editor_rows[int(arg) + offset]
+		var same_direction := row.get_child(1 if offset < 0 else 2) as Button
+		var opposite_direction := row.get_child(2 if offset < 0 else 1) as Button
+		(same_direction if not same_direction.disabled else opposite_direction).grab_focus()
+	elif focus != null and (focus.disabled or not focus.is_visible_in_tree()):
+		depth_button.grab_focus()
+
+
+func _update_editor(parts: PackedStringArray, editable: bool) -> void:
+	var tail := parts.slice(1)
+	depth_button.text = ("Добавить вторую свёртку" if parts[0] == "d1" else "Убрать вторую свёртку")
+	depth_button.disabled = not editable
+	add_batchnorm.disabled = not editable or "bn" in tail
+	add_dropout.disabled = not editable or "d" in tail
+	for i in editor_rows.size():
+		var row := editor_rows[i]
+		row.visible = i < tail.size()
+		if not row.visible:
+			continue
+		var title: String = Investigation.LAYER_NAMES[tail[i]]
+		var handle := row.get_child(0) as LayerHandle
+		handle.text = "%d. %s" % [i + 1, title]
+		handle.set_reorderable(editable and tail.size() > 1)
+		for offset in [-1, 1]:
+			var move := row.get_child(1 if offset < 0 else 2) as Button
+			move.text = "%s: %s" % ["Выше" if offset < 0 else "Ниже", title]
+			move.disabled = not editable or i + offset < 0 or i + offset >= tail.size()
+		var remove := row.get_child(3) as Button
+		remove.text = "Убрать %s" % title
+		remove.disabled = not editable or tail[i] == "r"
+
+
+func _update_guide() -> void:
+	var s: Dictionary = investigation.campaign.state
+	var stage: String = s.cnnGuide
+	_update_guide_photo()
+	finish.visible = stage == "complete" and s.current != null
+	guide_action.visible = Investigation.WORKBENCH_ACTION_LABELS.has(stage)
+	guide_action.text = Investigation.WORKBENCH_ACTION_LABELS.get(stage, "")
+	guide_action.disabled = (
+		stage == "independent" and s.architecture == s.independentBaseline.architecture
+	)
+	guide_metrics.visible = s.current != null and (stage == "observe" or stage in EDITOR_STAGES)
+	guide_speech.text = Investigation.GUIDE_BRIEFINGS.get(stage, "")
+	guide_scheme.visible = stage != "bridge"
+	guide_fixed_stages.visible = guide_scheme.visible
+	var parts: PackedStringArray = s.architecture.split("-")
+	guide_scheme.text = investigation.scheme_text(s.architecture, parts)
+	guide_editor.visible = stage in EDITOR_STAGES
+	if guide_editor.visible:
+		_update_editor(parts, stage != "independent-observe")
+
+	if stage in EDITOR_STAGES:
+		guide_results.text = investigation.own_result_text(s)
+	elif stage == "compare":
+		guide_results.text = (
+			"Прежний результат · одна свёртка\n"
+			+ investigation.prediction_lines(s.correctedReview.result.review)
+		)
+	elif stage in ["bridge", "intro"]:
+		guide_results.text = investigation.comparison_text(
+			"До и после проверки меток · одна свёртка", s.baseline, s.correctedReview
+		)
+	else:
+		guide_results.text = investigation.comparison_text(
+			"Одна → две свёртки · те же метки", s.correctedReview, s.current
+		)
+
+
+func _focus_workbench() -> void:
+	if guide_action.visible and not guide_action.disabled:
+		guide_action.grab_focus()
+	elif guide_editor.visible:
+		depth_button.grab_focus()
+
+
+func _advance_guide() -> void:
+	var actions := {
+		"bridge": "GUIDE_OPEN",
+		"intro": "GUIDE_ADD_CONVOLUTION",
+		"compare": "RUN",
+		"observe": "GUIDE_CONFIRM_COMPARE",
+		"independent": "RUN",
+		"independent-observe": "INDEPENDENT_CONFIRM",
+		"complete": "RUN"
+	}
+	var action: String = actions.get(investigation.campaign.state.cnnGuide, "")
+	if not action.is_empty() and _perform(action):
+		_checkpoint()
+		_update_guide()
+		_focus_workbench()
+
+
+func _show_metrics(detail: bool) -> void:
+	var final: bool = investigation.campaign.state.phase == "final"
+	var base := "final-metrics" if final else "metrics"
+	investigation.view = base + "-detail" if detail else base
+	_checkpoint()
+	_open_panel("Итоговые метрики" if final else "Ошибки и метрики")
+	var result: Dictionary = investigation.campaign.state.current.result[
+		"final" if final else "review"
+	]
+	var classes: Array = investigation.campaign.CLASSES
+	var matrix := [[0, 0, 0], [0, 0, 0], [0, 0, 0]]
+	for row: Dictionary in result.predictions:
+		matrix[classes.find(row.expected)][classes.find(row.predicted)] += 1
+	body.add_child(
+		_label(
+			(
+				(
+					"Доля правильных ответов: %d из %d. "
+					+ "Три снимка не дают надёжной оценки качества на новых галактиках."
+				)
+				% [result.correct, result.total]
+			),
+			19
+		)
+	)
+	body.add_child(
+		_label("Матрица ошибок · строки — справочные метки, столбцы — предсказания.", 17, TEAL)
+	)
+	var grid := GridContainer.new()
+	grid.columns = 4
+	grid.add_theme_constant_override("h_separation", 35)
+	body.add_child(grid)
+	grid.add_child(_label("Справочная метка", 16))
+	for id: String in classes:
+		grid.add_child(_label(investigation.class_label(id), 16))
+	for i in classes.size():
+		grid.add_child(_label(investigation.class_label(classes[i]), 16))
+		for count: int in matrix[i]:
+			grid.add_child(_label(str(count), 16))
+	for cell: Label in grid.get_children():
+		cell.autowrap_mode = TextServer.AUTOWRAP_OFF
+	if detail:
+		(
+			body
+			. add_child(
+				_label(
+					(
+						"precision — доля верных среди ответов этого класса. "
+						+ "recall — доля найденных среди снимков этого класса. F1 объединяет эти показатели. "
+						+ "Прочерк означает, что знаменатель равен нулю."
+					),
+					16
+				)
+			)
+		)
+		for i in classes.size():
+			var hits: int = matrix[i][i]
+			var actual: int = matrix[i][0] + matrix[i][1] + matrix[i][2]
+			var predicted: int = matrix[0][i] + matrix[1][i] + matrix[2][i]
+			body.add_child(
+				_label(
+					(
+						"%s · precision %s · recall %s · F1 %s"
+						% [
+							investigation.class_label(classes[i]),
+							_ratio(hits, predicted),
+							_ratio(hits, actual),
+							_ratio(2 * hits, predicted + actual)
+						]
+					),
+					16
+				)
+			)
+	else:
+		body.add_child(_button("Подробнее о метриках", _show_metrics.bind(true)))
+	var back := (
+		_button("К итоговым снимкам", _show_final)
+		if final
+		else _button("Вернуться к сравнению", _back_to_workbench)
+	)
+	body.add_child(back)
+	back.grab_focus()
+
+
+func _ratio(numerator: int, denominator: int) -> String:
+	return "—" if denominator == 0 else "%.2f" % (float(numerator) / denominator)
+
+
+func _back_to_workbench() -> void:
+	investigation.view = "workbench"
+	_checkpoint()
+	_show_workbench()
+
+
+func _show_credits() -> void:
+	_open_panel("О проекте")
+	for paragraph: String in Investigation.CREDITS:
+		body.add_child(_label(paragraph, 18))
+	var link := LinkButton.new()
+	link.text = "О факультете · ai.msu.ru"
+	link.uri = "https://ai.msu.ru/"
+	body.add_child(link)
+	if investigation.campaign.state.phase == "final":
+		body.add_child(_button("Вернуться к итогам", _show_final))
+
+
+func _ask_restart() -> void:
+	_open_panel("Новая смена")
+	body.add_child(_label("Начать сначала? Запись текущей смены будет заменена.", 25))
+	body.add_child(_button("Начать заново", _restart))
+
+
+func _restart() -> void:
+	if is_instance_valid(sky):
+		sky.queue_free()
+		sky = null
+	investigation.reset()
+	_show_room()
+
+
+func _perform(action: String, payload := {}) -> bool:
+	return _show_action_result(investigation.dispatch(action, payload))
+
+
+func _show_action_result(error: String) -> bool:
+	if error.is_empty():
+		return true
+	if is_instance_valid(notice):
+		notice.text = error
+		notice.show()
+	else:
+		warning.text = error
+	return false
+
+
+func _checkpoint() -> void:
+	investigation.save_progress()
+	warning.text = investigation.save_warning
+
+
+func _open_panel(title: String) -> void:
+	_drop_panel()
+	room_actions.hide()
+	modal_shade = ColorRect.new()
+	modal_shade.color = Color("#07101bb5")
+	_fixed(self, modal_shade, Rect2(0, 80, 1280, 640))
+	var modal := PanelContainer.new()
+	modal.add_theme_stylebox_override("panel", _style(PANEL, Color("#456783"), 1, 16, 16))
+	_fixed(modal_shade, modal, Rect2(40, 10, 1200, 570))
+	body = VBoxContainer.new()
+	body.add_theme_constant_override("separation", 10)
+	modal.add_child(body)
+	var heading := _row(body)
+	var name_label := _label(title, 24, TEAL)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	heading.add_child(name_label)
+	var close := _button("В комнату", _show_room)
+	heading.add_child(close)
+	close.grab_focus()
+	notice = _label("", 16, GOLD)
+	notice.hide()
+	body.add_child(notice)
+
+
+func _drop_panel() -> void:
+	if is_instance_valid(modal_shade):
+		remove_child(modal_shade)
+		modal_shade.queue_free()
+		modal_shade = null
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	if is_instance_valid(modal_shade) and event.is_action_pressed("ui_cancel"):
+		_show_room()
+		get_viewport().set_input_as_handled()
+
+
+func _card(parent: Control) -> VBoxContainer:
+	var surface := PanelContainer.new()
+	surface.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	surface.add_theme_stylebox_override(
+		"panel", _style(Color("#1b2c40"), Color("#40586c"), 1, 7, 9)
+	)
+	parent.add_child(surface)
+	var column := VBoxContainer.new()
+	column.add_theme_constant_override("separation", 3)
+	surface.add_child(column)
+	return column
+
+
+func _row(parent: Control, gap := 4) -> HBoxContainer:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", gap)
+	parent.add_child(row)
+	return row
+
+
+func _fixed(parent: Control, child: Control, area: Rect2) -> void:
+	parent.add_child(child)
+	child.position = area.position
+	child.size = area.size
+
+
+func _label(text: String, point_size: int, color: Color = INK) -> Label:
+	var label := Label.new()
+	label.text = text
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", point_size)
+	label.add_theme_color_override("font_color", color)
+	return label
+
+
+func _button(text: String, action: Callable) -> Button:
+	var button := Button.new()
+	button.text = text
+	button.custom_minimum_size.y = 36
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_color_override("font_color", INK)
+	button.add_theme_color_override("font_hover_color", Color.WHITE)
+	button.add_theme_color_override("font_pressed_color", GOLD)
+	button.add_theme_color_override("font_disabled_color", MUTED.darkened(0.13))
+	button.add_theme_stylebox_override("normal", _style(Color("#163048"), Color("#456783"), 1, 7))
+	button.add_theme_stylebox_override("hover", _style(Color("#2a4d64"), TEAL, 1, 7))
+	button.add_theme_stylebox_override("pressed", _style(Color("#234d57"), TEAL, 2, 7))
+	button.add_theme_stylebox_override(
+		"disabled", _style(Color("#162334e8"), Color("#455065"), 1, 7)
+	)
+	button.add_theme_stylebox_override("focus", _style(Color(0, 0, 0, 0), GOLD, 2, 7))
+	button.pressed.connect(action)
+	return button
+
+
+func _style(
+	fill: Color, outline: Color, border: int, radius: int, padding: int = 8
+) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = fill
+	style.border_color = outline
+	style.set_border_width_all(border)
+	style.set_corner_radius_all(radius)
+	style.content_margin_left = padding
+	style.content_margin_right = padding
+	style.content_margin_top = padding
+	style.content_margin_bottom = padding
+	return style
+
+
+func _texture(file_name: String) -> TextureRect:
+	var result := TextureRect.new()
+	result.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	result.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	result.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	if not file_name.is_empty():
+		result.texture = _asset(file_name)
+	return result
+
+
+func _asset(file_name: String) -> Texture2D:
+	return load(Investigation.ASSETS + file_name) as Texture2D
