@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SCENE := preload("res://observatory.tscn")
+const JournalCheck = preload("res://check_scene_journal.gd")
 
 var scene: Control
 var checkpoint := ""
@@ -20,7 +21,10 @@ func _initialize() -> void:
 			in [
 				"keyboard",
 				"mouse",
+				"cnn-help",
+				"journal",
 				"resource-recovery",
+				"result-recovery",
 				"stop-map",
 				"resume-map",
 				"resume-labels",
@@ -45,12 +49,17 @@ func _initialize() -> void:
 func _run() -> void:
 	if checkpoint.is_empty() or mode.is_empty():
 		push_error(
-			"Use mouse, keyboard, stop-map, resume-map or resume-labels and --checkpoint=PATH."
+			(
+				"Use mouse, keyboard, cnn-help, journal, stop-map, resume-map or resume-labels "
+				+ "and --checkpoint=PATH."
+			)
 		)
 		quit(2)
 		return
 	scene = SCENE.instantiate()
 	scene.get("investigation").checkpoint_path = checkpoint
+	scene.journal.path = checkpoint + ".journal"
+	scene.journal.export_directory = checkpoint.get_base_dir()
 	if mode == "resource-recovery":
 		await _resource_recovery()
 		_report()
@@ -72,6 +81,14 @@ func _run() -> void:
 	else:
 		await _capture("01-intro")
 		await _activate("Помочь Нике")
+		_expect(
+			(
+				_find(scene, "Меня тоже зовут Вероника, но можно просто Ника.", true) != null
+				and _find(scene, "С волосами у меня и без созвездия хватает хлопот.", true) != null
+			),
+			"Открыть имя и шутку Ники до поиска M85"
+		)
+		await _capture("01a-briefing")
 		await _activate("Найти галактики на карте")
 	if mode == "resume-labels":
 		_expect(_find(scene, "Размечено 2 из 4", true) != null, "Восстановить две метки")
@@ -89,17 +106,24 @@ func _run() -> void:
 	if mode != "resume-map":
 		await _first_prediction()
 		await _repair_and_guide()
-		if not failed and mode in ["mouse", "keyboard", "stop-editor"]:
+		if mode == "result-recovery" and not failed:
+			await _result_recovery()
+		if not failed and mode in ["mouse", "keyboard", "stop-editor", "journal"]:
 			await _start_independent_draft()
 			if mode != "stop-editor" and not failed:
 				await _run_independent()
 				await _finish_independent()
 				if not failed:
-					await _all_architectures()
-					await _finish_shift()
-					if not failed:
-						await _activate("Исследовать звёздное небо")
-						await _explore(false)
+					if mode == "journal":
+						await _finish_shift()
+						if not failed:
+							await JournalCheck.new().run(self)
+					else:
+						await _all_architectures()
+						await _finish_shift()
+						if not failed:
+							await _activate("Исследовать звёздное небо")
+							await _explore(false)
 	_report()
 
 
@@ -169,6 +193,60 @@ func _copy_pack_file(pack: String, relative: String) -> void:
 	file.close()
 
 
+func _result_recovery() -> void:
+	var pack := checkpoint + ".test-pack"
+	_expect(
+		DirAccess.make_dir_recursive_absolute(pack.path_join("sky")) == OK,
+		"Подготовить копию пакета без результата одной схемы"
+	)
+	if failed:
+		return
+	for file in [
+		"manifest.json",
+		"manifest.sha256",
+		"sky/manifest.json",
+		"sky/manifest.sha256",
+		"cnn-d1-r.json"
+	]:
+		_copy_pack_file(pack, file)
+	var before := FileAccess.get_file_as_bytes(checkpoint)
+	root.remove_child(scene)
+	scene.queue_free()
+	scene = SCENE.instantiate()
+	scene.investigation.checkpoint_path = checkpoint
+	scene.journal.path = checkpoint + ".journal"
+	scene.investigation.pack_root = pack
+	root.add_child(scene)
+	await _frames()
+	var retry := "Повторить загрузку"
+	_expect(
+		_find(scene, "Не удалось прочитать результаты сети. Прогресс сохранён.", true) != null,
+		"Показать, что не прочитан результат сети, а сохранение цело"
+	)
+	_expect(_find(scene, "полный комплект", true) != null, "Объяснить, как вернуть результат")
+	_expect(_find(scene, "Новая смена") == null, "Не предлагать сбросить совместимую смену")
+	var button := _find(scene, retry) as Button
+	_expect(button != null and button.has_focus(), "Передать фокус кнопке повторной загрузки")
+	if failed:
+		return
+	await _capture("result-failure")
+	await _activate(retry)
+	_expect(_find(scene, retry) != null, "При отсутствующем результате оставить повтор загрузки")
+	_expect(before == FileAccess.get_file_as_bytes(checkpoint), "Сохранить байты смены при отказе")
+	_copy_pack_file(pack, "cnn-d2-r.json")
+	await _activate(retry)
+	_expect(_find(scene, retry) == null, "Закрыть экран отказа после восстановления результата")
+	await _activate("Продолжить смену")
+	_expect(
+		_find(scene, "d2-r · Снимок", true) != null,
+		"Восстановить проверенную схему на рабочем столе"
+	)
+	_task_photo_selected()
+	_check_comparison("d1-r", "1021121", "d2-r", "1021121")
+	_expect(before == FileAccess.get_file_as_bytes(checkpoint), "Сохранить метки и результат")
+	await _capture("result-recovered")
+
+
 func _resume_checkpoint() -> bool:
 	if mode in ["resume-finish", "resume-final", "resume-sky"]:
 		await _activate("Продолжить смену")
@@ -221,6 +299,8 @@ func _try_tutorial() -> void:
 	await _activate("К рабочему столу")
 	_expect(_find(scene, "IC 2006", true) != null, "Открыть отдельный пример")
 	_check_station_mentor()
+	if mode == "journal":
+		await _activate("Попросить подсказку")
 	await _activate("Видна спираль")
 	_expect(_find(scene, "Твоя пробная метка", true) != null, "Объяснить пробную метку")
 	await _capture("03-tutorial")
@@ -321,6 +401,11 @@ func _repair_and_guide() -> void:
 		_saved_campaign().current.labelKey == "1021121", "Записать новые метки в порядке протокола"
 	)
 	_check_comparison("d1-r", "1021100", "d1-r", "1021121")
+	var speech := _find(scene, "Ника ·", true) as Label
+	_expect(
+		speech != null and "стало больше" in speech.text and "с 0 до 2 из 3" in speech.text,
+		"Сказать в реплике Ники, что после исправления меток совпадений стало больше"
+	)
 	await _capture("06-repair-comparison")
 	await _activate("NGC 4762")
 	await _activate("Посмотреть готовую сеть")
@@ -333,12 +418,67 @@ func _repair_and_guide() -> void:
 		"Класс с наибольшим значением"
 	]:
 		_expect(_find(scene, explanation, true) != null, "Объяснить этап CNN: " + explanation)
+	if mode in ["mouse", "keyboard", "cnn-help", "journal"]:
+		await _check_cnn_help()
+		if failed or mode == "cnn-help":
+			return
 	await _activate("Добавить вторую свёртку")
 	_expect(_saved_campaign().current == null, "Не показывать прежний результат как новый")
 	await _activate("Проверить две свёртки")
 	_check_comparison("d1-r", "1021121", "d2-r", "1021121")
-	if mode != "resume-repair":
+	if mode not in ["resume-repair", "result-recovery"]:
 		await _observe()
+
+
+func _check_cnn_help() -> void:
+	var help := _find(scene, "Как устроена сеть?") as Button
+	_expect(help != null, "Показать справку до первого изменения схемы")
+	if help == null:
+		return
+	_expect(
+		root.get_visible_rect().encloses(help.get_global_rect()),
+		"Справка целиком видна до перевода фокуса"
+	)
+	var before := FileAccess.get_file_as_bytes(checkpoint)
+	await _activate(help.text)
+	for line in [
+		"Карта признаков",
+		"Участок 3 × 3",
+		"Фильтр 3 × 3",
+		"Отклик",
+		"= 5",
+		"Учебная иллюстрация",
+		"ReLU",
+		"BatchNorm",
+		"Dropout"
+	]:
+		var explanation := _find(scene, line, true)
+		_expect(explanation != null, "Показать в справке: " + line)
+		if explanation != null:
+			_expect(
+				root.get_visible_rect().encloses(explanation.get_global_rect()),
+				"Вместить на экран справку: " + line
+			)
+	var close := _find(scene, "Вернуться к схеме") as Button
+	_expect(close != null and close.has_focus(), "Передать фокус кнопке закрытия справки")
+	if failed:
+		return
+	await _key(KEY_TAB)
+	_expect(close.has_focus(), "Удержать фокус внутри открытой справки")
+	await _capture("06a-cnn-help")
+	if mode == "mouse":
+		await _activate(close.text)
+	else:
+		await _key(KEY_ESCAPE)
+		await _frames()
+	_expect(_find(scene, "Вернуться к схеме") == null, "Закрыть справку")
+	_expect(is_instance_valid(help) and help.has_focus(), "Вернуть фокус кнопке справки")
+	_expect(
+		FileAccess.get_file_as_bytes(checkpoint) == before, "Справка не меняет контрольную точку"
+	)
+	_task_photo_selected()
+	_expect(_find(scene, "Добавить вторую свёртку") != null, "Вернуться к той же учебной схеме")
+	await _capture("06b-cnn-help-closed")
 
 
 func _observe() -> void:

@@ -1,5 +1,7 @@
 extends SceneTree
 
+const SKY_MANIFEST := "res://assets/generated/sky/manifest.json"
+
 var scene: Control
 var surface: Control
 var failures := 0
@@ -144,6 +146,7 @@ func _run() -> void:
 	await _key(KEY_ESCAPE)
 	_expect(_camera() == explored, "Esc возвращает к прежнему центру и масштабу")
 	_expect(scene.get_node_or_null("CardOverlay") == null, "Esc закрывает карточку")
+	await _check_atlas_coverage()
 
 	var expected := {
 		"Messier 85": "child_m85",
@@ -171,6 +174,81 @@ func _run() -> void:
 	_expect(close_count == 1 and not scene.visible, "Esc закрывает карту и передаёт сигнал")
 	print("Sky scene: %s" % ("PASS" if failures == 0 else "FAIL"))
 	quit(0 if failures == 0 else 1)
+
+
+func _check_atlas_coverage() -> void:
+	var manifest: Variant = JSON.parse_string(FileAccess.get_file_as_string(SKY_MANIFEST))
+	_expect(manifest is Dictionary, "Прочитать ожидаемый состав атласа")
+	if manifest is not Dictionary:
+		return
+	var located := _card_titles(manifest.galaxies + manifest.discoveries)
+	var unplaced := _card_titles(manifest.allSky.discoveries)
+	var catalog := located.duplicate()
+	catalog.merge(unplaced)
+	_expect(
+		(
+			manifest.galaxies.size() == 24
+			and manifest.discoveries.size() == 10
+			and located.size() == 34
+			and unplaced.size() == 9
+			and catalog.size() == 43
+		),
+		"Ожидать 24 галактики, 10 историй с координатами и 9 заметок без координат"
+	)
+	await _click(_find(scene, "Всё небо"))
+	var whole_sky := _camera()
+	await _drag(surface.get_global_rect().position + Vector2(3, 3), Vector2(4, 4))
+	_expect(_camera() != whole_sky, "Проверять возврат к сдвинутой карте")
+	var first_open := opened.size()
+	for id: String in _marker_ids():
+		var marker := _marker(id)
+		_expect(marker != null and located.has(id), "Найти метку материала с координатами: %s" % id)
+		if marker != null and located.has(id):
+			var grouped: bool = marker.get_meta("object_ids").size() > 1
+			var list := "Материалы в этой области неба" if grouped else ""
+			await _visit_atlas_card(marker, id, located[id], list)
+	var all_sky := _find(scene, "Открытия по всему небу")
+	for id: String in unplaced:
+		await _visit_atlas_card(all_sky, id, unplaced[id], "Открытия по всему небу")
+	var actual := opened.slice(first_open)
+	var expected := catalog.keys()
+	actual.sort()
+	expected.sort()
+	var complete := actual == expected and actual.size() == 43
+	_expect(
+		complete, "Открыть все 43 карточки ровно по одному разу. Получены сигналы: %s" % [actual]
+	)
+	if complete:
+		print("Sky atlas: 43 cards (24 galaxies, 10 located stories, 9 all-sky stories)")
+
+
+func _card_titles(cards: Array) -> Dictionary:
+	var titles := {}
+	for card: Dictionary in cards:
+		titles[card.id] = String(card.get("title", card.get("name", "")))
+	return titles
+
+
+func _visit_atlas_card(entry: Button, id: String, title: String, list: String) -> void:
+	var camera := _camera()
+	var count := opened.size()
+	await _click(entry)
+	if not list.is_empty():
+		_expect(_has_text(_overlay(), list, true), "Показать список «%s» для %s" % [list, id])
+		_expect(opened.size() == count, "Дождаться выбора карточки в списке: %s" % id)
+		await _click(_find(_overlay(), title))
+	var card := _overlay()
+	_expect(_has_text(card, title, true), "Показать заголовок карточки «%s»" % title)
+	_expect(
+		opened.size() == count + 1 and opened.back() == id,
+		"Передать ровно один ID карточки: %s" % id
+	)
+	await _click(_find(card, "Вернуться к небу"))
+	_expect(_overlay() == null and _camera() == camera, "Закрыть %s и сохранить камеру" % id)
+	_expect(
+		is_instance_valid(entry) and root.gui_get_focus_owner() == entry,
+		"Вернуть фокус после %s" % id
+	)
 
 
 func _check_zoom_controls() -> void:
@@ -360,11 +438,17 @@ func _buttons(node: Node) -> Array[Button]:
 	return found
 
 
-func _has_text(node: Node, text: String) -> bool:
-	if node is Label and node.is_visible_in_tree() and text in node.text:
+func _has_text(node: Node, text: String, exact := false) -> bool:
+	if node == null:
+		return false
+	if (
+		node is Label
+		and node.is_visible_in_tree()
+		and (node.text == text if exact else text in node.text)
+	):
 		return true
 	for child: Node in node.get_children():
-		if _has_text(child, text):
+		if _has_text(child, text, exact):
 			return true
 	return false
 

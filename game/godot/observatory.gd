@@ -2,6 +2,9 @@ extends Control
 
 const Investigation = preload("res://investigation.gd")
 const LayerHandle = preload("res://layer_handle.gd")
+const CnnHelp = preload("res://cnn_help.gd")
+const ClassSample = preload("res://class_sample.gd")
+const ObservatoryJournal = preload("res://observatory_journal.gd")
 const SkyMap = preload("res://sky_map.tscn")
 const TITLE := "Ночь открытий: приключение в обсерватории"
 const INK := Color("#e8f1f8")
@@ -12,33 +15,8 @@ const PANEL := Color("#101d2eee")
 const DARK := Color("#091420")
 const EDITOR_STAGES := ["independent", "independent-observe", "complete"]
 
-
-class ClassSample:
-	extends Control
-
-	var kind := ""
-
-	func _draw() -> void:
-		var centre := size / 2.0
-		draw_set_transform(centre)
-		var ink := Color("#b7e5df")
-		match kind:
-			"smooth":
-				for radius in [10.0, 7.0, 4.0]:
-					draw_circle(Vector2.ZERO, radius, Color(ink, 0.3), true, -1.0, true)
-			"spiral":
-				for direction in [1.0, -1.0]:
-					var arm := PackedVector2Array()
-					for index in range(22):
-						var angle := index * 0.18
-						arm.append(Vector2.from_angle(angle) * (2.0 + index * 0.38) * direction)
-					draw_polyline(arm, ink, 1.8, true)
-			"edge_on":
-				draw_set_transform(centre, -0.24, Vector2(1.0, 0.27))
-				draw_circle(Vector2.ZERO, 12.0, ink, true, -1.0, true)
-
-
 var investigation := Investigation.new()
+var journal := ObservatoryJournal.new()
 var room: Control
 var room_actions: Control
 var computer: Button
@@ -63,6 +41,7 @@ var guide_fixed_stages: Label
 var guide_results: Label
 var guide_action: Button
 var guide_metrics: Button
+var guide_help: Button
 var finish: Button
 var camera_timer: Timer
 var guide_editor: VBoxContainer
@@ -73,6 +52,7 @@ var editor_rows: Array[HBoxContainer] = []
 
 
 func _ready() -> void:
+	journal.load_local()
 	_load_game()
 
 
@@ -81,6 +61,9 @@ func _load_game(previous: Control = null) -> void:
 		remove_child(previous)
 		previous.queue_free()
 	var failure := investigation.load_catalog()
+	if failure.is_empty():
+		var status := investigation.restore_progress()
+		failure = status if status == Investigation.RESTORE_RESULTS_UNAVAILABLE else ""
 	if not failure.is_empty():
 		var card := _card(self)
 		var panel := card.get_parent() as PanelContainer
@@ -95,7 +78,6 @@ func _load_game(previous: Control = null) -> void:
 		card.add_child(retry)
 		retry.grab_focus()
 		return
-	investigation.restore_progress()
 	_build_room()
 	_show_room()
 
@@ -138,19 +120,18 @@ func _build_room() -> void:
 
 
 func _show_room() -> void:
+	journal.enter(investigation.view)
 	_drop_panel()
 	room.show()
 	room_actions.show()
 	warning.text = investigation.save_warning
-	var phase: String = investigation.campaign.state.phase
-	var resumed := phase == "intro" and investigation.view != Investigation.INTRO
 	if investigation.view == Investigation.INTRO:
 		room_message.text = (
 			"Привет, я Ника! Поможешь мне научить модель различать галактики? "
 			+ "Начнём за компьютером."
 		)
 		computer.text = "Помочь Нике"
-	elif resumed:
+	elif investigation.campaign.state.phase == "intro":
 		room_message.text = "Снимки и твои метки остались на столе. Продолжим?"
 		computer.text = "Продолжить смену"
 	else:
@@ -170,6 +151,7 @@ func _open_current() -> void:
 		_checkpoint()
 	elif investigation.campaign.state.phase == "intro" and not _perform("RESUME"):
 		return
+	journal.enter(investigation.view)
 	match investigation.view:
 		"map":
 			_open_map()
@@ -197,7 +179,8 @@ func _show_briefing() -> void:
 	body.add_child(_label("Источник · ESA: Euclid Galaxy Zoo и ZooBot", 17, MUTED))
 	var progress := investigation.found_ids.size()
 	var prompt := (
-		"Первый снимок — M85, в созвездии Волосы Вероники. "
+		"Ника · Первый снимок — M85, в созвездии Волосы Вероники. Меня тоже зовут "
+		+ "Вероника, но можно просто Ника. С волосами у меня и без созвездия хватает хлопот. "
 		+ "Найдём четыре галактики и сравним их форму."
 	)
 	if progress > 0:
@@ -259,6 +242,7 @@ func _exit_tree() -> void:
 func _record_target(id: String) -> void:
 	if id in investigation.task_ids and id not in investigation.found_ids:
 		investigation.found_ids.append(id)
+		journal.record("map_target_collected", {"imageId": id})
 		_checkpoint()
 
 
@@ -328,7 +312,7 @@ func _show_station(keep_tab_focus := false) -> void:
 	class_feedback = _label("", 17, TEAL)
 	explanation.add_child(class_feedback)
 	_add_classes(station, id, trial, selected)
-	var help := _button("Попросить подсказку", _show_hint.bind(photo.explanation))
+	var help := _button("Попросить подсказку", _show_hint.bind(photo.explanation, id))
 	if repair:
 		var buttons := _row(station)
 		buttons.add_child(help)
@@ -401,6 +385,7 @@ func _add_classes(parent: Control, id: String, trial: bool, selected: Variant) -
 func _choose_class(id: String, value: String, trial: bool) -> void:
 	if trial:
 		investigation.trial_choice = value
+		journal.record("label_set", {"phase": "tutorial", "imageId": id, "after": value})
 	elif not _perform("SET_LABEL", {"id": id, "label": value}):
 		return
 	_checkpoint()
@@ -409,7 +394,7 @@ func _choose_class(id: String, value: String, trial: bool) -> void:
 
 func _confirm_old(id: String) -> void:
 	var value: String = investigation.campaign.catalog.initialOldLabels[id]
-	if _perform("SET_LABEL", {"id": id, "label": value}):
+	if _perform("SET_LABEL", {"id": id, "label": value}, true):
 		_checkpoint()
 		_show_station(true)
 
@@ -440,7 +425,8 @@ func _update_station(trial: bool, photo: Dictionary, selected: Variant) -> void:
 		station_next.disabled = count != investigation.task_ids.size()
 
 
-func _show_hint(text: String) -> void:
+func _show_hint(text: String, id: String) -> void:
+	journal.record("help_opened", {"imageId": id})
 	class_feedback.text = text
 
 
@@ -596,8 +582,11 @@ func _show_workbench() -> void:
 	var controls := _row(body)
 	guide_action = _button("", _advance_guide)
 	guide_metrics = _button("Ошибки и метрики", _show_metrics.bind(false))
+	guide_help = _button(
+		"Как устроена сеть?", journal.explain.bind(CnnHelp.open_from.bind(body, _button, _label))
+	)
 	finish = _button("К итоговым снимкам", _finish_shift)
-	for button in [guide_action, guide_metrics, finish]:
+	for button in [guide_action, guide_metrics, finish, guide_help]:
 		controls.add_child(button)
 	_update_guide()
 	_focus_workbench()
@@ -611,8 +600,7 @@ func _choose_review_photo(index: int) -> void:
 
 func _update_guide_photo() -> void:
 	var index := investigation.sample_index
-	var id: String = investigation.campaign.catalog.reviewIds[index]
-	var photo := investigation.photo(id)
+	var photo := investigation.photo(investigation.campaign.catalog.reviewIds[index])
 	guide_photo.texture = _asset(photo.file)
 	guide_credit.text = "%s · %s" % [photo.name, photo.credit]
 	for i in guide_tabs.size():
@@ -641,6 +629,7 @@ func _build_editor(parent: Control) -> void:
 func _edit_layers(operation: String, arg: Variant = null, offset := 0) -> void:
 	if not _show_action_result(investigation.edit_layers(operation, arg, offset)):
 		return
+	journal.selected_architecture(investigation.campaign.state.architecture)
 	var focus := get_viewport().gui_get_focus_owner() as Button
 	_checkpoint()
 	_update_guide()
@@ -688,9 +677,9 @@ func _update_guide() -> void:
 		stage == "independent" and s.architecture == s.independentBaseline.architecture
 	)
 	guide_metrics.visible = s.current != null and (stage == "observe" or stage in EDITOR_STAGES)
-	guide_speech.text = Investigation.GUIDE_BRIEFINGS.get(stage, "")
-	guide_scheme.visible = stage != "bridge"
-	guide_fixed_stages.visible = guide_scheme.visible
+	guide_speech.text = investigation.guide_briefing()
+	for control in [guide_scheme, guide_fixed_stages, guide_help]:
+		control.visible = stage != "bridge"
 	var parts: PackedStringArray = s.architecture.split("-")
 	guide_scheme.text = investigation.scheme_text(s.architecture, parts)
 	guide_editor.visible = stage in EDITOR_STAGES
@@ -739,6 +728,8 @@ func _advance_guide() -> void:
 
 
 func _show_metrics(detail: bool) -> void:
+	if detail:
+		journal.record("explanation_opened")
 	var final: bool = investigation.campaign.state.phase == "final"
 	var base := "final-metrics" if final else "metrics"
 	investigation.view = base + "-detail" if detail else base
@@ -840,8 +831,14 @@ func _show_credits() -> void:
 	link.text = "О факультете · ai.msu.ru"
 	link.uri = "https://ai.msu.ru/"
 	body.add_child(link)
+	body.add_child(_button("Для стендиста: журнал смены", _show_journal))
 	if investigation.campaign.state.phase == "final":
 		body.add_child(_button("Вернуться к итогам", _show_final))
+
+
+func _show_journal() -> void:
+	_open_panel("Журнал смены")
+	journal.add_panel(body, _label, _button, _show_credits, investigation.checkpoint_path)
 
 
 func _ask_restart() -> void:
@@ -855,11 +852,12 @@ func _restart() -> void:
 		sky.queue_free()
 		sky = null
 	investigation.reset()
+	journal.reset()
 	_show_room()
 
 
-func _perform(action: String, payload := {}) -> bool:
-	return _show_action_result(investigation.dispatch(action, payload))
+func _perform(action: String, payload := {}, confirm_old := false) -> bool:
+	return _show_action_result(journal.perform(investigation, action, payload, confirm_old))
 
 
 func _show_action_result(error: String) -> bool:
@@ -875,6 +873,7 @@ func _show_action_result(error: String) -> bool:
 
 func _checkpoint() -> void:
 	investigation.save_progress()
+	journal.enter(investigation.view)
 	warning.text = investigation.save_warning
 
 
@@ -979,10 +978,7 @@ func _style(
 	style.border_color = outline
 	style.set_border_width_all(border)
 	style.set_corner_radius_all(radius)
-	style.content_margin_left = padding
-	style.content_margin_right = padding
-	style.content_margin_top = padding
-	style.content_margin_bottom = padding
+	style.set_content_margin_all(padding)
 	return style
 
 

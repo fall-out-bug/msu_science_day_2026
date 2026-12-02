@@ -4,6 +4,7 @@ extends RefCounted
 const CampaignSession = preload("res://campaign_session.gd")
 const ASSETS := "res://assets/generated/"
 const SAVE_PATH := "user://campaign.json"
+const RESTORE_RESULTS_UNAVAILABLE := CampaignSession.RESTORE_RESULTS_UNAVAILABLE
 const ROOM := "observatory-night-v4.png"
 const INTRO := "intro"
 const LAYER_NAMES := {"r": "ReLU", "bn": "BatchNorm", "d": "Dropout"}
@@ -78,8 +79,6 @@ const WORKBENCH_ACTION_LABELS := {
 	"complete": "Проверить мою схему"
 }
 const GUIDE_BRIEFINGS := {
-	"bridge":
-	"Ника · Мы проверили старые подписи. Посмотри, как изменились ответы на тех же трёх снимках.",
 	"intro":
 	(
 		"Ника · Архитектура задаёт устройство сети. Каждый слой преобразует данные. "
@@ -171,6 +170,19 @@ var save_warning := ""
 var _preserve_save := false
 
 
+static func bridge_briefing(before_correct: int, after_correct: int, total: int) -> String:
+	var prefix := "Ника · Число совпадений со справочными метками "
+	var prompt := " Сравни ответы на тех же снимках."
+	if before_correct == after_correct:
+		return prefix + ("осталось прежним — %d из %d." % [after_correct, total]) + prompt
+	var direction := "больше" if after_correct > before_correct else "меньше"
+	return (
+		prefix
+		+ ("стало %s: с %d до %d из %d." % [direction, before_correct, after_correct, total])
+		+ prompt
+	)
+
+
 func load_catalog() -> String:
 	var error := campaign.load_pack(pack_root)
 	if not error.is_empty():
@@ -191,6 +203,15 @@ func load_catalog() -> String:
 
 func dispatch(action: String, payload := {}) -> String:
 	return campaign.dispatch(action, payload)
+
+
+func guide_briefing() -> String:
+	var state := campaign.state
+	if state.cnnGuide != "bridge":
+		return GUIDE_BRIEFINGS.get(state.cnnGuide, "")
+	var before: Dictionary = state.baseline.result.review
+	var after: Dictionary = state.correctedReview.result.review
+	return bridge_briefing(before.correct, after.correct, after.total)
 
 
 func edit_layers(operation: String, arg: Variant, offset: int) -> String:
@@ -313,20 +334,30 @@ func reset() -> void:
 	save_progress()
 
 
-func restore_progress() -> void:
+func restore_progress() -> String:
 	if not FileAccess.file_exists(checkpoint_path):
-		return
+		return ""
 	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(checkpoint_path))
-	if not _valid_save(saved):
+	var error := CampaignSession.BAD_SAVE
+	if _valid_save(saved):
+		error = campaign.restore(saved.campaign)
+	if not error.is_empty():
 		_preserve_save = true
-		save_warning = "Запись смены открыть не удалось. «Новая смена» позволит заменить её."
-		return
+		save_warning = (
+			error
+			if error == RESTORE_RESULTS_UNAVAILABLE
+			else "Запись смены открыть не удалось. «Новая смена» позволит заменить её."
+		)
+		return error
+	_preserve_save = false
+	save_warning = ""
 	if saved.view != INTRO:
 		view = saved.view
 		sample_index = int(saved.sample)
 		trial_choice = saved.trial
 		found_ids = PackedStringArray(saved.found)
 		camera = saved.get("camera", [])
+	return ""
 
 
 func _valid_save(saved: Variant) -> bool:
@@ -382,9 +413,7 @@ func _valid_view(saved: Dictionary) -> bool:
 		return false
 	if destination not in ["briefing", "map"] and saved.found.size() != task_ids.size():
 		return false
-	return (
-		_valid_workbench(saved, destination, state) and campaign.restore(saved.campaign).is_empty()
-	)
+	return _valid_workbench(saved, destination, state)
 
 
 func _valid_workbench(saved: Dictionary, destination: String, state: Dictionary) -> bool:

@@ -16,6 +16,7 @@ const REFERENCES := [
 const NOT_READY := "Сначала заверши предыдущий шаг."
 const BAD_RESULT := "Нет проверенного результата для этих меток и схемы. Проверь комплект игры."
 const BAD_SAVE := "Сохранённая смена несовместима с этой версией опыта."
+const RESTORE_RESULTS_UNAVAILABLE := "Не удалось прочитать результаты сети. Прогресс сохранён."
 const BAD_PACK := "Не удалось открыть согласованный пакет научных данных."
 
 var catalog: Dictionary
@@ -461,13 +462,15 @@ func restore(saved: Dictionary) -> String:
 	):
 		return BAD_SAVE
 	var input: Dictionary = saved.state.duplicate(true)
-	if not _valid_inputs(input) or not _restore_results(input):
+	if not _valid_inputs(input) or not _valid_references(input):
 		return BAD_SAVE
 	var key := signature(input.labels)
 	input.labelKey = key if key else null
 	var effective: String = input.resumePhase if input.phase == "intro" else input.phase
 	if not _valid_progress(input, effective):
 		return BAD_SAVE
+	if not _restore_results(input):
+		return RESTORE_RESULTS_UNAVAILABLE
 	input.phase = "intro"
 	input.resumePhase = effective
 	state = input
@@ -505,7 +508,7 @@ func _valid_inputs(input: Dictionary) -> bool:
 	return true
 
 
-func _restore_results(input: Dictionary) -> bool:
+func _valid_references(input: Dictionary) -> bool:
 	for field: String in REFERENCES:
 		if not input.has(field):
 			return false
@@ -514,10 +517,22 @@ func _restore_results(input: Dictionary) -> bool:
 			continue
 		if (
 			ref is not Dictionary
-			or ref.get("architecture") is not String
+			or ref.get("architecture") not in catalog.architectures
 			or ref.get("labelKey") is not String
+			or ref.labelKey.length() != 7
 		):
 			return false
+		for digit: String in ref.labelKey:
+			if digit not in "012":
+				return false
+	return true
+
+
+func _restore_results(input: Dictionary) -> bool:
+	for field: String in REFERENCES:
+		var ref: Variant = input[field]
+		if ref == null:
+			continue
 		var run := _lookup(ref.architecture, ref.labelKey)
 		if run.is_empty():
 			return false
