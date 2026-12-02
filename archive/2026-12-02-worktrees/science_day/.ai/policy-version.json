@@ -1,0 +1,13 @@
+{
+  "source_repository": "/home/zhuckoff/projects/llm-policy",
+  "source_commit": "9f0b4791a82b983b0a8ff3af8647c5ac0d949764",
+  "profile": "science-day",
+  "contract": "base-ru",
+  "contract_sha256": "38c94edd762aa92c7460890fc036eb6d17468c523c77b045c98b11d95d2f0079",
+  "managed_files": {
+    "AGENTS.md": "06574017714e1c60ce9ff0c4d799da512ed7a2a59c5c018080126d2ece556080"
+  },
+  "scope": "reversible owner communication canary; not product release",
+  "evaluation": "provisional; human evaluation pending",
+  "backup": "/home/zhuckoff/.codex/backups/clearcomms-rollout-20261006T102918/science-day"
+}

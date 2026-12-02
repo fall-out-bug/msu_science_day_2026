@@ -1,0 +1,35 @@
+{
+  "status": "PASS",
+  "base": "https://sd2026.beetles.family",
+  "version": "2026.10.07-quest.7",
+  "via": "superduper SOCKS",
+  "TLS": "verified",
+  "flow": {
+    "first": 1,
+    "corrected": 2,
+    "final": 1,
+    "total": 3,
+    "stages": [
+      "intro",
+      "dialog-about",
+      "guided-story",
+      "sky-archive_ngc1277",
+      "sky-archive_m77",
+      "sky-archive_ngc4452",
+      "tutorial",
+      "dialog-zoom",
+      "labels-1",
+      "labels-2",
+      "labels-3",
+      "first-result",
+      "nika-reason",
+      "dialog-explain",
+      "repair",
+      "comparison",
+      "final",
+      "cnn"
+    ],
+    "errors": [],
+    "externalRequests": []
+  }
+}

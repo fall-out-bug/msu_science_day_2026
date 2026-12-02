@@ -1,0 +1,2763 @@
+{
+  "worktrees": [
+    {
+      "directory": "science_day",
+      "branch": "main",
+      "commit": "7616d800c94918681c8b795bdd566185cbe5a778",
+      "files": [
+        {
+          "path": ".ai/policy-version.json",
+          "bytes": 601,
+          "sha256": "9b872c4b4b5e5e245f0bd2ed42f1bc16176ae03cf236ad5df5b581bd200ed84e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/SHA256SUMS.txt",
+          "bytes": 91,
+          "sha256": "c92a1948ad4fb2601c818b2fea0f1912ae670022aa13df343c6a212bd10d1ae9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/build.json",
+          "bytes": 13456,
+          "sha256": "5804b9775eb829c7f470faf4d6dea3dfc10b091492daa68436212fad50f69c1d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/galaxy-shift.zip",
+          "bytes": 36503849,
+          "sha256": "e8f9bd67c1eafb48a63c7859403b8ff7c3d3c704a6eb19a6ec2a7c264965a2b0"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/night-of-discoveries.zip",
+          "bytes": 36503849,
+          "sha256": "e8f9bd67c1eafb48a63c7859403b8ff7c3d3c704a6eb19a6ec2a7c264965a2b0"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/DATA-NOTES.md",
+          "bytes": 11844,
+          "sha256": "b00a40be1ebad4c538216d1814c30b51501e74df2d5f5991b5d4b9226ed06a66"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/FACILITATOR.md",
+          "bytes": 10260,
+          "sha256": "02683b154609cbdd63303b05161877b40a3b099c6bb19ee5b959482e1a29bd65"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/LICENSE",
+          "bytes": 1081,
+          "sha256": "c29a4d2df51dbd4f0f0a2fef71d5cafcf85d153c46474e33a5c928cc48449542"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/LICENSES/CC-BY-4.0.txt",
+          "bytes": 18657,
+          "sha256": "9ba9550ad48438d0836ddab3da480b3b69ffa0aac7b7878b5a0039e7ab429411"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/LICENSES/CC-BY-SA-4.0.txt",
+          "bytes": 20137,
+          "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/LICENSES/FAL-1.3.txt",
+          "bytes": 9799,
+          "sha256": "2cefafa5008bd6eacf029479e56bca3bcd8cf5005628fc59dba676c81ed58b5e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/LICENSES/GPL-2.0.txt",
+          "bytes": 18092,
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/README.md",
+          "bytes": 2153,
+          "sha256": "6d21ea1388db8bf29efdac8f2a35c698969ff0a0244934e6d7c2a0d5a6bb32e1"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/THIRD_PARTY_NOTICES.md",
+          "bytes": 6029,
+          "sha256": "d046abeb21012cdf8e43d46cdbf085d312f7c68544c8650ff67aa4c509fe6710"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-admission.json",
+          "bytes": 7187,
+          "sha256": "fd096a1b857f77baac822946ba416092d9f9f812bf9cc6f3444b34a67c78dd06"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-catalog.json",
+          "bytes": 23985,
+          "sha256": "d354c89b17163d6ea01c661c6cdadc99eda2f95ee6505ec670b51f275fdd49cb"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-data.js",
+          "bytes": 24544,
+          "sha256": "661f4c66c9ece67e06bc2e173caeba2ee405a24d7824586835c5057db3f59d01"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/ART-CREDITS.md",
+          "bytes": 9241,
+          "sha256": "801d4111eff8eaf268a0cca77b6f5842a23e5c86e48d9dd14e2ff1afef7d23d1"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIGHT-V2-PROMPTS.md",
+          "bytes": 4375,
+          "sha256": "6080c072aca29ce6988c96cd45a760d8fbc795fa1f5a12bc551bae7eec99a14c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIGHT-V4-PROMPTS.md",
+          "bytes": 2477,
+          "sha256": "cad60f213c1c939a76432eedcce817df389407361163243e02bd2bf9ea081d9a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIKA-CREDITS.md",
+          "bytes": 1229,
+          "sha256": "448c60884ba81ae4c5c75ec9f46f3dbf292be1d11911fc4f6f21038b85dfb02d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIKA-DIALOGUE-PROMPTS.md",
+          "bytes": 2562,
+          "sha256": "a5bd53d5df84af9d64526c755a49ec39ed47fbb138067118da414a9da7bfafcd"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/PORTRAIT-V3-PROMPT.md",
+          "bytes": 1884,
+          "sha256": "c92324992d909f1fce607b417221ca0641e23025ad11f80e9949368784e2fb84"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-curious-v1.png",
+          "bytes": 1770353,
+          "sha256": "7a0bef4dc8754fab628a967c9680b0917f90b4946ae0c9170a7ddee4401116ef"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-thinking-v1.png",
+          "bytes": 1709315,
+          "sha256": "506074813110eb93e3094af33f0d1fe12572d41388c54afc6556200ef66dba8e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-warm-v1.png",
+          "bytes": 1657630,
+          "sha256": "4b2a75265e04f2a9204d7d2bdeadf16db99990b9cd66e2b7c473c6a79f550445"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika.png",
+          "bytes": 1754719,
+          "sha256": "0c4632271142a2d3688bd42c751f8211c2066a31b649491d02544e544541ebee"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/observatory-night-portrait-v4.png",
+          "bytes": 2265756,
+          "sha256": "386ab17661d4ef73518823bbf5d020f098f859e05ded2d259b4ce875f97d77ae"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/observatory-night-v4.png",
+          "bytes": 2175130,
+          "sha256": "90781cf90deb47c31fb9e90e4eee693da04aa2e9c529a23f5fb96671daff3efe"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/worktop-night-v2.png",
+          "bytes": 1983129,
+          "sha256": "80670c5304a107aed2cd1631bfbc76d2997d93ef4af50185d984fadfcc347b58"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/euclid-galaxy-zoo.jpg",
+          "bytes": 262352,
+          "sha256": "9f039655bc882e7b8a29c036e7524db4a5b321e295d975464dfb7f1feffc57cf"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/frb-waterfall.png",
+          "bytes": 718517,
+          "sha256": "5e088cd59adeace224347945a82908a34337d920dc9d754b73b501822486f543"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/green-bank-telescope.jpg",
+          "bytes": 1737969,
+          "sha256": "a3b060294ae5ab9950a68bb00dd4351f00b10aa2605ccc52db0c14b094b55fb3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/hubble-asteroids.jpg",
+          "bytes": 249295,
+          "sha256": "5c3831120f279e7ec06a8855e54304ddb5d1afe0d0d93fd47faedf35a5048bb6"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/hubble-supernova.jpg",
+          "bytes": 244506,
+          "sha256": "db9eb9f768c3d7f2d4d703337ae0be702c128c876eecbb3f490b7159e03012d5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ic5332.jpg",
+          "bytes": 456597,
+          "sha256": "841cd27ceedba7b2f60c07cab115dd22a8f8a7464f91ac1c154ab511473ed620"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ic755.jpg",
+          "bytes": 118749,
+          "sha256": "9a3793256c8f24fd8db5b4ccf5ea126e5721fb251ab51e10092842c48742490c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/kepler-90.jpg",
+          "bytes": 1250995,
+          "sha256": "7ed910790f121a6301e8d8b772369caf3746ee70be1e234285ec5bde5bfb90c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/laiss-pipeline.png",
+          "bytes": 199815,
+          "sha256": "0b582a1872ca18af9bd7c3e13c625562a5fd782d150841c1b40065b826a771f8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/m49.jpg",
+          "bytes": 105869,
+          "sha256": "c284ff3261d06ef9f3fa7417bcf98d37c656e06a3355cec97067689a781005f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/m85.jpg",
+          "bytes": 121417,
+          "sha256": "28270014f69d5e5b7cb262ffb6dbfd35c468de8ee78c3f361ac8fa5e78c27951"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc3318.jpg",
+          "bytes": 166324,
+          "sha256": "851cc045558852ef22dd0769df01dddc391de55fc97d520ad4acb2b2a51279f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc5023.jpg",
+          "bytes": 349201,
+          "sha256": "7ca8e569ecf6c8052d8a2c8f25bebfc6027a79369e495e872f075dcdfd5a905c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc691.jpg",
+          "bytes": 297632,
+          "sha256": "2d6885f3cdbc397610745e6e4364e93b25ddcf546d97403a5954430e10b25ea8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/pics-pipeline.png",
+          "bytes": 95386,
+          "sha256": "e43a7fcdd5db364de11cca34c1e17b603de7c6c42329940a57a64584cc9c94e9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/roman-mirror.jpg",
+          "bytes": 381986,
+          "sha256": "98bdf7dcb64656abe7dd0eba55c30dbef2c711b8d63157907c9ff219d83ceb21"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/rubin-first-light.png",
+          "bytes": 1498132,
+          "sha256": "2ac63ab7767b9f68c8f95ebac46ff750fdc5365382cd743824758002bfb22e57"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0602a.jpg",
+          "bytes": 318143,
+          "sha256": "a9eb72f086a910bdea0848651034b947f2ab832a31a6b437bd66c6cc7ce4d60e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0710a.jpg",
+          "bytes": 133966,
+          "sha256": "51d4bc130bfa616f962004702061f66c695f42c5133e7762ae8d7d3a5e245190"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0804a.jpg",
+          "bytes": 192317,
+          "sha256": "11d16d89bba99b155bce8d3b04ecd40c7ad1ce9c0e2db67de368d7a0041dfd12"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1104a.jpg",
+          "bytes": 287028,
+          "sha256": "221aa5184408580d1b5ec2c8d63c4b3778abeda4b844ba615b588992fbd067cb"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1302a.jpg",
+          "bytes": 201827,
+          "sha256": "d56fead00bc1fd69ed4cb69f0778ca6427b3d7b19d81ce7e983bce2de5f08826"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1305a.jpg",
+          "bytes": 258744,
+          "sha256": "f51a2019bd26f6bef1f92c15494a0d8a71d53e715d82e5dc5bb851ffb0d13516"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1403a.jpg",
+          "bytes": 411211,
+          "sha256": "c270f9436cdc9bd3c176e0e8c0d2c488be28f9dfb4b11465f3697a4a1443441a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1602a.jpg",
+          "bytes": 99730,
+          "sha256": "16a61a6e6f350313ff122abe028db21e043acce9e6520a8b0cd24eb2472d32d9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0107a.jpg",
+          "bytes": 174042,
+          "sha256": "45ea8adef3844b75323b239c385b2fce97d97e11ecfb2b468beb1dbf0a67ee64"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0328a.jpg",
+          "bytes": 119447,
+          "sha256": "f1af80a18a7d4d584ab4c58d85da035a3c4d599932e9e8566446d1e6a0345e56"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0501a.jpg",
+          "bytes": 176975,
+          "sha256": "e13b4de1971bb6331bd80c0de34cd3ad9074784477a4a8f03b8b9a863fe0b9c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0624a.jpg",
+          "bytes": 201043,
+          "sha256": "a9a4fb501db42e7a9a6f82e915b40e117626e665b80a54bd8cf6aac6c3cdf425"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1029a.jpg",
+          "bytes": 192323,
+          "sha256": "bce09f9e1d3c7f472892eb7029e987099f4e9de35966e384d406d619eadecd92"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1146a.jpg",
+          "bytes": 118180,
+          "sha256": "17ee8da77fe71623cd378a5d23048e4f08153aeb0b8b21b4def7c383b3eaaff3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1238a.jpg",
+          "bytes": 264028,
+          "sha256": "4cb1b7affa7b112c3fd685614aa14b304e9286cf008e1627303a94552a242582"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1502a.jpg",
+          "bytes": 247385,
+          "sha256": "7d9b0c6e0e7cb612254cb976161b67828a243cf3460f2f40df7ced6ebbac36e1"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1812a.jpg",
+          "bytes": 85719,
+          "sha256": "a4530c2cb7b1e1847a234dbab86f0adf8ede5c28736c3731d1785cde54743539"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1901a.jpg",
+          "bytes": 142659,
+          "sha256": "98ddffb0db365654f8f61f9170a6214c5a5831455b88f7fbbbc66dcbc678db82"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2332a.jpg",
+          "bytes": 207322,
+          "sha256": "f90ca59a26b2b498fe64160856e49790d138c95ca859c3cfa9206127935d0b0a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2337a.jpg",
+          "bytes": 156814,
+          "sha256": "e6b3f3bc8f4a54bfc5b2968ec55e13f2e1421fc2a5c7a63ba437ec53333eacd8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2447a.jpg",
+          "bytes": 236107,
+          "sha256": "ad50d256d8574687887d6c43874a11fb865fbe353bdf95ddc3d0c3c4eceac4f5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/heic1508a.jpg",
+          "bytes": 132695,
+          "sha256": "407c0906cd5a81a1c5c7ca09aa06906e3190f44ad0126818bb0adaa63cdcc205"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/opo1036a.jpg",
+          "bytes": 341948,
+          "sha256": "f4d9a89eae758ca3ff1a9a2c2c7c6ddcf77d204314c9740b743c83715a641429"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1119a.jpg",
+          "bytes": 268952,
+          "sha256": "cd2e0fdd8670c22c2ea31e790648ae956e4fe36555a81858064dcafb27f08c0d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1129a.jpg",
+          "bytes": 118749,
+          "sha256": "9a3793256c8f24fd8db5b4ccf5ea126e5721fb251ab51e10092842c48742490c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1237a.jpg",
+          "bytes": 328902,
+          "sha256": "89f8bdfcdccf70ff4802f3d123438417b8988c5de8095e4855460babc44a122d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1443a.jpg",
+          "bytes": 248404,
+          "sha256": "945a118afbf0b43edae7c69e8996e567ca7d12274bbba00fd1c0babc72d9137a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1512a.jpg",
+          "bytes": 349201,
+          "sha256": "7ca8e569ecf6c8052d8a2c8f25bebfc6027a79369e495e872f075dcdfd5a905c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1546a.jpg",
+          "bytes": 191876,
+          "sha256": "3f8af226a2a3cb65afb003d706c45efd9b138b6e0a3ab7ab58bbe5f33d1126b0"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1548a.jpg",
+          "bytes": 143820,
+          "sha256": "c12cb61bf31f67a3a33051f5a2ffb5814a202aabb87a6a7dac37b6ff76cf6f29"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1619a.jpg",
+          "bytes": 484206,
+          "sha256": "3aae7e8611a8e8218aac1c175b31e7bdabc22401479b27ec2c1bd0f73a59baf2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1905a.jpg",
+          "bytes": 121417,
+          "sha256": "28270014f69d5e5b7cb262ffb6dbfd35c468de8ee78c3f361ac8fa5e78c27951"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1911a.jpg",
+          "bytes": 105869,
+          "sha256": "c284ff3261d06ef9f3fa7417bcf98d37c656e06a3355cec97067689a781005f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2008a.jpg",
+          "bytes": 297632,
+          "sha256": "2d6885f3cdbc397610745e6e4364e93b25ddcf546d97403a5954430e10b25ea8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2203a.jpg",
+          "bytes": 166324,
+          "sha256": "851cc045558852ef22dd0769df01dddc391de55fc97d520ad4acb2b2a51279f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2342a.jpg",
+          "bytes": 456597,
+          "sha256": "841cd27ceedba7b2f60c07cab115dd22a8f8a7464f91ac1c154ab511473ed620"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/CC-BY-SA-4.0.txt",
+          "bytes": 20137,
+          "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/FAL-1.3.txt",
+          "bytes": 9814,
+          "sha256": "ccd9f88bd04f00f2ec475f5c641ed5f9a79f8b0819db8189eeccdb0b3f734938"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/GPL-2.0.txt",
+          "bytes": 18092,
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/astronomy.js",
+          "bytes": 5884,
+          "sha256": "b60cec42181354427a18fa288d838381e7c7133eb634ec8f3fa89e90d15e077e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/build.json",
+          "bytes": 13456,
+          "sha256": "5804b9775eb829c7f470faf4d6dea3dfc10b091492daa68436212fad50f69c1d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-architectures.js",
+          "bytes": 988,
+          "sha256": "3b66d05d1cab7eb51e2d0f2d85b1878a4e39b7ef1b891a8889b0cdb28c4dda6b"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-experiments.js",
+          "bytes": 2969330,
+          "sha256": "4cdd52a5373515abce529d82bff2370d0199db15355453e3d9775a8532283ed0"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-guide.css",
+          "bytes": 19293,
+          "sha256": "ede42b08d54bdc89abbdd457a61665b54f5ec9ef4a27b1c9da0c46a03dc0d4da"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-guide.js",
+          "bytes": 15407,
+          "sha256": "e152fd85cdbd2e39ae9f52a7484c611b248b609b944eb2d0768bd835f87fb4bc"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results-loader.js",
+          "bytes": 3736,
+          "sha256": "95642d5fe21b0de310f4f97a013285a1c0e0d1e1569fff62cd87616469b5db88"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-bn-d-r.js",
+          "bytes": 2886677,
+          "sha256": "8c335950b84ad5f8c150387a46c16b7899c159815fe706b57f7ec69e1a06e573"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-bn-r-d.js",
+          "bytes": 2886677,
+          "sha256": "948cd2b42dbd736a66680bb4621106e310163d18becf244ea7434faa24c89499"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-bn-r.js",
+          "bytes": 2873663,
+          "sha256": "859f0ddbf20acfab253b09709df5907b3cd729702db28884d11218bfeaab6bc3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-d-bn-r.js",
+          "bytes": 2886876,
+          "sha256": "b7e60fa2a20498af70d75cdae7e24d48aedc5bb64c9f829929ebcef53fe15f8c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-d-r-bn.js",
+          "bytes": 2869436,
+          "sha256": "91bfb8a4bd0055b394a6c85d5144978b7ebaf378e315a3805bda554461181ca5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-d-r.js",
+          "bytes": 2886604,
+          "sha256": "3e2e4d1ec4c013b108a2f8f291908424b9501229d2f8f2dcb2d9e38a24356351"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-r-bn-d.js",
+          "bytes": 2867807,
+          "sha256": "2299c0be2e42d72f44572c3ac7de84052a114a74f76d8861f8c54dbf41ffcaea"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-r-bn.js",
+          "bytes": 2868046,
+          "sha256": "5b888b84e26f8c174989c73f0a8b612cd68e78f87c3760bb97718bd93f43c16c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-r-d-bn.js",
+          "bytes": 2869436,
+          "sha256": "e03745df4a57dc6e982ec8cb1e2d71ca5fd446ad14f0f70f226da9531b9a2a24"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-r-d.js",
+          "bytes": 2886604,
+          "sha256": "53815355e0178a2777293e562f8434dbe7ff0701c09b4c6767706663bd2e38df"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-bn-d-r.js",
+          "bytes": 2871405,
+          "sha256": "86bfc3605a631ec246560be6cebac94f9910f9c216f81fbb475b3b81f32cf731"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-bn-r-d.js",
+          "bytes": 2871405,
+          "sha256": "6e3be82f8f94d4708ab51212128a8081d609aa9db6b8b3d12215dfea370b2818"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-bn-r.js",
+          "bytes": 2866374,
+          "sha256": "655d7e0211276aa2f7eb79af6e55ff9f24899102703d55a6720ecd29769be34f"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-d-bn-r.js",
+          "bytes": 2872801,
+          "sha256": "b3e840bc51f6edef911c30cb6a150e33fb0009c21a4368bb50d62fbbb65d25df"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-d-r-bn.js",
+          "bytes": 2878235,
+          "sha256": "69b56d7f06dcffb74763f43038c48b4349b0035ad275e2ebcee46b3a1a9e206c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-d-r.js",
+          "bytes": 2857754,
+          "sha256": "2089b49e2dc052ddd11c0ffa14905d1711ffd064443bfc2a689e3040629494fc"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r-bn-d.js",
+          "bytes": 2875982,
+          "sha256": "96781e4d29c748c49668ab9947eb777af3641b8533dc06b50da837e1ca5a0297"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r-bn.js",
+          "bytes": 2871834,
+          "sha256": "8888f21e4a540cc18f486a352380cdf18a905e88148f986329440674ef573b51"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r-d-bn.js",
+          "bytes": 2878235,
+          "sha256": "9bfe503b0e59538b72f5b41eb576ea9d3592c9a2955cf36bb871b3fc8670bd0d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r-d.js",
+          "bytes": 2857754,
+          "sha256": "b254aea098e9439b5a4a891e7d806cbf26bdd8ed96bd2dd881a34b9513a5c621"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r.js",
+          "bytes": 2837337,
+          "sha256": "c9985d450298d620e3e86f9581ed0d25d333b489218828c3ee7d8633d86b78ca"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-session.js",
+          "bytes": 25003,
+          "sha256": "50760231b2b24bdbeb8bfbe90348551ad437d16fd46994e0958359bfd60478fc"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/companion.css",
+          "bytes": 883,
+          "sha256": "4df2f747adb90b6d9ec308e07ac3aa981b4dfc6c3be1f13f83fe76aa7e725d61"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/data.js",
+          "bytes": 1497116,
+          "sha256": "e68fff4e51223f07f360c6a0b648d45f50af4ba801776962233e62b3587cb788"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/discovery-data.js",
+          "bytes": 23108,
+          "sha256": "e87e1c2c573f8886c7f28ec187d68589501970231a980198368a7d8fcecbea5c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/discovery-provenance.json",
+          "bytes": 3152,
+          "sha256": "5c68f2b2e587b1217d133e6a096c7ecab5e24f9964d4ebfed629897353f88695"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/galaxy.css",
+          "bytes": 48581,
+          "sha256": "4bead868eb8862f872b7f174feeefeff6109e86f5da5855fb0c0cead1a7d6a1a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/game.js",
+          "bytes": 72517,
+          "sha256": "a165bee75fac1db09fdb286a4ab94689ed1351aa5da474394b7fb9fab04d14a4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/index.html",
+          "bytes": 3412,
+          "sha256": "ec6b7ffd40e7e3640add7725cc81fd8fa430171cd40100af50d3b6ae80b1254c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/lesson-storage.js",
+          "bytes": 1533,
+          "sha256": "c28107873631164108314b02f576ab3ac4207890295439ee56982376c03f0cf9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/library.css",
+          "bytes": 1314,
+          "sha256": "9fe64c06a625d0926180b7c51496a5f94d3ce4f5bb2f7ef0ed4837a625d632dd"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/metrics.js",
+          "bytes": 1365,
+          "sha256": "4e9f1df77c20459fd27e78f21dde3c787ade6944d7b13d27ac2a67781dc03e3a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/nika-dialogue.js",
+          "bytes": 13705,
+          "sha256": "1222df3b39ad393f0842c51ff61a05357de4d12b7d4b99789569f37bb47bd577"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/nika.css",
+          "bytes": 3378,
+          "sha256": "6a7f0d557c12d128fad138800e615527255accfc2208b79e9ff8b63825506f70"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/provenance.json",
+          "bytes": 8190,
+          "sha256": "7a4144a4da14a59b68af82260ac572d5c97a9a3c2c4f10f95b4880b8f5f0a8c4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/quest-scene.css",
+          "bytes": 15607,
+          "sha256": "b784bd50203b9d02c235b11a874e081310f19e4b572074f3408e6c3f1e0f40f5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/quest-scene.js",
+          "bytes": 12722,
+          "sha256": "827a643b9d199ceb8386396b721d16930d92e1238d14cbc18e4e566ba65ad1ba"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky-data.js",
+          "bytes": 2085905,
+          "sha256": "450cb9b6f69ffd09e2dcfa8ac00968cba6eff70ed9dbcac674009edf02bb3463"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky-provenance.json",
+          "bytes": 4915,
+          "sha256": "0ea3ad113f40c54b581174303833442bf0101c9df76b215135fb7547e6e021f2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky.css",
+          "bytes": 13950,
+          "sha256": "f11ab66b76dc579b47a5b95469d9362b3a3d97560e9cfbc5ba7ba2272c8e7136"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky.js",
+          "bytes": 31694,
+          "sha256": "745e435543da47941abfd644e115af15bc58c344ca2fdddb93efbc2c186ffbf3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/telemetry.js",
+          "bytes": 10314,
+          "sha256": "bb8f0fec384abeda5a56533fe8498b5d7890ad3a85f8bd6f84fea9988cc60765"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/version.js",
+          "bytes": 43,
+          "sha256": "7990c0f07163c15e017c6644527151fc8b2abc2a2f3f0f8e74904ac4a968e88f"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/world.js",
+          "bytes": 3725,
+          "sha256": "0faedbc3d60a488039f480748c570fae9156feb5863525e68acbdb9977b0b417"
+        }
+      ]
+    },
+    {
+      "directory": "science_day-game",
+      "branch": "codex/galaxy-shift",
+      "commit": "002835f54e4a2c7886200be5ec02df8de8b16a8c",
+      "files": [
+        {
+          "path": "AGENTS.md",
+          "bytes": 1427,
+          "sha256": "77ade3aa55028b0accd4019d4625d15fc175a0bd5d658ec9246d13324db62561"
+        },
+        {
+          "path": "designlab/galaxy-shift/assets/art/room-with-robot-source.png",
+          "bytes": 2672641,
+          "sha256": "b9fe5d180e18958c162dac3dca748ccf9d66fa890a25c4c8fe817b2a611b7eb5"
+        },
+        {
+          "path": "designlab/galaxy-shift/assets/art/worktop-v1.png",
+          "bytes": 1929039,
+          "sha256": "d2ebd46d61d2818f1dd45135698245cecb0b0dda0746b44652633600edddebc6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-cnn.png",
+          "bytes": 897959,
+          "sha256": "32031d093aa2c51dac15985d9ba236c4914401b3ef1e452719ee1be41854070f"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-dialog-about.png",
+          "bytes": 402322,
+          "sha256": "bb36f7b53071c46e986de7bd764bc3c0e03b743a970b54eec5f350292539f326"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-dialog-astronomy.png",
+          "bytes": 531364,
+          "sha256": "47fac618695bc6a02e90991ffce72c86a24cfa13760feec32268bfe2d9c11c28"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-dialog-explain.png",
+          "bytes": 429554,
+          "sha256": "53e2aaaab09d1c1dba158c7eff6a7c9a479e6036eeba17ca2cf800853f08fda7"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-dialog-help.png",
+          "bytes": 460923,
+          "sha256": "a00726bd8f2e93eeaedd344911d7029c892898fc3cc67cb4eba34e999792e29a"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-dialog-zoom.png",
+          "bytes": 700598,
+          "sha256": "2f672c7012b697f62782553966c596bdb70692d16f5f0745ef988c0b3efbfade"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-first-result.png",
+          "bytes": 935641,
+          "sha256": "775eb9ea6aeddb68104aa35bb572959ef9a6af93a13950e6720dbd2da492b123"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-labels-2.png",
+          "bytes": 1243781,
+          "sha256": "1c1bbafc3fa7ab61ed53d3b2480be5124b38a8b33468b1659ed903d46dbf0ca9"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-labels-3.png",
+          "bytes": 1218432,
+          "sha256": "e27d460d7a53d7418d1d2588bb91d7b0cdacd6c431959a63cdd201ed48c8968c"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-nika-observation.png",
+          "bytes": 716059,
+          "sha256": "4aa93b3a61d7d358f455b706c536d22458698054d42d3de940f5970c1a0c1bf6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-nika-story.png",
+          "bytes": 730620,
+          "sha256": "51cd448a54a531fb69576a3ebb7a6951136a482d71b32f14e31dc7000fd8fe23"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-repair.png",
+          "bytes": 1223051,
+          "sha256": "ecd9e2522923e82c28e31f5f9ccdb9b46b34dfbd276a4be27c22ebc6cf238b88"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_m101.png",
+          "bytes": 315625,
+          "sha256": "1a2f5927dee60a0ef451630146eb27f223cdc18c095108eb040ccc7763b9d4b1"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_m104.png",
+          "bytes": 281569,
+          "sha256": "fd372ad3f0c0f7bdcb91c846133c914c5903695ffbce39925a2902a071dffd27"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_m105.png",
+          "bytes": 292545,
+          "sha256": "369ce159cc5a5e5e15e82bb49ba0217ae9bd565ccef7a50fd2b2b00cbecba03c"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_m106.png",
+          "bytes": 301927,
+          "sha256": "48f33674f6fb8638638cc95922ed388c741a7ba86cda0c2ef99762faac36e5e6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_m77.png",
+          "bytes": 299869,
+          "sha256": "e4498f48a7582674240f8eb30808504bc5b45df234608d421a2bcc42b18527c3"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_m81.png",
+          "bytes": 357504,
+          "sha256": "162bbb53837a7b375af69459beb9f4a18121945ca9e3e9d348965a3218be2617"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc1277.png",
+          "bytes": 917627,
+          "sha256": "b756db783a96e07baecc6bc553e7e661fe1b603badf6b232a298fa9e4cbd3914"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc1300.png",
+          "bytes": 293316,
+          "sha256": "d36d10e21f7fcae611e074acba4f15f6c9487f8750d86dd4b3e4d8ea4c929466"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc2841.png",
+          "bytes": 314473,
+          "sha256": "c5d38d55d9eb6d1e386ee91730300ed9d636858602c146439b6433362a90ccc9"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc3156.png",
+          "bytes": 300495,
+          "sha256": "64cdde191aa52ebaa83204e1a1b6cdcd8f747968799d1d741543c81ca5597fc3"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc4013.png",
+          "bytes": 306282,
+          "sha256": "ee0ad3469a3ea0b63cf06b8915cb61f022ff5b22aeecafaeb39beebc4dc7f24d"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc4452.png",
+          "bytes": 291206,
+          "sha256": "1dcbefff61bee5e2f4edf305f3cbaa13489261958fa0fc4f3093a1e1a746208f"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc4631.png",
+          "bytes": 304386,
+          "sha256": "bdf05f80e8908a9e7107d98ca1fc35bad0af627487d870986fb9b61816726dc1"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc4634.png",
+          "bytes": 299459,
+          "sha256": "271b0a9d8068471747fa6bc52fa918d27471d7ebf94287c7712baf9e6058c92b"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc4889.png",
+          "bytes": 293285,
+          "sha256": "e5eb05f7f406f14b227e92c0dcbfaf8cd8bb59f9d9c9369d39a9f4a06b8104f3"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc5866.png",
+          "bytes": 315459,
+          "sha256": "4ec362c85b6f4aac3a5cecb9ce0e90b6a0dc1a18e484c958b1e828a6358b0f10"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc6684.png",
+          "bytes": 1037893,
+          "sha256": "ae97c2a2625c53805b21320b58566d06a30a9e5c27ebc3dd9678460992e7746d"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ngc6861.png",
+          "bytes": 669536,
+          "sha256": "a997eef38ed3581642ca3af1637f956d2f310552ce865e1f2b26ab592f59338d"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-archive_ugc10043.png",
+          "bytes": 304691,
+          "sha256": "e652fcc90f35bfbfd54badd7d5c95d728aa3a72f831c00aecd7d49c5baa07de0"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-child_ic5332.png",
+          "bytes": 302409,
+          "sha256": "1d6777fc8669bf4dc1cf711400dbc9a74dfa5a7be5af0d46642b2b845f49f392"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-child_ngc5023.png",
+          "bytes": 301545,
+          "sha256": "34276121b27c73a5cf3fe7639bee3d35e9bce5b1453ce6458000f011dc349e1f"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-discovery.png",
+          "bytes": 561102,
+          "sha256": "bee9a71f817236d19f4359ccdc1e4e588ae08276277a0bc164b66f70cbdfe8ce"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-tutorial.png",
+          "bytes": 1158461,
+          "sha256": "236f2bbbfde752d85db3cf91f449ac58f5dcf44ae2203447c6a2afd3abfea740"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-archive.png",
+          "bytes": 196988,
+          "sha256": "a748232130606f460aafed465f032020f64fb1d56a75c5ddb231afb044410770"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-cnn.png",
+          "bytes": 194324,
+          "sha256": "3237061cd00257fdbb996e8c4beaf40056ef3cb1ddfc3dad30cf1d09d001c8cf"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-comparison.png",
+          "bytes": 302307,
+          "sha256": "4e3c935b8539527ab9727307120cc83ffb1d8b795d3f2b79f6d17311f429efa5"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-dialog-about.png",
+          "bytes": 91086,
+          "sha256": "d35fc3dabcc43bd7795f06236bea66c41056118f7d67019c5541fd29cfdbf988"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-dialog-astronomy.png",
+          "bytes": 144943,
+          "sha256": "2f1c1a0081773d0ab7e985e2c2bf4eb4cd42af23471acf5e1569f2d8dcfcaea9"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-dialog-explain.png",
+          "bytes": 180991,
+          "sha256": "c8367ff7247c572d3a451b26ee0f05b02c03394fab28e137c69ab38ba7d19969"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-dialog-help.png",
+          "bytes": 350221,
+          "sha256": "89cc0b43773e658755be8452f1d18a186dec88624521b3c7ba9cc4f7e29efdbf"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-dialog-zoom.png",
+          "bytes": 163546,
+          "sha256": "b635dee32cdfff46735e124a4a26832a6bcf3b8321363a76dd83319e3d75a64b"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-final.png",
+          "bytes": 247218,
+          "sha256": "2d09531c919ed2343fe44d6944c4c2f213687d049fc4ea97bb4e8decd4275e54"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-first-result.png",
+          "bytes": 318560,
+          "sha256": "756a772d252e3cee319c10ef2c9ea21234116c98deffab399befa8fc40ee32a3"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-illustrated-discovery.png",
+          "bytes": 187463,
+          "sha256": "e1e20d66e585d766be0a4a3b9ebf8711468b0dfe27073a67a2e22d60490d4608"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-labels-1.png",
+          "bytes": 232211,
+          "sha256": "1fd9cd5661dbe802d4c4ccebe81797121cb346b2fa33bf15be41c70f9b991966"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-labels-2.png",
+          "bytes": 224471,
+          "sha256": "53deab3c323006e0f736d91779e5baa69d28539761a4e900aa26193fc9d1b2de"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-labels-3.png",
+          "bytes": 245453,
+          "sha256": "0a8f51982230747134f11b3f11a928118366317fdb8f0eccb8da6c993d1692bb"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-nika-reason.png",
+          "bytes": 248502,
+          "sha256": "58bfcfd4550c39a959e4e9e75830cdcdc4aef94261dd5e32677767f6d56ef3bd"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-nika-story.png",
+          "bytes": 178542,
+          "sha256": "919d0c64d8d81e2724779e85473a7608ce055bc96c6130244ac568e69171c623"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-repair.png",
+          "bytes": 229370,
+          "sha256": "0fba33d1a9b816b40bc76edebb67b25496f7f09ffd121a0d0bc17078ca18c6e7"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_m101.png",
+          "bytes": 127317,
+          "sha256": "f307f4c8eb2a52098e5626756c0472c2b43f183db3b8adb1f7410a76c1f71395"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_m105.png",
+          "bytes": 118622,
+          "sha256": "2e66ad24a8b20dc7603d6e8303351c7a623a78bec2f150fe2228433fb7b41985"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_m81.png",
+          "bytes": 142072,
+          "sha256": "290f6ecb9ac363cbe205a7c57843e1a5f74f625fa062b9604c6c487f94a18455"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_ngc1300.png",
+          "bytes": 115242,
+          "sha256": "e932e0235b33f01fc1bdb391fe02a713d840fbfd0a18e4e596840e046601ec03"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_ngc3156.png",
+          "bytes": 114890,
+          "sha256": "93acae3ec07a5d5dbfad5af57377a2a265457eee80b515828fdfb1fd37d34b65"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_ngc4013.png",
+          "bytes": 109237,
+          "sha256": "cc673b2793e97143f742b662425b56a7aed26cafa1c5b42b654dc641e86fa257"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_ngc4452.png",
+          "bytes": 107273,
+          "sha256": "d4b1a6184b5824c8a3994da25ed5775cb020fd497d103387a07497291c2f8dcd"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_ngc4634.png",
+          "bytes": 103284,
+          "sha256": "7c1e09759b545b36762c43ca97e76d32772f6dd3e03be62c83ada4a2a1273baf"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_ngc5866.png",
+          "bytes": 131213,
+          "sha256": "7d26a2b9343373b31c786e633cd25c85a1ea957f0337e67bb8aaf4fb6969b3fe"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-archive_ngc6861.png",
+          "bytes": 233495,
+          "sha256": "7a0b48afafd0bab876ae50ef6195d152e324b963dd215a997ece8626dbbc5f32"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-child_ic5332.png",
+          "bytes": 111783,
+          "sha256": "98462cb57316114146a4f82854d31497e3cbc68df2d0726528dceb99c24169e6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-child_ngc5023.png",
+          "bytes": 140428,
+          "sha256": "37428d3eb18401f8661ee781c135b4847c24fb824f127b1e62936ead36e5b43f"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-sky-discovery.png",
+          "bytes": 189258,
+          "sha256": "68f914272e5df67e8846662afad4a8b62c5fb91dc8abff22de7ed5900e8bf361"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/390-tutorial.png",
+          "bytes": 268541,
+          "sha256": "c56a17bd2789a7a2edc386f028a4aed9ead7439944351dbf0dbf161ebd6db4b8"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-archive.png",
+          "bytes": 147030,
+          "sha256": "dadd0ae87a800496b5a2a5094b342ae799cc345fcc4062abdd6293752d5a2bb3"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-cnn.png",
+          "bytes": 339911,
+          "sha256": "71f8353ab7cc8dd9e5e973e51eab9a1b8973633968463040bce05fad6343a35e"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-comparison.png",
+          "bytes": 473559,
+          "sha256": "7f03ec633fb6b7aad4694f921bc2228ba8d63167f9ebc978b8ec79dadc1d1614"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-dialog-about.png",
+          "bytes": 72285,
+          "sha256": "97c1a35bac2751375cbce2248373c3b7772723a3f15467c97414f8f978630c7a"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-dialog-astronomy.png",
+          "bytes": 125639,
+          "sha256": "4cb11eeb6bcb83c5450a3f8c611c74fcbf8a09052789e5eb83673b5059c77314"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-dialog-explain.png",
+          "bytes": 214381,
+          "sha256": "555b2009dd9835efc0d2dd911d67f021e6c86c53599c000752109cf673308c8c"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-dialog-help.png",
+          "bytes": 171226,
+          "sha256": "e358c02d3e9248175044775d18c9ebde00f17a311acaee7186c5e1d7fc81d6f9"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-dialog-zoom.png",
+          "bytes": 249377,
+          "sha256": "d88dad57e9ec2ea5c9642dda2f9b2ff769ec5ad025b536ba585f6ca8d63b9689"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-final.png",
+          "bytes": 391010,
+          "sha256": "717d668d22895c4ff215ced1a0972487812967c3b9e53573a063c87cad68fec8"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-first-result.png",
+          "bytes": 462938,
+          "sha256": "62914169294e1862ac5d410decfc369f0036b2fa9a9c06c7c1c7c70e0b57791b"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-illustrated-discovery.png",
+          "bytes": 174794,
+          "sha256": "d145c33e3e6b44703c3d05b6ff23a0a55e409e7bef5f68e4094645150049fa81"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-intro.png",
+          "bytes": 406035,
+          "sha256": "5282f89ab745f341fe48431a31c4415814a4716f0933ebdd3427a87d8db65081"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-labels-1.png",
+          "bytes": 257405,
+          "sha256": "b0ba018214451c97f3396967c48268fcd5d63d0e0f79158c2dc356fd4c0abb16"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-labels-2.png",
+          "bytes": 412570,
+          "sha256": "fa61c9b7617cf6c1e6c3be049ab5f21563d08665d690c4bb5d72e6d0f5cff5d8"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-labels-3.png",
+          "bytes": 397051,
+          "sha256": "8b574c34570c0cbcd161fa3b4968509170c0a9baf9c68fa0d6aacfdb78c15439"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-repair.png",
+          "bytes": 454405,
+          "sha256": "8b9ddff9a7071e2ea8ae6c42dccd0b1ff644a859e907925e9336309b20593dcc"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-sky-archive_ngc3156.png",
+          "bytes": 162243,
+          "sha256": "942d5ce5a7801ae51f6d1c3d946201a505958eb52150cc0528c441bc42167edc"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-sky-child_ic5332.png",
+          "bytes": 146204,
+          "sha256": "517a2361da392c6363f0cae0412f33f62a95572d8f3a4cf1b19600983de7e7d7"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-sky-child_ngc5023.png",
+          "bytes": 155928,
+          "sha256": "7212c61026975bff1cd9794588a941efad54487d1c07c1e153785e1fc3ad58e1"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-sky-discovery.png",
+          "bytes": 175851,
+          "sha256": "118ece734226862691f1523008d1582f7c0b43bab88da01b1dc08180387f1ef6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-sky-explore.png",
+          "bytes": 279114,
+          "sha256": "733551a4a50bea18825c149f4d8bf9a427a181116da85d273395626aa2c4cc2d"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/844-tutorial.png",
+          "bytes": 514132,
+          "sha256": "60ec16190bdc46098960c31e9e1b950a34681da796ac6347fa2c7c9d5d2859d4"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/comparison.png",
+          "bytes": 271166,
+          "sha256": "68b7fe4c44a4ba61c9ba3536df46fbada32d958e9d3a9c31921abbb3216cc0e8"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/final.png",
+          "bytes": 577210,
+          "sha256": "eae1fcdec4050831746dfa9e2e91f76a401b36563f9390fffbcfc46c067fc549"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/first-result.png",
+          "bytes": 277840,
+          "sha256": "4fb7b02d3413f25728f783dd5106f538d862ab56fb61c26417539c195c622251"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/intro.png",
+          "bytes": 749939,
+          "sha256": "6337f5fa8acd62760d7feaa83e8483d12f20e1d241cb7a4c04cdfd78d80c95e8"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/labels.png",
+          "bytes": 691233,
+          "sha256": "f7b2a3207febc5758aebd05b8bed8e9713893e4ab161a7b6da785d898bf86f34"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/live-intro.png",
+          "bytes": 1563476,
+          "sha256": "1e6c8a77b44c6a477f9a97d730f3a97df15a21842f662eaf32ba782e35661cf0"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/merged-night-browser.json",
+          "bytes": 12588,
+          "sha256": "00cbb4fd4289949c54fbbb7f61c5f2470147e03f47f51c5f4db988692fbece73"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/nika-layout-1280-720-100.png",
+          "bytes": 1259400,
+          "sha256": "33a82d0f1bbb9d3ead7a3bd6b2edc5314b68bb557d0bbd2f8fb7e90a383c7a85"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/nika-layout-1280-720-200.png",
+          "bytes": 1113725,
+          "sha256": "3a778f7e2a1ced603a9b3c029ea4a64e0baec35c6b7c3b616730806dec6ae275"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/nika-layout-390-844-100.png",
+          "bytes": 327296,
+          "sha256": "a26089246091bccffa362a65fe70e8b1dff51cf4fb0b4f165c379998c9a31e6c"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/nika-layout-844-390-100.png",
+          "bytes": 408093,
+          "sha256": "a1b2e0c2d0d8b227b9957ec16ab47770bda97585905c6ae50fa225e067715aab"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/public-browser.json",
+          "bytes": 669,
+          "sha256": "24828a58ae9c4f5675faec4e91f3f9c8466837abdc2d75100a98b542d457ec48"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/public-https.json",
+          "bytes": 191,
+          "sha256": "181972017f28b786226e3acfa89a2fa25a5eff4b58f6564d70a6e0a4145df325"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/published.json",
+          "bytes": 759,
+          "sha256": "ee9b276171990f7251e06040aab03afacc9988fe5f25b154adf05c8125914386"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/repair.png",
+          "bytes": 666988,
+          "sha256": "11806b4cd7ecf3fc948075add229229e9666eec7a2d582316f7941207e4c4564"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/build.json",
+          "bytes": 10017,
+          "sha256": "9c656ca7728da232f916afb9e5d51cf17999c623ac5293101c8f809fcce557eb"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/galaxy-shift.zip",
+          "bytes": 30395428,
+          "sha256": "ae03cf9e7ed97b5fa76725771b4dbebc7023e244f5481fb944da331876d93237"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/DATA-NOTES.md",
+          "bytes": 8881,
+          "sha256": "f3203db2be3611499bee86c28aaf487da367ad85f0e8b4d2d3bcd92a498d50e4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/FACILITATOR.md",
+          "bytes": 12027,
+          "sha256": "6f65fb0b2144b22616c4044a34b7eb122ac5d2668fdb5cee1caf19d1ce9f26ba"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/README.md",
+          "bytes": 11043,
+          "sha256": "b4e26452f4701049ce9e4c60e3469088bed6a44b01bb74619ff050a0c2a7899a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-admission.json",
+          "bytes": 7187,
+          "sha256": "fd096a1b857f77baac822946ba416092d9f9f812bf9cc6f3444b34a67c78dd06"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-catalog.json",
+          "bytes": 23128,
+          "sha256": "2a3c1e9c0aa890a3221222295f179155aa6d62383152ce5f46852c426158c9ac"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-data.js",
+          "bytes": 24238,
+          "sha256": "ac31930fccf6252333e94ef5ccfcef85865cee71ea3bebe591109ead176c1279"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/ART-CREDITS.md",
+          "bytes": 8454,
+          "sha256": "1a4699e492e00fa543aebc9e9ffd785cf2ff15a1061fa54e91a407c8fe39e1ee"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIGHT-V2-PROMPTS.md",
+          "bytes": 4375,
+          "sha256": "6080c072aca29ce6988c96cd45a760d8fbc795fa1f5a12bc551bae7eec99a14c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIKA-CREDITS.md",
+          "bytes": 1229,
+          "sha256": "448c60884ba81ae4c5c75ec9f46f3dbf292be1d11911fc4f6f21038b85dfb02d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIKA-DIALOGUE-PROMPTS.md",
+          "bytes": 2562,
+          "sha256": "a5bd53d5df84af9d64526c755a49ec39ed47fbb138067118da414a9da7bfafcd"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/PORTRAIT-V3-PROMPT.md",
+          "bytes": 1884,
+          "sha256": "c92324992d909f1fce607b417221ca0641e23025ad11f80e9949368784e2fb84"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-curious-v1.png",
+          "bytes": 1770353,
+          "sha256": "7a0bef4dc8754fab628a967c9680b0917f90b4946ae0c9170a7ddee4401116ef"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-thinking-v1.png",
+          "bytes": 1709315,
+          "sha256": "506074813110eb93e3094af33f0d1fe12572d41388c54afc6556200ef66dba8e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-warm-v1.png",
+          "bytes": 1657630,
+          "sha256": "4b2a75265e04f2a9204d7d2bdeadf16db99990b9cd66e2b7c473c6a79f550445"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika.png",
+          "bytes": 1754719,
+          "sha256": "0c4632271142a2d3688bd42c751f8211c2066a31b649491d02544e544541ebee"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/observatory-night-portrait-v3.png",
+          "bytes": 2335459,
+          "sha256": "78675f85598a1ad67813a7d16011b9a09625e914397715b39f3b7207b81d75ef"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/observatory-night-v2.png",
+          "bytes": 2228237,
+          "sha256": "067f002bbd2f84044732b648e397a253fde343974b755189ffebcd7d43f06ba9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/worktop-night-v2.png",
+          "bytes": 1983129,
+          "sha256": "80670c5304a107aed2cd1631bfbc76d2997d93ef4af50185d984fadfcc347b58"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/euclid-galaxy-zoo.jpg",
+          "bytes": 262352,
+          "sha256": "9f039655bc882e7b8a29c036e7524db4a5b321e295d975464dfb7f1feffc57cf"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/frb-waterfall.png",
+          "bytes": 718517,
+          "sha256": "5e088cd59adeace224347945a82908a34337d920dc9d754b73b501822486f543"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/green-bank-telescope.jpg",
+          "bytes": 1737969,
+          "sha256": "a3b060294ae5ab9950a68bb00dd4351f00b10aa2605ccc52db0c14b094b55fb3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/hubble-asteroids.jpg",
+          "bytes": 249295,
+          "sha256": "5c3831120f279e7ec06a8855e54304ddb5d1afe0d0d93fd47faedf35a5048bb6"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/hubble-supernova.jpg",
+          "bytes": 244506,
+          "sha256": "db9eb9f768c3d7f2d4d703337ae0be702c128c876eecbb3f490b7159e03012d5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ic5332.jpg",
+          "bytes": 456597,
+          "sha256": "841cd27ceedba7b2f60c07cab115dd22a8f8a7464f91ac1c154ab511473ed620"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ic755.jpg",
+          "bytes": 118749,
+          "sha256": "9a3793256c8f24fd8db5b4ccf5ea126e5721fb251ab51e10092842c48742490c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/kepler-90.jpg",
+          "bytes": 1250995,
+          "sha256": "7ed910790f121a6301e8d8b772369caf3746ee70be1e234285ec5bde5bfb90c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/laiss-pipeline.png",
+          "bytes": 199815,
+          "sha256": "0b582a1872ca18af9bd7c3e13c625562a5fd782d150841c1b40065b826a771f8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/m49.jpg",
+          "bytes": 105869,
+          "sha256": "c284ff3261d06ef9f3fa7417bcf98d37c656e06a3355cec97067689a781005f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/m85.jpg",
+          "bytes": 121417,
+          "sha256": "28270014f69d5e5b7cb262ffb6dbfd35c468de8ee78c3f361ac8fa5e78c27951"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc3318.jpg",
+          "bytes": 166324,
+          "sha256": "851cc045558852ef22dd0769df01dddc391de55fc97d520ad4acb2b2a51279f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc5023.jpg",
+          "bytes": 349201,
+          "sha256": "7ca8e569ecf6c8052d8a2c8f25bebfc6027a79369e495e872f075dcdfd5a905c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc691.jpg",
+          "bytes": 297632,
+          "sha256": "2d6885f3cdbc397610745e6e4364e93b25ddcf546d97403a5954430e10b25ea8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/pics-pipeline.png",
+          "bytes": 95386,
+          "sha256": "e43a7fcdd5db364de11cca34c1e17b603de7c6c42329940a57a64584cc9c94e9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/roman-mirror.jpg",
+          "bytes": 381986,
+          "sha256": "98bdf7dcb64656abe7dd0eba55c30dbef2c711b8d63157907c9ff219d83ceb21"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/rubin-first-light.png",
+          "bytes": 1498132,
+          "sha256": "2ac63ab7767b9f68c8f95ebac46ff750fdc5365382cd743824758002bfb22e57"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0602a.jpg",
+          "bytes": 318143,
+          "sha256": "a9eb72f086a910bdea0848651034b947f2ab832a31a6b437bd66c6cc7ce4d60e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0710a.jpg",
+          "bytes": 133966,
+          "sha256": "51d4bc130bfa616f962004702061f66c695f42c5133e7762ae8d7d3a5e245190"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0804a.jpg",
+          "bytes": 192317,
+          "sha256": "11d16d89bba99b155bce8d3b04ecd40c7ad1ce9c0e2db67de368d7a0041dfd12"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1104a.jpg",
+          "bytes": 287028,
+          "sha256": "221aa5184408580d1b5ec2c8d63c4b3778abeda4b844ba615b588992fbd067cb"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1302a.jpg",
+          "bytes": 201827,
+          "sha256": "d56fead00bc1fd69ed4cb69f0778ca6427b3d7b19d81ce7e983bce2de5f08826"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1305a.jpg",
+          "bytes": 258744,
+          "sha256": "f51a2019bd26f6bef1f92c15494a0d8a71d53e715d82e5dc5bb851ffb0d13516"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1403a.jpg",
+          "bytes": 411211,
+          "sha256": "c270f9436cdc9bd3c176e0e8c0d2c488be28f9dfb4b11465f3697a4a1443441a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1602a.jpg",
+          "bytes": 99730,
+          "sha256": "16a61a6e6f350313ff122abe028db21e043acce9e6520a8b0cd24eb2472d32d9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0107a.jpg",
+          "bytes": 174042,
+          "sha256": "45ea8adef3844b75323b239c385b2fce97d97e11ecfb2b468beb1dbf0a67ee64"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0328a.jpg",
+          "bytes": 119447,
+          "sha256": "f1af80a18a7d4d584ab4c58d85da035a3c4d599932e9e8566446d1e6a0345e56"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0501a.jpg",
+          "bytes": 176975,
+          "sha256": "e13b4de1971bb6331bd80c0de34cd3ad9074784477a4a8f03b8b9a863fe0b9c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0624a.jpg",
+          "bytes": 201043,
+          "sha256": "a9a4fb501db42e7a9a6f82e915b40e117626e665b80a54bd8cf6aac6c3cdf425"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1029a.jpg",
+          "bytes": 192323,
+          "sha256": "bce09f9e1d3c7f472892eb7029e987099f4e9de35966e384d406d619eadecd92"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1146a.jpg",
+          "bytes": 118180,
+          "sha256": "17ee8da77fe71623cd378a5d23048e4f08153aeb0b8b21b4def7c383b3eaaff3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1238a.jpg",
+          "bytes": 264028,
+          "sha256": "4cb1b7affa7b112c3fd685614aa14b304e9286cf008e1627303a94552a242582"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1502a.jpg",
+          "bytes": 247385,
+          "sha256": "7d9b0c6e0e7cb612254cb976161b67828a243cf3460f2f40df7ced6ebbac36e1"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1812a.jpg",
+          "bytes": 85719,
+          "sha256": "a4530c2cb7b1e1847a234dbab86f0adf8ede5c28736c3731d1785cde54743539"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1901a.jpg",
+          "bytes": 142659,
+          "sha256": "98ddffb0db365654f8f61f9170a6214c5a5831455b88f7fbbbc66dcbc678db82"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2332a.jpg",
+          "bytes": 207322,
+          "sha256": "f90ca59a26b2b498fe64160856e49790d138c95ca859c3cfa9206127935d0b0a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2337a.jpg",
+          "bytes": 156814,
+          "sha256": "e6b3f3bc8f4a54bfc5b2968ec55e13f2e1421fc2a5c7a63ba437ec53333eacd8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2447a.jpg",
+          "bytes": 236107,
+          "sha256": "ad50d256d8574687887d6c43874a11fb865fbe353bdf95ddc3d0c3c4eceac4f5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/heic1508a.jpg",
+          "bytes": 132695,
+          "sha256": "407c0906cd5a81a1c5c7ca09aa06906e3190f44ad0126818bb0adaa63cdcc205"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/opo1036a.jpg",
+          "bytes": 341948,
+          "sha256": "f4d9a89eae758ca3ff1a9a2c2c7c6ddcf77d204314c9740b743c83715a641429"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1119a.jpg",
+          "bytes": 268952,
+          "sha256": "cd2e0fdd8670c22c2ea31e790648ae956e4fe36555a81858064dcafb27f08c0d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1129a.jpg",
+          "bytes": 118749,
+          "sha256": "9a3793256c8f24fd8db5b4ccf5ea126e5721fb251ab51e10092842c48742490c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1237a.jpg",
+          "bytes": 328902,
+          "sha256": "89f8bdfcdccf70ff4802f3d123438417b8988c5de8095e4855460babc44a122d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1443a.jpg",
+          "bytes": 248404,
+          "sha256": "945a118afbf0b43edae7c69e8996e567ca7d12274bbba00fd1c0babc72d9137a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1512a.jpg",
+          "bytes": 349201,
+          "sha256": "7ca8e569ecf6c8052d8a2c8f25bebfc6027a79369e495e872f075dcdfd5a905c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1546a.jpg",
+          "bytes": 191876,
+          "sha256": "3f8af226a2a3cb65afb003d706c45efd9b138b6e0a3ab7ab58bbe5f33d1126b0"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1548a.jpg",
+          "bytes": 143820,
+          "sha256": "c12cb61bf31f67a3a33051f5a2ffb5814a202aabb87a6a7dac37b6ff76cf6f29"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1619a.jpg",
+          "bytes": 484206,
+          "sha256": "3aae7e8611a8e8218aac1c175b31e7bdabc22401479b27ec2c1bd0f73a59baf2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1905a.jpg",
+          "bytes": 121417,
+          "sha256": "28270014f69d5e5b7cb262ffb6dbfd35c468de8ee78c3f361ac8fa5e78c27951"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1911a.jpg",
+          "bytes": 105869,
+          "sha256": "c284ff3261d06ef9f3fa7417bcf98d37c656e06a3355cec97067689a781005f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2008a.jpg",
+          "bytes": 297632,
+          "sha256": "2d6885f3cdbc397610745e6e4364e93b25ddcf546d97403a5954430e10b25ea8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2203a.jpg",
+          "bytes": 166324,
+          "sha256": "851cc045558852ef22dd0769df01dddc391de55fc97d520ad4acb2b2a51279f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2342a.jpg",
+          "bytes": 456597,
+          "sha256": "841cd27ceedba7b2f60c07cab115dd22a8f8a7464f91ac1c154ab511473ed620"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/CC-BY-SA-4.0.txt",
+          "bytes": 20137,
+          "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/FAL-1.3.txt",
+          "bytes": 9814,
+          "sha256": "ccd9f88bd04f00f2ec475f5c641ed5f9a79f8b0819db8189eeccdb0b3f734938"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/GPL-2.0.txt",
+          "bytes": 18092,
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/astronomy.js",
+          "bytes": 5375,
+          "sha256": "233d54e362e202f40203ba222e4156f93a7e5fe989cd6dae840e1f6cd7f1a168"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/build.json",
+          "bytes": 10017,
+          "sha256": "9c656ca7728da232f916afb9e5d51cf17999c623ac5293101c8f809fcce557eb"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-data.js",
+          "bytes": 1983,
+          "sha256": "b14c395ec1fbec5167bb5cafd82b5517af82cb9695673d168ca4b2fc331bc555"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/companion.css",
+          "bytes": 883,
+          "sha256": "4df2f747adb90b6d9ec308e07ac3aa981b4dfc6c3be1f13f83fe76aa7e725d61"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/data.js",
+          "bytes": 174448,
+          "sha256": "6a9ac3d52f87de16a430ad1b8a3a04b02d27dbc7f62e9da999f99eae3a35e6b0"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/discovery-data.js",
+          "bytes": 21414,
+          "sha256": "cdf7b4d59c373aac24f259440d3dd515c5fc7200486de538536f06fcd8c3ab24"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/discovery-provenance.json",
+          "bytes": 3152,
+          "sha256": "5c68f2b2e587b1217d133e6a096c7ecab5e24f9964d4ebfed629897353f88695"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/galaxy.css",
+          "bytes": 36829,
+          "sha256": "89e13a15522efed0feb350a922429874525222cf8d2fa4f0193b9067c68e3b13"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/game.js",
+          "bytes": 40023,
+          "sha256": "3550106c6900576480cd49e8dbd743ba7d68516ba5b3e3df92c1e619ca2da158"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/index.html",
+          "bytes": 1368,
+          "sha256": "8e4c1019909d82c5876a2806172ed3827992d7535ef1687c5cfbb5ef168c10a2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/library.css",
+          "bytes": 1314,
+          "sha256": "9fe64c06a625d0926180b7c51496a5f94d3ce4f5bb2f7ef0ed4837a625d632dd"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/model.js",
+          "bytes": 5458,
+          "sha256": "05fa2c6af6a10d0a8baf60a8775e350956cc9cc9f42917d030e0139a1be11d02"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/nika-dialogue.js",
+          "bytes": 14547,
+          "sha256": "7a091ed9c62928f45919266694103ff61a05ef54af96b148dbd3126a16a426a6"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/nika.css",
+          "bytes": 3634,
+          "sha256": "13f632f6f61c6a91198884f7d82f70f11b4d63905669bfb20a0f68480307db7d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/provenance.json",
+          "bytes": 7997,
+          "sha256": "23c8baf958730afeccefe439389fbee5b31477c81fe3f97b6bebb8f757d66c32"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/quest-scene.css",
+          "bytes": 9455,
+          "sha256": "c1783020b8bd64c4462e58a82149d8d5e95df1bca3df28581276654dfc80581c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/quest-scene.js",
+          "bytes": 10937,
+          "sha256": "52c75703b650596275fded3534e24f13d9a16498647a8d57ebac147790a11741"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/session.js",
+          "bytes": 5238,
+          "sha256": "6c8385d3416e3e4db6193f8d02c46658b8e46f6ec617bb7ca2dd74c5576a6d2b"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky-data.js",
+          "bytes": 2085905,
+          "sha256": "450cb9b6f69ffd09e2dcfa8ac00968cba6eff70ed9dbcac674009edf02bb3463"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky-provenance.json",
+          "bytes": 4915,
+          "sha256": "0ea3ad113f40c54b581174303833442bf0101c9df76b215135fb7547e6e021f2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky.css",
+          "bytes": 6279,
+          "sha256": "37e0d44881aef007704476b3c7f3ddccaa4c76f3498b8f9ae6d23201762abaf6"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky.js",
+          "bytes": 27146,
+          "sha256": "3353d6e1c2c09e271b394fecc98eb04acb953ad22dffb2c9f923281e811ff91a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/world.js",
+          "bytes": 3393,
+          "sha256": "14175442db2810d7f2e3673433afb00f44aae032e91fcd99d6879656c26fe6ac"
+        }
+      ]
+    },
+    {
+      "directory": "science_day-cnn",
+      "branch": "codex/nika-cnn-workspace",
+      "commit": "8684462dfae2d53ecd6ee5321059bc95f7ec9e65",
+      "files": [
+        {
+          "path": "designlab/comparison/docs/galaxy-design-offline.zip",
+          "bytes": 51850168,
+          "sha256": "9365027d794abc9a34408ee233e71500a94cbdc6c4e6ad09c7dcb790b6bc6dd5"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-architecture-comparison.png",
+          "bytes": 1005401,
+          "sha256": "535e332b06a4f2eb430653e28c764e582ac278fbd7b6c922b8adc6fc2b55e2a9"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-dialog-about.png",
+          "bytes": 415620,
+          "sha256": "1014d40b0f1da1239e2dec4e7085135696767362f849a5f4d411e30a47d5ee75"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-dialog-zoom.png",
+          "bytes": 702500,
+          "sha256": "20a6bdb84b0a9d51670a962d568affbba9c150cad15bcbc0b9392c77359f7bcc"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-first-result.png",
+          "bytes": 948455,
+          "sha256": "f49352d93d528a3014a877642295678e46ffda58698b850fa0c8551e6a6c5fb6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-labels-2.png",
+          "bytes": 1245230,
+          "sha256": "9d7085e9e588621bc20f1e35ef5b8c500f6da7c6a3e3b8b054f1ba77fdb21609"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-labels-3.png",
+          "bytes": 1216625,
+          "sha256": "37de0739c286395307e1b75a20ba4b666a25fb333db635b535bf3d4bf77411ac"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-model-one-block.png",
+          "bytes": 697612,
+          "sha256": "129cb9667c95c6c21e3d44e1aa777afe80af68369315488474cee878c9bcee17"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-model-two-blocks.png",
+          "bytes": 687088,
+          "sha256": "1c37e63b8e69369e3d0bb97bc1befea56f98e52b7f8f8cdf9443a9258bdf468a"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-repair.png",
+          "bytes": 1195700,
+          "sha256": "4e49dee2ceae562b0e7833e4b5ca5fcc4548826c95f6e1236668a366e6a1121d"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-child_ic5332.png",
+          "bytes": 306030,
+          "sha256": "94c258a74c48a67e4acc8daacff3b94400c29338f6fa6c8d1c8259607f4a6429"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-sky-child_ngc5023.png",
+          "bytes": 303700,
+          "sha256": "eaaccac65454fcb256aa33ef71f8c39d7fac1b74a414b501d527506ebc4722b6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-training-folder.png",
+          "bytes": 374449,
+          "sha256": "7de23aaf69ea0370b065c685bd05d4764c646ca4a13f41f0138e7d40542a0d4e"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/1440-tutorial.png",
+          "bytes": 1160449,
+          "sha256": "72e22f4bcc8e9bb765a2539af1ae61c688df75ed2b51a055010f925bfa6398c0"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-architecture-reordered.png",
+          "bytes": 250012,
+          "sha256": "823ca50b5d6e3d6ccd08762834fea7db52ddaf1438d7dcfa4aed738fcab7c4e5"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-cnn-guide-compare.png",
+          "bytes": 1014956,
+          "sha256": "2c5d355b17f5e4ca10a2e34d83edc6bea35459ad09ec088c03e49292ca00dec4"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-final.png",
+          "bytes": 930685,
+          "sha256": "7b972988e470bf0440653ae98e3d64ae438354db42b459485c9b1804877e834e"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-first-result.png",
+          "bytes": 771383,
+          "sha256": "3d52419c9376bbbf5c5caf2afe9d285322aefd004068f889fa5d96d665b9146f"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-intro.png",
+          "bytes": 1258717,
+          "sha256": "af8c8c91748073c57030966e0380c1df5809ade94f1118963f107786a1c11171"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-labels.png",
+          "bytes": 889153,
+          "sha256": "9fff7cf46891c88629e2343d24cf873e602c5662a7e834a1fa9db0f299ebbbc1"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-repair.png",
+          "bytes": 803965,
+          "sha256": "8f2b83587c60dd81976b59987ac1ca546808b781dd239d85c9d4ea343dd6408c"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-review-after-repair.png",
+          "bytes": 1083784,
+          "sha256": "89758085b96f683eb7e8b5a48e97422ff1bee47e79241d7681e1451532c7185a"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1280x720-tutorial.png",
+          "bytes": 809265,
+          "sha256": "1e7b175d2d6f74730df6fb6d9ae363b0f64bcfd5a971160b7419cf5844761264"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-architecture-reordered.png",
+          "bytes": 347673,
+          "sha256": "85bd4e4f8450191f373b70a27cfd694e179da1a5ea67216220501c1ad56ac9bf"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-cnn-guide-compare.png",
+          "bytes": 1144171,
+          "sha256": "265316f4f4587ea05a0a56d8b2fafe57d6f129978a9d37d064620a556f017b18"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-final.png",
+          "bytes": 1098547,
+          "sha256": "ab6f34084e1cb2115f1dfcccfa6930c4d26d6f3db6ae3ff14a5ba754156a3b43"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-first-result.png",
+          "bytes": 880059,
+          "sha256": "d4c05f9d54fb22bf42d875ee41141b76feb3c018ec07cd89b117e627c8933e4a"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-intro.png",
+          "bytes": 1405345,
+          "sha256": "e1ec36f59662d9a1e8cac024a9dbd5c727a4c82790a552f3047ae8a7f56f2196"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-labels.png",
+          "bytes": 987566,
+          "sha256": "10d0d71bcc17450443a3ca9d85fdcebe8354e3216d84483ad816377de1da2049"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-repair.png",
+          "bytes": 877872,
+          "sha256": "6009c3720e524b5cfb882836adefa139ede25293ce259569bfb73dc2ae8f28eb"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-review-after-repair.png",
+          "bytes": 1222909,
+          "sha256": "9a348e12781e3ee3763eb166ae274ebe4e08b483ab6b920268b0fc736a5085eb"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1366x768-tutorial.png",
+          "bytes": 932948,
+          "sha256": "d9f42654535f9754d7b9f6cd4a7a70a7641c7a2762a340343a5e1c1dc85d6d57"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-architecture-reordered.png",
+          "bytes": 684309,
+          "sha256": "ba3664f55c39a5b2169ee776f19724f79b8bb5d04a029202a6640935326289aa"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-cnn-guide-compare.png",
+          "bytes": 1200611,
+          "sha256": "04ecda6f908508e9d37dda97b0d5e3a0f3d829f6cf65dae289e8e71f671d3f31"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-final.png",
+          "bytes": 1243561,
+          "sha256": "4346b772be32c5163750f085af03369b7bc80f3b52293383bb88fe67caa08777"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-first-result.png",
+          "bytes": 946843,
+          "sha256": "d9c4310bbfe5790fc3b15982d104ac2209005a2d4191b3b96ffc8cde967b2b16"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-intro.png",
+          "bytes": 1545627,
+          "sha256": "7b7c09b45aeacb3ca0374e5dfdb43cb646e94a8b30509a2853a6d196736953c6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-labels.png",
+          "bytes": 1123154,
+          "sha256": "c7c8b882cc996f6736de2524e5e07edb4f3531c14980461141af9a4b06c793c6"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-repair.png",
+          "bytes": 1064964,
+          "sha256": "35b1f9880654df3df2d8c1998a2608a051e946b886d04816841be4ce0e52d40b"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-review-after-repair.png",
+          "bytes": 1315127,
+          "sha256": "b2fd4ad7dcdd9e6e49995ad4be56244551dd05ae042f68b5019eb1899e6702c0"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1440x900-tutorial.png",
+          "bytes": 1065699,
+          "sha256": "b22c2e3e6a742dc75ee97c72407e2eef2130cb7ae7e49369429685bed3ca53ae"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-architecture-reordered.png",
+          "bytes": 1347810,
+          "sha256": "87b94c5802af0222643ddd37a234bd4c3650d0ae5ecc20f2e69302c696e78bc8"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-cnn-guide-compare.png",
+          "bytes": 1875425,
+          "sha256": "7ed019a57395ea448f9efbb4fc6603e29e19aa1eeb9e39baab60fc8702975406"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-final.png",
+          "bytes": 2148390,
+          "sha256": "6e7da0d1202a3071aa9f21275b9b02f7c5ec0da39e2b5e0c2e14a7b7a9365ac0"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-first-result.png",
+          "bytes": 1718396,
+          "sha256": "8242b1f2046d682682367dd2f93ac26442e55e15d2693cce09a6014b94cf99eb"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-intro.png",
+          "bytes": 2434878,
+          "sha256": "6098ff31d15e7316a0f43340ea2a575a5440439b9e03727385ac56779cba108f"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-labels.png",
+          "bytes": 1888033,
+          "sha256": "0c18b7224b835065ca847dd3568f5df543245afa577097f36083a9ef1090a4bd"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-repair.png",
+          "bytes": 1877729,
+          "sha256": "17987c43f4c353d05de05cff3b5494d1d23e96b5d36727b8a4b45f4ee145ee02"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-review-after-repair.png",
+          "bytes": 2039497,
+          "sha256": "5fb0c58264f4f41ddb3d50cf6d5bd65ae3275ecaefb0f75b1df6a5c7c3c6dc88"
+        },
+        {
+          "path": "designlab/galaxy-shift/evidence/complete-1920x1080-tutorial.png",
+          "bytes": 1941831,
+          "sha256": "dfe619d2b413efb65b8ec9dfc934e51d296af4ba1280d6050cc6d7d3b0be59a4"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-bn-d-r.json",
+          "bytes": 2886668,
+          "sha256": "03a291e32cfdf50eb48b48bde4eb72306c53ec7fe54e77b6d7b1122fc194f3db"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-bn-r-d.json",
+          "bytes": 2886669,
+          "sha256": "33e7867414a999374f9a117059dd0fdbc5f7c69b26f2537037567513bbdaf2e7"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-bn-r.json",
+          "bytes": 2873657,
+          "sha256": "070f41b292aeb945b6c9e7c789e07ba512df37c747a4075600c492159f82a9a0"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-d-bn-r.json",
+          "bytes": 2886869,
+          "sha256": "b843a6363dd69df3f9c05abccec213977e1f1f7b580492ad66d66715ee7b7453"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-d-r-bn.json",
+          "bytes": 2869428,
+          "sha256": "08d8c28235ac5a25470d999aa9aa3599e36ed036f463561f8517af54e92f121a"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-d-r.json",
+          "bytes": 2886599,
+          "sha256": "8f7e0599c6f853dff65d000f836fcd373c9b3b711e001dfe237152f8962991d5"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-r-bn-d.json",
+          "bytes": 2867799,
+          "sha256": "65b7698e7d5101b8bd6808514fc1f35e6267d03a50aca329c82c6704711ee94b"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-r-bn.json",
+          "bytes": 2868040,
+          "sha256": "b93a55df1afe12870e8adf9a084831bbd64cb78f0cc9dc9c939fd20e61994a54"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-r-d-bn.json",
+          "bytes": 2869429,
+          "sha256": "72a34c909c899c2e84bbc654756d5211f67c68bac4b8c3647b8e445fa4e67c13"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-r-d.json",
+          "bytes": 2886599,
+          "sha256": "1d5181967c78d8e7f067a2d65de7e3f44ec56260086b6d0214b3811bf87c3bb3"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d1-r.json",
+          "bytes": 2875319,
+          "sha256": "352ba6202713b87f59693ede517be5b232b8fe3f074e87c3682e9ee9ef965d55"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-bn-d-r.json",
+          "bytes": 2871397,
+          "sha256": "391b7afcd9f3e835582c8a3d6f929be818865a685fa8ddf92791e29b30db46c8"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-bn-r-d.json",
+          "bytes": 2871398,
+          "sha256": "d0596407b769a7400020ec2fa8da552e1716ffa503bca832d1b0ffce9a7c3ff6"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-bn-r.json",
+          "bytes": 2866368,
+          "sha256": "8c0b6a250d677474cbbbf720a449f91a5cdb1200f0b60c2655cb5ffe6b10c5fe"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-d-bn-r.json",
+          "bytes": 2872793,
+          "sha256": "41215d61d7b9cf7ab82a95ee88d2be35dde8fe4b32b0c4273787adb1f83ae54f"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-d-r-bn.json",
+          "bytes": 2878228,
+          "sha256": "8fbbb373a524ce990864d8bb7bbdd40a3c8a8485edb19b5247897984b7180798"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-d-r.json",
+          "bytes": 2857750,
+          "sha256": "10297b5805c41e62e55c9e52c6ba4ee4b67fd4d4083ea663df95121fc870c793"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-r-bn-d.json",
+          "bytes": 2875974,
+          "sha256": "21860e91ab3bd354655389333c1b7e045283d7f21ed6c144b23130beb13e6d12"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-r-bn.json",
+          "bytes": 2871828,
+          "sha256": "e661c72aa2a26fe6305013e92a9720a92cf3a872c7e93fc1c88651a73584b966"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-r-d-bn.json",
+          "bytes": 2878228,
+          "sha256": "bd9a30622756033e6c1beff74ffce1b528cc6b5d435a42c3a0392e7eea4ab8b4"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-r-d.json",
+          "bytes": 2857749,
+          "sha256": "4298ba61088bb60ba194d03f314c5e243614d4a27cd6b37a01731d876f8dec08"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/checkpoints/d2-r.json",
+          "bytes": 2837335,
+          "sha256": "f250fee4a27d30e79eccf0cc12a7f87edf8b3d35a0b32d551f560b458244222c"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/stale-artifacts/d1-bn-r.dropout-seed-fixed-without-source.json.js",
+          "bytes": 2873397,
+          "sha256": "9f03d75f73a9ef5fc75f2d7a73c710ff59b12a59f8756b6075b07a69b81b183b"
+        },
+        {
+          "path": "designlab/galaxy-shift/experiments/cnn-label-correction/stale-artifacts/d1-bn-r.pre-dropout-seed-fix.js",
+          "bytes": 2873397,
+          "sha256": "9f03d75f73a9ef5fc75f2d7a73c710ff59b12a59f8756b6075b07a69b81b183b"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/build.json",
+          "bytes": 12897,
+          "sha256": "7ac8650a4e7638da7bebbc10cc937673c8a96fd5ae4d369b22e1689b7196145d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/galaxy-shift.zip",
+          "bytes": 36480162,
+          "sha256": "776fe5045912e8702581d05df9a236ff6b1effdf330eab5c524818218fb67bab"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/DATA-NOTES.md",
+          "bytes": 11844,
+          "sha256": "b00a40be1ebad4c538216d1814c30b51501e74df2d5f5991b5d4b9226ed06a66"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/FACILITATOR.md",
+          "bytes": 10260,
+          "sha256": "02683b154609cbdd63303b05161877b40a3b099c6bb19ee5b959482e1a29bd65"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/README.md",
+          "bytes": 10602,
+          "sha256": "0432066312cc5c8de1b7fe72fdd63847771f8ec21b2c5d4a18c7004884aa3406"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-admission.json",
+          "bytes": 7187,
+          "sha256": "fd096a1b857f77baac822946ba416092d9f9f812bf9cc6f3444b34a67c78dd06"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-catalog.json",
+          "bytes": 23985,
+          "sha256": "d354c89b17163d6ea01c661c6cdadc99eda2f95ee6505ec670b51f275fdd49cb"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/archive-data.js",
+          "bytes": 24544,
+          "sha256": "661f4c66c9ece67e06bc2e173caeba2ee405a24d7824586835c5057db3f59d01"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/ART-CREDITS.md",
+          "bytes": 9241,
+          "sha256": "801d4111eff8eaf268a0cca77b6f5842a23e5c86e48d9dd14e2ff1afef7d23d1"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIGHT-V2-PROMPTS.md",
+          "bytes": 4375,
+          "sha256": "6080c072aca29ce6988c96cd45a760d8fbc795fa1f5a12bc551bae7eec99a14c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIGHT-V4-PROMPTS.md",
+          "bytes": 2477,
+          "sha256": "cad60f213c1c939a76432eedcce817df389407361163243e02bd2bf9ea081d9a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIKA-CREDITS.md",
+          "bytes": 1229,
+          "sha256": "448c60884ba81ae4c5c75ec9f46f3dbf292be1d11911fc4f6f21038b85dfb02d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/NIKA-DIALOGUE-PROMPTS.md",
+          "bytes": 2562,
+          "sha256": "a5bd53d5df84af9d64526c755a49ec39ed47fbb138067118da414a9da7bfafcd"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/PORTRAIT-V3-PROMPT.md",
+          "bytes": 1884,
+          "sha256": "c92324992d909f1fce607b417221ca0641e23025ad11f80e9949368784e2fb84"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-curious-v1.png",
+          "bytes": 1770353,
+          "sha256": "7a0bef4dc8754fab628a967c9680b0917f90b4946ae0c9170a7ddee4401116ef"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-thinking-v1.png",
+          "bytes": 1709315,
+          "sha256": "506074813110eb93e3094af33f0d1fe12572d41388c54afc6556200ef66dba8e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika-warm-v1.png",
+          "bytes": 1657630,
+          "sha256": "4b2a75265e04f2a9204d7d2bdeadf16db99990b9cd66e2b7c473c6a79f550445"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/nika.png",
+          "bytes": 1754719,
+          "sha256": "0c4632271142a2d3688bd42c751f8211c2066a31b649491d02544e544541ebee"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/observatory-night-portrait-v4.png",
+          "bytes": 2265756,
+          "sha256": "386ab17661d4ef73518823bbf5d020f098f859e05ded2d259b4ce875f97d77ae"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/observatory-night-v4.png",
+          "bytes": 2175130,
+          "sha256": "90781cf90deb47c31fb9e90e4eee693da04aa2e9c529a23f5fb96671daff3efe"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/art/worktop-night-v2.png",
+          "bytes": 1983129,
+          "sha256": "80670c5304a107aed2cd1631bfbc76d2997d93ef4af50185d984fadfcc347b58"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/euclid-galaxy-zoo.jpg",
+          "bytes": 262352,
+          "sha256": "9f039655bc882e7b8a29c036e7524db4a5b321e295d975464dfb7f1feffc57cf"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/frb-waterfall.png",
+          "bytes": 718517,
+          "sha256": "5e088cd59adeace224347945a82908a34337d920dc9d754b73b501822486f543"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/green-bank-telescope.jpg",
+          "bytes": 1737969,
+          "sha256": "a3b060294ae5ab9950a68bb00dd4351f00b10aa2605ccc52db0c14b094b55fb3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/hubble-asteroids.jpg",
+          "bytes": 249295,
+          "sha256": "5c3831120f279e7ec06a8855e54304ddb5d1afe0d0d93fd47faedf35a5048bb6"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/hubble-supernova.jpg",
+          "bytes": 244506,
+          "sha256": "db9eb9f768c3d7f2d4d703337ae0be702c128c876eecbb3f490b7159e03012d5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ic5332.jpg",
+          "bytes": 456597,
+          "sha256": "841cd27ceedba7b2f60c07cab115dd22a8f8a7464f91ac1c154ab511473ed620"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ic755.jpg",
+          "bytes": 118749,
+          "sha256": "9a3793256c8f24fd8db5b4ccf5ea126e5721fb251ab51e10092842c48742490c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/kepler-90.jpg",
+          "bytes": 1250995,
+          "sha256": "7ed910790f121a6301e8d8b772369caf3746ee70be1e234285ec5bde5bfb90c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/laiss-pipeline.png",
+          "bytes": 199815,
+          "sha256": "0b582a1872ca18af9bd7c3e13c625562a5fd782d150841c1b40065b826a771f8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/m49.jpg",
+          "bytes": 105869,
+          "sha256": "c284ff3261d06ef9f3fa7417bcf98d37c656e06a3355cec97067689a781005f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/m85.jpg",
+          "bytes": 121417,
+          "sha256": "28270014f69d5e5b7cb262ffb6dbfd35c468de8ee78c3f361ac8fa5e78c27951"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc3318.jpg",
+          "bytes": 166324,
+          "sha256": "851cc045558852ef22dd0769df01dddc391de55fc97d520ad4acb2b2a51279f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc5023.jpg",
+          "bytes": 349201,
+          "sha256": "7ca8e569ecf6c8052d8a2c8f25bebfc6027a79369e495e872f075dcdfd5a905c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/ngc691.jpg",
+          "bytes": 297632,
+          "sha256": "2d6885f3cdbc397610745e6e4364e93b25ddcf546d97403a5954430e10b25ea8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/pics-pipeline.png",
+          "bytes": 95386,
+          "sha256": "e43a7fcdd5db364de11cca34c1e17b603de7c6c42329940a57a64584cc9c94e9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/roman-mirror.jpg",
+          "bytes": 381986,
+          "sha256": "98bdf7dcb64656abe7dd0eba55c30dbef2c711b8d63157907c9ff219d83ceb21"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/discoveries/rubin-first-light.png",
+          "bytes": 1498132,
+          "sha256": "2ac63ab7767b9f68c8f95ebac46ff750fdc5365382cd743824758002bfb22e57"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0602a.jpg",
+          "bytes": 318143,
+          "sha256": "a9eb72f086a910bdea0848651034b947f2ab832a31a6b437bd66c6cc7ce4d60e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0710a.jpg",
+          "bytes": 133966,
+          "sha256": "51d4bc130bfa616f962004702061f66c695f42c5133e7762ae8d7d3a5e245190"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic0804a.jpg",
+          "bytes": 192317,
+          "sha256": "11d16d89bba99b155bce8d3b04ecd40c7ad1ce9c0e2db67de368d7a0041dfd12"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1104a.jpg",
+          "bytes": 287028,
+          "sha256": "221aa5184408580d1b5ec2c8d63c4b3778abeda4b844ba615b588992fbd067cb"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1302a.jpg",
+          "bytes": 201827,
+          "sha256": "d56fead00bc1fd69ed4cb69f0778ca6427b3d7b19d81ce7e983bce2de5f08826"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1305a.jpg",
+          "bytes": 258744,
+          "sha256": "f51a2019bd26f6bef1f92c15494a0d8a71d53e715d82e5dc5bb851ffb0d13516"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1403a.jpg",
+          "bytes": 411211,
+          "sha256": "c270f9436cdc9bd3c176e0e8c0d2c488be28f9dfb4b11465f3697a4a1443441a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/heic1602a.jpg",
+          "bytes": 99730,
+          "sha256": "16a61a6e6f350313ff122abe028db21e043acce9e6520a8b0cd24eb2472d32d9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0107a.jpg",
+          "bytes": 174042,
+          "sha256": "45ea8adef3844b75323b239c385b2fce97d97e11ecfb2b468beb1dbf0a67ee64"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0328a.jpg",
+          "bytes": 119447,
+          "sha256": "f1af80a18a7d4d584ab4c58d85da035a3c4d599932e9e8566446d1e6a0345e56"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0501a.jpg",
+          "bytes": 176975,
+          "sha256": "e13b4de1971bb6331bd80c0de34cd3ad9074784477a4a8f03b8b9a863fe0b9c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/opo0624a.jpg",
+          "bytes": 201043,
+          "sha256": "a9a4fb501db42e7a9a6f82e915b40e117626e665b80a54bd8cf6aac6c3cdf425"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1029a.jpg",
+          "bytes": 192323,
+          "sha256": "bce09f9e1d3c7f472892eb7029e987099f4e9de35966e384d406d619eadecd92"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1146a.jpg",
+          "bytes": 118180,
+          "sha256": "17ee8da77fe71623cd378a5d23048e4f08153aeb0b8b21b4def7c383b3eaaff3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1238a.jpg",
+          "bytes": 264028,
+          "sha256": "4cb1b7affa7b112c3fd685614aa14b304e9286cf008e1627303a94552a242582"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1502a.jpg",
+          "bytes": 247385,
+          "sha256": "7d9b0c6e0e7cb612254cb976161b67828a243cf3460f2f40df7ced6ebbac36e1"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1812a.jpg",
+          "bytes": 85719,
+          "sha256": "a4530c2cb7b1e1847a234dbab86f0adf8ede5c28736c3731d1785cde54743539"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw1901a.jpg",
+          "bytes": 142659,
+          "sha256": "98ddffb0db365654f8f61f9170a6214c5a5831455b88f7fbbbc66dcbc678db82"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2332a.jpg",
+          "bytes": 207322,
+          "sha256": "f90ca59a26b2b498fe64160856e49790d138c95ca859c3cfa9206127935d0b0a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2337a.jpg",
+          "bytes": 156814,
+          "sha256": "e6b3f3bc8f4a54bfc5b2968ec55e13f2e1421fc2a5c7a63ba437ec53333eacd8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/archive/potw2447a.jpg",
+          "bytes": 236107,
+          "sha256": "ad50d256d8574687887d6c43874a11fb865fbe353bdf95ddc3d0c3c4eceac4f5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/heic1508a.jpg",
+          "bytes": 132695,
+          "sha256": "407c0906cd5a81a1c5c7ca09aa06906e3190f44ad0126818bb0adaa63cdcc205"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/opo1036a.jpg",
+          "bytes": 341948,
+          "sha256": "f4d9a89eae758ca3ff1a9a2c2c7c6ddcf77d204314c9740b743c83715a641429"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1119a.jpg",
+          "bytes": 268952,
+          "sha256": "cd2e0fdd8670c22c2ea31e790648ae956e4fe36555a81858064dcafb27f08c0d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1129a.jpg",
+          "bytes": 118749,
+          "sha256": "9a3793256c8f24fd8db5b4ccf5ea126e5721fb251ab51e10092842c48742490c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1237a.jpg",
+          "bytes": 328902,
+          "sha256": "89f8bdfcdccf70ff4802f3d123438417b8988c5de8095e4855460babc44a122d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1443a.jpg",
+          "bytes": 248404,
+          "sha256": "945a118afbf0b43edae7c69e8996e567ca7d12274bbba00fd1c0babc72d9137a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1512a.jpg",
+          "bytes": 349201,
+          "sha256": "7ca8e569ecf6c8052d8a2c8f25bebfc6027a79369e495e872f075dcdfd5a905c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1546a.jpg",
+          "bytes": 191876,
+          "sha256": "3f8af226a2a3cb65afb003d706c45efd9b138b6e0a3ab7ab58bbe5f33d1126b0"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1548a.jpg",
+          "bytes": 143820,
+          "sha256": "c12cb61bf31f67a3a33051f5a2ffb5814a202aabb87a6a7dac37b6ff76cf6f29"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1619a.jpg",
+          "bytes": 484206,
+          "sha256": "3aae7e8611a8e8218aac1c175b31e7bdabc22401479b27ec2c1bd0f73a59baf2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1905a.jpg",
+          "bytes": 121417,
+          "sha256": "28270014f69d5e5b7cb262ffb6dbfd35c468de8ee78c3f361ac8fa5e78c27951"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw1911a.jpg",
+          "bytes": 105869,
+          "sha256": "c284ff3261d06ef9f3fa7417bcf98d37c656e06a3355cec97067689a781005f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2008a.jpg",
+          "bytes": 297632,
+          "sha256": "2d6885f3cdbc397610745e6e4364e93b25ddcf546d97403a5954430e10b25ea8"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2203a.jpg",
+          "bytes": 166324,
+          "sha256": "851cc045558852ef22dd0769df01dddc391de55fc97d520ad4acb2b2a51279f4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/galaxies/potw2342a.jpg",
+          "bytes": 456597,
+          "sha256": "841cd27ceedba7b2f60c07cab115dd22a8f8a7464f91ac1c154ab511473ed620"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/CC-BY-SA-4.0.txt",
+          "bytes": 20137,
+          "sha256": "23ee78c8bae49cf08ea2f0c84945c66b987ebe4520881fb51b3dad4fb43d07c2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/FAL-1.3.txt",
+          "bytes": 9814,
+          "sha256": "ccd9f88bd04f00f2ec475f5c641ed5f9a79f8b0819db8189eeccdb0b3f734938"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/assets/sky/licenses/GPL-2.0.txt",
+          "bytes": 18092,
+          "sha256": "8177f97513213526df2cf6184d8ff986c675afb514d4e68a404010521b880643"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/astronomy.js",
+          "bytes": 5884,
+          "sha256": "b60cec42181354427a18fa288d838381e7c7133eb634ec8f3fa89e90d15e077e"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/build.json",
+          "bytes": 12897,
+          "sha256": "7ac8650a4e7638da7bebbc10cc937673c8a96fd5ae4d369b22e1689b7196145d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-architectures.js",
+          "bytes": 988,
+          "sha256": "3b66d05d1cab7eb51e2d0f2d85b1878a4e39b7ef1b891a8889b0cdb28c4dda6b"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-experiments.js",
+          "bytes": 2969330,
+          "sha256": "4cdd52a5373515abce529d82bff2370d0199db15355453e3d9775a8532283ed0"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-guide.css",
+          "bytes": 19293,
+          "sha256": "ede42b08d54bdc89abbdd457a61665b54f5ec9ef4a27b1c9da0c46a03dc0d4da"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-guide.js",
+          "bytes": 15407,
+          "sha256": "e152fd85cdbd2e39ae9f52a7484c611b248b609b944eb2d0768bd835f87fb4bc"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results-loader.js",
+          "bytes": 3736,
+          "sha256": "95642d5fe21b0de310f4f97a013285a1c0e0d1e1569fff62cd87616469b5db88"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-bn-d-r.js",
+          "bytes": 2886677,
+          "sha256": "8c335950b84ad5f8c150387a46c16b7899c159815fe706b57f7ec69e1a06e573"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-bn-r-d.js",
+          "bytes": 2886677,
+          "sha256": "948cd2b42dbd736a66680bb4621106e310163d18becf244ea7434faa24c89499"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-bn-r.js",
+          "bytes": 2873663,
+          "sha256": "859f0ddbf20acfab253b09709df5907b3cd729702db28884d11218bfeaab6bc3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-d-bn-r.js",
+          "bytes": 2886876,
+          "sha256": "b7e60fa2a20498af70d75cdae7e24d48aedc5bb64c9f829929ebcef53fe15f8c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-d-r-bn.js",
+          "bytes": 2869436,
+          "sha256": "91bfb8a4bd0055b394a6c85d5144978b7ebaf378e315a3805bda554461181ca5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-d-r.js",
+          "bytes": 2886604,
+          "sha256": "3e2e4d1ec4c013b108a2f8f291908424b9501229d2f8f2dcb2d9e38a24356351"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-r-bn-d.js",
+          "bytes": 2867807,
+          "sha256": "2299c0be2e42d72f44572c3ac7de84052a114a74f76d8861f8c54dbf41ffcaea"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-r-bn.js",
+          "bytes": 2868046,
+          "sha256": "5b888b84e26f8c174989c73f0a8b612cd68e78f87c3760bb97718bd93f43c16c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-r-d-bn.js",
+          "bytes": 2869436,
+          "sha256": "e03745df4a57dc6e982ec8cb1e2d71ca5fd446ad14f0f70f226da9531b9a2a24"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d1-r-d.js",
+          "bytes": 2886604,
+          "sha256": "53815355e0178a2777293e562f8434dbe7ff0701c09b4c6767706663bd2e38df"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-bn-d-r.js",
+          "bytes": 2871405,
+          "sha256": "86bfc3605a631ec246560be6cebac94f9910f9c216f81fbb475b3b81f32cf731"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-bn-r-d.js",
+          "bytes": 2871405,
+          "sha256": "6e3be82f8f94d4708ab51212128a8081d609aa9db6b8b3d12215dfea370b2818"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-bn-r.js",
+          "bytes": 2866374,
+          "sha256": "655d7e0211276aa2f7eb79af6e55ff9f24899102703d55a6720ecd29769be34f"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-d-bn-r.js",
+          "bytes": 2872801,
+          "sha256": "b3e840bc51f6edef911c30cb6a150e33fb0009c21a4368bb50d62fbbb65d25df"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-d-r-bn.js",
+          "bytes": 2878235,
+          "sha256": "69b56d7f06dcffb74763f43038c48b4349b0035ad275e2ebcee46b3a1a9e206c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-d-r.js",
+          "bytes": 2857754,
+          "sha256": "2089b49e2dc052ddd11c0ffa14905d1711ffd064443bfc2a689e3040629494fc"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r-bn-d.js",
+          "bytes": 2875982,
+          "sha256": "96781e4d29c748c49668ab9947eb777af3641b8533dc06b50da837e1ca5a0297"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r-bn.js",
+          "bytes": 2871834,
+          "sha256": "8888f21e4a540cc18f486a352380cdf18a905e88148f986329440674ef573b51"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r-d-bn.js",
+          "bytes": 2878235,
+          "sha256": "9bfe503b0e59538b72f5b41eb576ea9d3592c9a2955cf36bb871b3fc8670bd0d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r-d.js",
+          "bytes": 2857754,
+          "sha256": "b254aea098e9439b5a4a891e7d806cbf26bdd8ed96bd2dd881a34b9513a5c621"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-results/d2-r.js",
+          "bytes": 2837337,
+          "sha256": "c9985d450298d620e3e86f9581ed0d25d333b489218828c3ee7d8633d86b78ca"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/cnn-session.js",
+          "bytes": 25003,
+          "sha256": "50760231b2b24bdbeb8bfbe90348551ad437d16fd46994e0958359bfd60478fc"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/companion.css",
+          "bytes": 883,
+          "sha256": "4df2f747adb90b6d9ec308e07ac3aa981b4dfc6c3be1f13f83fe76aa7e725d61"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/data.js",
+          "bytes": 1497116,
+          "sha256": "e68fff4e51223f07f360c6a0b648d45f50af4ba801776962233e62b3587cb788"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/discovery-data.js",
+          "bytes": 23108,
+          "sha256": "e87e1c2c573f8886c7f28ec187d68589501970231a980198368a7d8fcecbea5c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/discovery-provenance.json",
+          "bytes": 3152,
+          "sha256": "5c68f2b2e587b1217d133e6a096c7ecab5e24f9964d4ebfed629897353f88695"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/galaxy.css",
+          "bytes": 48581,
+          "sha256": "4bead868eb8862f872b7f174feeefeff6109e86f5da5855fb0c0cead1a7d6a1a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/game.js",
+          "bytes": 72517,
+          "sha256": "a165bee75fac1db09fdb286a4ab94689ed1351aa5da474394b7fb9fab04d14a4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/index.html",
+          "bytes": 3412,
+          "sha256": "ec6b7ffd40e7e3640add7725cc81fd8fa430171cd40100af50d3b6ae80b1254c"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/lesson-storage.js",
+          "bytes": 1533,
+          "sha256": "c28107873631164108314b02f576ab3ac4207890295439ee56982376c03f0cf9"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/library.css",
+          "bytes": 1314,
+          "sha256": "9fe64c06a625d0926180b7c51496a5f94d3ce4f5bb2f7ef0ed4837a625d632dd"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/metrics.js",
+          "bytes": 1365,
+          "sha256": "4e9f1df77c20459fd27e78f21dde3c787ade6944d7b13d27ac2a67781dc03e3a"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/nika-dialogue.js",
+          "bytes": 13705,
+          "sha256": "1222df3b39ad393f0842c51ff61a05357de4d12b7d4b99789569f37bb47bd577"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/nika.css",
+          "bytes": 3378,
+          "sha256": "6a7f0d557c12d128fad138800e615527255accfc2208b79e9ff8b63825506f70"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/provenance.json",
+          "bytes": 8190,
+          "sha256": "7a4144a4da14a59b68af82260ac572d5c97a9a3c2c4f10f95b4880b8f5f0a8c4"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/quest-scene.css",
+          "bytes": 15607,
+          "sha256": "b784bd50203b9d02c235b11a874e081310f19e4b572074f3408e6c3f1e0f40f5"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/quest-scene.js",
+          "bytes": 12722,
+          "sha256": "827a643b9d199ceb8386396b721d16930d92e1238d14cbc18e4e566ba65ad1ba"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky-data.js",
+          "bytes": 2085905,
+          "sha256": "450cb9b6f69ffd09e2dcfa8ac00968cba6eff70ed9dbcac674009edf02bb3463"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky-provenance.json",
+          "bytes": 4915,
+          "sha256": "0ea3ad113f40c54b581174303833442bf0101c9df76b215135fb7547e6e021f2"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky.css",
+          "bytes": 13950,
+          "sha256": "f11ab66b76dc579b47a5b95469d9362b3a3d97560e9cfbc5ba7ba2272c8e7136"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/sky.js",
+          "bytes": 31694,
+          "sha256": "745e435543da47941abfd644e115af15bc58c344ca2fdddb93efbc2c186ffbf3"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/telemetry.js",
+          "bytes": 10314,
+          "sha256": "bb8f0fec384abeda5a56533fe8498b5d7890ad3a85f8bd6f84fea9988cc60765"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/version.js",
+          "bytes": 56,
+          "sha256": "236c71b57b2081c69c245a5e8b3669dce82f8aca5c0d53247f2b2bb1af35975d"
+        },
+        {
+          "path": "designlab/galaxy-shift/releases/web/world.js",
+          "bytes": 3725,
+          "sha256": "0faedbc3d60a488039f480748c570fae9156feb5863525e68acbdb9977b0b417"
+        }
+      ]
+    },
+    {
+      "directory": "science_day-nika-docs",
+      "branch": "codex/nika-galaxy-design",
+      "commit": "7685e9801bad8267f470aac680b4e7c886559b24",
+      "files": [
+        {
+          "path": "designlab/comparison/docs/galaxy-design-offline.zip",
+          "bytes": 45834806,
+          "sha256": "ad8403ead66069c4f989b820dc2618dd206871949c9693b6385326300b111695"
+        }
+      ]
+    },
+    {
+      "directory": "clearcomms-science-20261006",
+      "branch": "codex/clear-communication-canary-science",
+      "commit": "0559d03ca06a450d4dda96b159cc2f3934301cf6",
+      "files": []
+    }
+  ]
+}

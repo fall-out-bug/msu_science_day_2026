@@ -1,0 +1,1 @@
+globalThis.GALAXY_BUILD_VERSION = '1.0.0';

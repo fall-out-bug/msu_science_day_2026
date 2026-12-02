@@ -1,0 +1,9 @@
+{
+  "status": "PASS",
+  "base": "https://sd2026.beetles.family/",
+  "version": "2026.10.07-quest.7",
+  "resources": 96,
+  "zip": "exact SHA-256",
+  "TLS": "verified",
+  "via": "superduper"
+}
