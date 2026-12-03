@@ -224,6 +224,7 @@ func _open_map(free := false) -> void:
 		sky.set("task_ids", investigation.task_ids)
 		sky.set("found_ids", investigation.found_ids.duplicate())
 		sky.connect("target_collected", _record_target)
+		sky.connect("workbench_requested", _begin_trial)
 	sky.set("show_tasks", not free)
 	sky.connect("closed", _close_map)
 	add_child(sky)
@@ -258,6 +259,7 @@ func _close_map() -> void:
 
 
 func _begin_trial() -> void:
+	room.show()
 	investigation.view = "tutorial"
 	_checkpoint()
 	_show_station()
@@ -595,9 +597,13 @@ func _show_workbench() -> void:
 
 
 func _choose_review_photo(index: int) -> void:
+	var stage: String = investigation.campaign.state.cnnGuide
+	if stage == "independent-observe" and not _perform("INDEPENDENT_CONFIRM"):
+		_update_guide_photo()
+		return
 	investigation.sample_index = index
 	_checkpoint()
-	_update_guide_photo()
+	_update_guide()
 
 
 func _update_guide_photo() -> void:
@@ -673,8 +679,9 @@ func _update_guide() -> void:
 	var stage: String = s.cnnGuide
 	_update_guide_photo()
 	finish.visible = stage == "complete" and s.current != null
-	guide_action.visible = Investigation.WORKBENCH_ACTION_LABELS.has(stage)
-	guide_action.text = Investigation.WORKBENCH_ACTION_LABELS.get(stage, "")
+	var action: Dictionary = Investigation.WORKBENCH_ACTIONS.get(stage, {})
+	guide_action.visible = not action.is_empty()
+	guide_action.text = action.get("label", "")
 	guide_action.disabled = (
 		stage == "independent" and s.architecture == s.independentBaseline.architecture
 	)
@@ -706,24 +713,17 @@ func _update_guide() -> void:
 
 
 func _focus_workbench() -> void:
-	if guide_action.visible and not guide_action.disabled:
-		guide_action.grab_focus()
-	elif guide_editor.visible:
-		depth_button.grab_focus()
+	if guide_action.visible:
+		(depth_button if guide_action.disabled else guide_action).grab_focus()
+	else:
+		guide_tabs[investigation.sample_index].grab_focus()
 
 
 func _advance_guide() -> void:
-	var actions := {
-		"bridge": "GUIDE_OPEN",
-		"intro": "GUIDE_ADD_CONVOLUTION",
-		"compare": "RUN",
-		"observe": "GUIDE_CONFIRM_COMPARE",
-		"independent": "RUN",
-		"independent-observe": "INDEPENDENT_CONFIRM",
-		"complete": "RUN"
-	}
-	var action: String = actions.get(investigation.campaign.state.cnnGuide, "")
-	if not action.is_empty() and _perform(action):
+	var action: Dictionary = Investigation.WORKBENCH_ACTIONS.get(
+		investigation.campaign.state.cnnGuide, {}
+	)
+	if not action.is_empty() and _perform(action.event):
 		_checkpoint()
 		_update_guide()
 		_focus_workbench()

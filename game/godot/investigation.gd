@@ -73,14 +73,13 @@ const REPAIR_BRIEFING := (
 	"Ника · Сначала проверим старые метки в обучающей выборке. "
 	+ "Если исправить метки и оставить те же снимки и схему сети, изменятся ли ответы?"
 )
-const WORKBENCH_ACTION_LABELS := {
-	"bridge": "Посмотреть готовую сеть",
-	"intro": "Добавить вторую свёртку",
-	"compare": "Проверить две свёртки",
-	"observe": "Я сравнил ответы",
-	"independent": "Проверить мою схему",
-	"independent-observe": "Завершить самостоятельное сравнение",
-	"complete": "Проверить мою схему"
+const WORKBENCH_ACTIONS := {
+	"bridge": {"label": "Посмотреть готовую сеть", "event": "GUIDE_OPEN"},
+	"intro": {"label": "Добавить вторую свёртку", "event": "GUIDE_ADD_CONVOLUTION"},
+	"compare": {"label": "Проверить две свёртки", "event": "RUN"},
+	"observe": {"label": "Я сравнил ответы", "event": "GUIDE_CONFIRM_COMPARE"},
+	"independent": {"label": "Проверить мою схему", "event": "RUN"},
+	"complete": {"label": "Проверить мою схему", "event": "RUN"}
 }
 const GUIDE_BRIEFINGS := {
 	"intro":
@@ -96,7 +95,11 @@ const GUIDE_BRIEFINGS := {
 		"Ника · Изменятся ли ответы сети, если поменять схему, оставив те же снимки и метки? "
 		+ "Выбери, что изменить — число свёрток, состав или порядок слоёв."
 	),
-	"independent-observe": "Ника · Сравни ответы на трёх снимках. Счёт может остаться прежним.",
+	"independent-observe":
+	(
+		"Ника · Выбери любую из трёх миниатюр. Разберём, что ответила сеть "
+		+ "на этом снимке до и после изменения схемы."
+	),
 	"complete": "Ника · Перепутала ли сеть какие-нибудь классы? Загляни в «Ошибки и метрики»."
 }
 const FINAL_EXPLANATION := (
@@ -215,8 +218,12 @@ func dispatch(action: String, payload := {}) -> String:
 
 func guide_briefing() -> String:
 	var state := campaign.state
-	if state.cnnGuide == "complete" and not state.current:
-		return "Ника · Проверь схему, чтобы сравнить ответы."
+	if state.cnnGuide == "complete":
+		if not state.current:
+			return "Ника · Проверь схему, чтобы сравнить ответы."
+		var previous: Variant = _own_comparison_baseline(state)
+		if previous != null:
+			return _photo_comparison_briefing(previous, state.current)
 	if state.cnnGuide != "bridge":
 		return GUIDE_BRIEFINGS.get(state.cnnGuide, "")
 	var baseline: Dictionary = state.baseline
@@ -265,10 +272,32 @@ func scheme_text(architecture: String, parts: PackedStringArray) -> String:
 	return "%s · %s" % [architecture, " → ".join(sequence)]
 
 
+func _own_comparison_baseline(state: Dictionary) -> Variant:
+	if state.cnnGuide == "complete" and state.architectureBaseline != null:
+		return state.architectureBaseline
+	return state.independentBaseline
+
+
+func _photo_comparison_briefing(previous: Dictionary, current: Dictionary) -> String:
+	var before: Dictionary = previous.result.review.predictions[sample_index]
+	var after: Dictionary = current.result.review.predictions[sample_index]
+	var old_label := class_label(before.predicted)
+	var new_label := class_label(after.predicted)
+	var observation := "в обеих схемах сеть ответила «%s»." % new_label
+	if previous.architecture == current.architecture:
+		observation = "ты снова проверил ту же схему. Ответ сети — «%s»." % new_label
+	elif old_label != new_label:
+		observation = (
+			"сначала сеть ответила «%s», а после смены схемы — «%s»." % [old_label, new_label]
+		)
+	return (
+		"Ника · %s: %s Снимок и обучающие метки те же. Больше об ответах — в «Ошибки и метрики»."
+		% [photo(after.id).name, observation]
+	)
+
+
 func own_result_text(s: Dictionary) -> String:
-	var previous: Variant = s.architectureBaseline
-	if s.cnnGuide != "complete" or previous == null:
-		previous = s.independentBaseline
+	var previous: Variant = _own_comparison_baseline(s)
 	if previous == null:
 		return prediction_lines(s.current.result.review) if s.current else ""
 	if not s.current:
@@ -280,7 +309,7 @@ func own_result_text(s: Dictionary) -> String:
 	if s.cnnGuide == "independent":
 		return "Исходная схема самостоятельного опыта: %s." % s.current.architecture
 	var title := "%s → %s · те же метки" % [previous.architecture, s.current.architecture]
-	return comparison_text(title, previous, s.current)
+	return comparison_text(title, previous, s.current, false)
 
 
 func prediction_lines(result: Dictionary) -> String:
@@ -291,7 +320,9 @@ func prediction_lines(result: Dictionary) -> String:
 	return "\n".join(lines)
 
 
-func comparison_text(title: String, previous: Dictionary, current: Dictionary) -> String:
+func comparison_text(
+	title: String, previous: Dictionary, current: Dictionary, show_overview := true
+) -> String:
 	var a: Dictionary = previous.result.review
 	var b: Dictionary = current.result.review
 	var lines := PackedStringArray([title])
@@ -314,6 +345,8 @@ func comparison_text(title: String, previous: Dictionary, current: Dictionary) -
 			)
 		)
 	lines.append("Совпадения со справочными метками: %d/3 → %d/3." % [a.correct, b.correct])
+	if not show_overview:
+		return "\n".join(lines)
 	var same_architecture: bool = previous.architecture == current.architecture
 	var same_labels: bool = previous.labelKey == current.labelKey
 	var comparison_context := ""

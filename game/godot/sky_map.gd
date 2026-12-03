@@ -3,6 +3,7 @@ extends Control
 
 signal object_selected(id: String)
 signal target_collected(id: String)
+signal workbench_requested
 signal closed
 
 const ASSETS := "res://assets/generated/sky/"
@@ -91,6 +92,7 @@ var _map_cards: Array
 var _surface: Atlas
 var _markers: Control
 var _task_panel: VBoxContainer
+var _workbench_button: Button
 var _coords: Label
 var _selection: Label
 var _page: MarginContainer
@@ -233,6 +235,19 @@ func _refresh_tasks() -> void:
 		if id in found_ids and _task_records.has(id):
 			count += 1
 	_task_panel.add_child(_label("Снимки задания · %d из %d" % [count, task_ids.size()], 20, GOLD))
+	if count == task_ids.size():
+		_workbench_button = _button("К рабочему столу", _open_workbench)
+		_task_panel.add_child(_workbench_button)
+		_workbench_button.grab_focus()
+	else:
+		_task_panel.add_child(
+			_label(
+				"Найди золотую отметку. Названия ниже наводят карту. Открой отметку "
+				+ "и в карточке нажми «Добавить в выборку».",
+				15,
+				MUTED
+			)
+		)
 	for id: String in task_ids:
 		if not _task_records.has(id):
 			continue
@@ -240,7 +255,7 @@ func _refresh_tasks() -> void:
 		var text: String = target["name"]
 		if id in found_ids:
 			text += " · в выборке"
-		_task_panel.add_child(_button(text, _open_target.bind(target)))
+		_task_panel.add_child(_button(text, _aim_at_target.bind(target)))
 
 
 func _surface_resized() -> void:
@@ -253,6 +268,9 @@ func _surface_resized() -> void:
 
 
 func _open_all_sky() -> void:
+	var focus_target: Control = _surface
+	if not _camera_initialized and is_instance_valid(_workbench_button):
+		focus_target = _workbench_button
 	_camera_initialized = true
 	_surface.ra = 180.0
 	_surface.dec = 0.0
@@ -261,7 +279,7 @@ func _open_all_sky() -> void:
 	var height := minf(pivot.y, _surface.size.y - pivot.y) * 2.0
 	_surface.zoom = maxf(0.7, minf((width - 40.0) / 360.0, (height - 40.0) / 180.0))
 	_camera_changed()
-	_surface.grab_focus()
+	focus_target.grab_focus()
 
 
 func _camera_changed() -> void:
@@ -301,15 +319,23 @@ func _camera_changed() -> void:
 	var deferred_focus: Button
 	for group: Dictionary in groups:
 		var cards := group["cards"] as Array
-		var button := _button(
-			"●" if cards.size() == 1 else str(cards.size()), _open_group.bind(cards), false
-		)
 		var names := PackedStringArray()
 		var ids: Array = []
+		var has_task_snapshot := false
 		for card: Dictionary in cards:
 			names.append(_title(card))
 			ids.append(card["id"])
+			has_task_snapshot = has_task_snapshot or _can_collect(card["id"])
+		var marker := "●" if cards.size() == 1 else str(cards.size())
 		var hint := " · ".join(names)
+		if has_task_snapshot:
+			marker = "◆" if cards.size() == 1 else "◇"
+			hint = "Снимок задания · " + hint
+		var button := _button(marker, _open_group.bind(cards), false)
+		if has_task_snapshot:
+			button.add_theme_color_override("font_color", GOLD)
+			button.add_theme_stylebox_override("normal", _style(Color("#43361e"), GOLD, 2, 6, false))
+			button.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, INK, 3, 2, false))
 		button.tooltip_text = hint
 		button.set_meta("object_ids", ids)
 		_markers.add_child(button)
@@ -386,12 +412,15 @@ func _zoom_camera(factor: float) -> void:
 	_camera_changed()
 
 
-func _open_target(target: Dictionary) -> void:
+func _aim_at_target(target: Dictionary) -> void:
 	_surface.ra = target["ra"]
 	_surface.dec = clampf(target["dec"], -85.0, 85.0)
 	_surface.zoom = maxf(_surface.zoom, 7.5)
 	_camera_changed()
-	_open_card(target)
+	for marker: Button in _markers.get_children():
+		if target["id"] in marker.get_meta("object_ids"):
+			marker.grab_focus()
+			return
 
 
 func _open_group(cards: Array) -> void:
@@ -423,6 +452,9 @@ func _open_card(card: Dictionary) -> void:
 	var action_width := maxf(inspect.get_minimum_size().x, talk.get_minimum_size().x)
 	inspect.custom_minimum_size.x = action_width
 	talk.custom_minimum_size.x = action_width
+	var id: String = card["id"]
+	if _can_collect(id):
+		actions.add_child(_button("Добавить в выборку", _collect_target.bind(id)))
 
 	var note := String(card.get("locationNote", ""))
 	if not note.is_empty():
@@ -435,10 +467,6 @@ func _open_card(card: Dictionary) -> void:
 	_add_card_explanation(content, card)
 	_add_card_sources(content, card)
 
-	var id: String = card["id"]
-	if _can_collect(id):
-		var collect := _button("Добавить в выборку", _collect_target.bind(id))
-		content.add_child(collect)
 	object_selected.emit(id)
 
 
@@ -560,8 +588,9 @@ func _collect_target(id: String) -> void:
 		return
 	found_ids.append(id)
 	_close_card()
-	_refresh_tasks()
+	_camera_changed()
 	_surface.grab_focus()
+	_refresh_tasks()
 	target_collected.emit(id)
 
 
@@ -585,6 +614,11 @@ func _remove_panel() -> void:
 func _close_map() -> void:
 	hide()
 	closed.emit()
+
+
+func _open_workbench() -> void:
+	hide()
+	workbench_requested.emit()
 
 
 func _title(card: Dictionary) -> String:
