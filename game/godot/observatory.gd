@@ -10,6 +10,8 @@ const SkyMap = preload("res://sky_map.tscn")
 const Eyepiece = preload("res://eyepiece.tscn")
 const NightReceiver = preload("res://night_receiver.tscn")
 const NightAudio = preload("res://night_audio.gd")
+const Terrace = preload("res://terrace.gd")
+const PlaceMarker = preload("res://place_marker.gd")
 const RoomLight = preload("res://observatory_light.gdshader")
 const TITLE := "Ночь открытий: приключение в обсерватории"
 const INK := Color("#e8f1f8")
@@ -25,6 +27,12 @@ var journal := ObservatoryJournal.new()
 var room: Control
 var room_actions: Control
 var night_audio := NightAudio.new()
+var terrace: Terrace
+var door_button: Button
+var from_terrace := false
+var room_light := ShaderMaterial.new()
+var room_art: TextureRect
+var dissolve: TextureRect
 var receiver: Control
 var receiver_button: Button
 var eyepiece: Control
@@ -99,47 +107,96 @@ func _build_room() -> void:
 	add_child(night_audio)
 	room = Control.new()
 	_fixed(self, room, Rect2(0, 0, 1280, 720))
-	var background := ColorRect.new()
-	background.color = DARK
-	_fixed(room, background, Rect2(0, 0, 1280, 720))
-	var art := _texture(Investigation.ROOM)
-	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
-	var light := ShaderMaterial.new()
-	light.shader = RoomLight
-	art.material = light
-	_fixed(room, art, Rect2(0, 86, 1280, 634))
-	_fixed(room, _label(TITLE, 30), Rect2(35, 18, 904, 57))
+	room_art = _texture(Investigation.ROOM)
+	room_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	room_light.shader = RoomLight
+	room_art.material = room_light
+	_fixed(room, room_art, Rect2(0, 0, 1280, 720))
+	_fixed(room, _label(TITLE, 25), Rect2(32, 13, 708, 45))
 
 	room_actions = Control.new()
 	_fixed(room, room_actions, Rect2(0, 0, 1280, 720))
 	sound_button = _button("Звук включён", _toggle_sound)
-	_fixed(room_actions, sound_button, Rect2(766, 20, 150, 45))
+	_fixed(room_actions, sound_button, Rect2(766, 17, 150, 40))
 	var credits := _button("О проекте", _show_credits)
-	_fixed(room_actions, credits, Rect2(930, 20, 132, 45))
+	_fixed(room_actions, credits, Rect2(930, 17, 132, 40))
 	var reset := _button("Новая смена", _ask_restart)
-	_fixed(room_actions, reset, Rect2(1075, 20, 169, 45))
+	_fixed(room_actions, reset, Rect2(1075, 17, 169, 40))
 
-	var speech := _card(room_actions).get_parent() as PanelContainer
-	speech.add_theme_stylebox_override(
-		"panel", _style(Color("#101e30f4"), Color("#548097"), 1, 14, 14)
+	door_button = _place_marker(
+		room_actions, "На балкон", _open_terrace, Vector2(410, 441), Rect2(243, 470, 139, 43), GOLD
 	)
-	var copy := speech.get_child(0) as VBoxContainer
-	copy.add_child(_label("Ника", 18, TEAL))
-	room_message = _label("", 20)
-	copy.add_child(room_message)
-	# The portrait is already painted into the room, next to the speech.
-	speech.position = Vector2(382, 456)
-	speech.size = Vector2(334, 172)
-	eyepiece_button = _button("К окуляру", _open_eyepiece)
-	_fixed(room_actions, eyepiece_button, Rect2(389, 340, 170, 48))
-	receiver_button = _button("Поиск по звуку", _open_receiver)
-	_fixed(room_actions, receiver_button, Rect2(389, 395, 170, 45))
-	computer = _button("Помочь Нике", _open_current)
-	_fixed(room_actions, computer, Rect2(973, 336, 237, 51))
+	eyepiece_button = _place_marker(
+		room_actions, "К окуляру", _open_eyepiece, Vector2(446, 195), Rect2(301, 221, 130, 39), TEAL
+	)
+	receiver_button = _place_marker(
+		room_actions,
+		"Поиск по звуку",
+		_open_receiver,
+		Vector2(118, 384),
+		Rect2(53, 417, 173, 39),
+		TEAL
+	)
+	computer = _place_marker(
+		room_actions,
+		"Помочь Нике",
+		_open_current,
+		Vector2(1102, 263),
+		Rect2(1011, 352, 201, 44),
+		GOLD
+	)
+
+	var speech := Panel.new()
+	speech.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speech.add_theme_stylebox_override(
+		"panel", _style(Color("#142025ed"), Color("#9b8161"), 1, 7, 13)
+	)
+	_fixed(room_actions, speech, Rect2(783, 530, 457, 144))
+	_fixed(speech, _label("Ника", 17, GOLD), Rect2(14, 8, 429, 26))
+	room_message = _label("", 19)
+	room_message.vertical_alignment = VERTICAL_ALIGNMENT_TOP
+	_fixed(speech, room_message, Rect2(14, 36, 429, 99))
 	desk_photo = _texture("")
-	_fixed(room, desk_photo, Rect2(963, 154, 120, 110))
+	_fixed(room, desk_photo, Rect2(943, 150, 124, 112))
 	warning = _label("", 17, GOLD)
 	_fixed(room, warning, Rect2(28, 664, 1216, 48))
+
+
+func _open_terrace() -> void:
+	if not is_instance_valid(terrace):
+		terrace = Terrace.new()
+		terrace.setup(self)
+		terrace.closed.connect(_close_terrace)
+		terrace.eyepiece_requested.connect(_open_eyepiece)
+		terrace.receiver_requested.connect(_open_receiver)
+		terrace.sound_requested.connect(_toggle_sound)
+	terrace.sound_button.text = sound_button.text
+	room.hide()
+	night_audio.set_outdoors(true)
+	terrace.enter()
+	_dissolve_from(room_art)
+
+
+func _dissolve_from(source: TextureRect) -> void:
+	if is_instance_valid(dissolve):
+		dissolve.free()
+	dissolve = TextureRect.new()
+	dissolve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	dissolve.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	dissolve.texture = source.texture
+	dissolve.material = source.material
+	_fixed(self, dissolve, Rect2(0, 0, 1280, 720))
+	var blend := dissolve.create_tween().set_trans(Tween.TRANS_SINE)
+	blend.tween_property(dissolve, "modulate:a", 0.0, 0.48)
+	blend.tween_callback(dissolve.queue_free)
+
+
+func _close_terrace() -> void:
+	terrace.hide()
+	night_audio.set_outdoors(false)
+	_show_room()
+	door_button.grab_focus()
+	_dissolve_from(terrace.panorama)
 
 
 func _show_room() -> void:
@@ -150,8 +207,8 @@ func _show_room() -> void:
 	warning.text = investigation.save_warning
 	if investigation.view == Investigation.INTRO:
 		room_message.text = (
-			"Я разбираю галактики для нашей модели. Поможешь? "
-			+ "На балконе я оставила окуляр и свой музыкальный приёмник."
+			"Поможешь разобрать снимки галактик? Можно сначала на балкон. "
+			+ "Я оставила у телескопа свет."
 		)
 		computer.text = "Помочь Нике"
 	elif investigation.campaign.state.phase == "intro":
@@ -174,6 +231,10 @@ func _open_receiver() -> void:
 		receiver.closed.connect(_close_receiver)
 		receiver.sound_requested.connect(_toggle_sound)
 		receiver.tuned.connect(night_audio.update_receiver)
+	from_terrace = is_instance_valid(terrace) and terrace.visible
+	if from_terrace:
+		terrace.hide()
+	receiver.return_button.text = "На балкон" if from_terrace else "В комнату"
 	room.hide()
 	night_audio.start_receiver()
 	receiver.enter()
@@ -182,6 +243,9 @@ func _open_receiver() -> void:
 func _close_receiver() -> void:
 	night_audio.stop_receiver()
 	receiver.hide()
+	if from_terrace:
+		terrace.enter(terrace.receiver_button)
+		return
 	_show_room()
 	receiver_button.grab_focus()
 
@@ -201,6 +265,10 @@ func _open_eyepiece() -> void:
 		eyepiece.listening_stop_requested.connect(night_audio.stop_listening)
 		night_audio.listening_started.connect(eyepiece.listening_started)
 		night_audio.listening_finished.connect(eyepiece.listening_controls.playback_finished)
+	from_terrace = is_instance_valid(terrace) and terrace.visible
+	if from_terrace:
+		terrace.hide()
+	eyepiece.return_button.text = "На балкон" if from_terrace else "В комнату"
 	room.hide()
 	night_audio.set_eyepiece(true)
 	eyepiece.enter()
@@ -209,6 +277,9 @@ func _open_eyepiece() -> void:
 func _close_eyepiece() -> void:
 	eyepiece.leave()
 	night_audio.set_eyepiece(false)
+	if from_terrace:
+		terrace.enter(terrace.eyepiece_button)
+		return
 	_show_room()
 	if eyepiece.etude:
 		room_message.text = "Оставлю NGC 5023 в окуляре. Этюд можно послушать ещё раз."
@@ -230,6 +301,8 @@ func _toggle_sound() -> void:
 	muted = not muted
 	night_audio.set_muted(muted)
 	sound_button.text = "Звук выключен" if muted else "Звук включён"
+	if is_instance_valid(terrace):
+		terrace.sound_button.text = sound_button.text
 	if is_instance_valid(eyepiece):
 		eyepiece.set_muted(muted)
 	if is_instance_valid(receiver):
@@ -1097,6 +1170,27 @@ func _button(text: String, action: Callable) -> Button:
 	)
 	button.add_theme_stylebox_override("focus", _style(Color(0, 0, 0, 0), GOLD, 2, 7))
 	button.pressed.connect(action)
+	return button
+
+
+func _place_marker(
+	parent: Control, title: String, action: Callable, point: Vector2, area: Rect2, tint: Color
+) -> Button:
+	var button := PlaceMarker.new()
+	button.text = title
+	button.accent = tint
+	button.pin = point - area.position
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_size_override("font_size", 17)
+	button.add_theme_color_override("font_color", Color("#f3efe3"))
+	button.add_theme_stylebox_override(
+		"normal", _style(Color("#101c23e5"), Color(tint, 0.62), 1, 5)
+	)
+	button.add_theme_stylebox_override("hover", _style(Color("#25353bf5"), tint, 1, 5))
+	button.add_theme_stylebox_override("pressed", _style(Color("#34434a"), tint, 1, 5))
+	button.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, tint, 2, 5))
+	button.pressed.connect(action)
+	_fixed(parent, button, area)
 	return button
 
 

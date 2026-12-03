@@ -21,6 +21,7 @@ var ring: HSlider
 var speech: Label
 var responses: HBoxContainer
 var listening_controls := ListeningControls.new()
+var return_button: Button
 var sound: Button
 var portraits: Dictionary
 var trim := Node2D.new()
@@ -68,7 +69,8 @@ func setup(host: Control, photo: Dictionary, edge_on: Dictionary, muted: bool) -
 		tabs.append(tab)
 	sound = host._button("", sound_requested.emit)
 	host._fixed(self, sound, Rect2(899, 23, 149, 42))
-	host._fixed(self, host._button("В комнату", closed.emit), Rect2(1060, 23, 168, 42))
+	return_button = host._button("В комнату", closed.emit)
+	host._fixed(self, return_button, Rect2(1060, 23, 168, 42))
 	caption = host._label(photo.name + "   ·   Архив Hubble", 22, IVORY)
 	credit = host._label(photo.credit, 15, FAINT)
 	speaker = host._label("Ника", 20, TEAL)

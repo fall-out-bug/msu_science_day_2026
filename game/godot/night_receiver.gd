@@ -29,6 +29,7 @@ class ReceiverAtlas:
 
 var dial := Dial.new()
 var records: Array[Dictionary] = []
+var return_button: Button
 var sound: Button
 var photo: TextureRect
 var photo_title: Label
@@ -49,7 +50,8 @@ func setup(host: Control, muted: bool) -> void:
 	sound = host._button("", sound_requested.emit)
 	host._fixed(self, sound, Rect2(900, 20, 150, 44))
 	set_muted(muted)
-	host._fixed(self, host._button("В комнату", closed.emit), Rect2(1062, 20, 176, 44))
+	return_button = host._button("В комнату", closed.emit)
+	host._fixed(self, return_button, Rect2(1062, 20, 176, 44))
 
 	var path := host.investigation.pack_root as String
 	var sky: Dictionary = JSON.parse_string(

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SCENE := preload("res://observatory.tscn")
+const BalconyCheck = preload("res://check_scene_balcony.gd")
 const JournalCheck = preload("res://check_scene_journal.gd")
 const SkyCheck = preload("res://check_sky_scene.gd")
 
@@ -49,12 +50,7 @@ func _initialize() -> void:
 
 func _run() -> void:
 	if checkpoint.is_empty() or mode.is_empty():
-		push_error(
-			(
-				"Use mouse, keyboard, cnn-help, journal, stop-map, resume-map or resume-labels "
-				+ "and --checkpoint=PATH."
-			)
-		)
+		push_error("Pass a route and --checkpoint=PATH. See the Godot README for usage.")
 		quit(2)
 		return
 	scene = SCENE.instantiate()
@@ -74,7 +70,9 @@ func _run() -> void:
 		_expect(false, "Показать полное название на старте")
 		_report()
 		return
-	if await _resume_checkpoint():
+	if mode in ["mouse", "keyboard"]:
+		await BalconyCheck.new().run(self)
+	if failed or await _resume_checkpoint():
 		_report()
 		return
 	if mode in ["resume-map", "resume-labels"]:

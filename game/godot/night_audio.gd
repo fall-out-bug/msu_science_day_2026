@@ -21,6 +21,8 @@ var _turn: AudioStreamPlayer
 var _lock: AudioStreamPlayer
 var _listening: AudioStreamPlayer
 var _receiver: ReceiverAudio
+var _outdoor_mix := 0.0
+var _outdoor_fade: Tween
 var _sound_fade: Tween
 var _view_fade: Tween
 var _listening_fade: Tween
@@ -55,6 +57,18 @@ func _ready() -> void:
 		_finish_mute()
 	else:
 		_fade_sound(1.0, 0.95)
+
+
+func set_outdoors(active: bool) -> void:
+	if _outdoor_fade:
+		_outdoor_fade.kill()
+	_outdoor_fade = create_tween().set_trans(Tween.TRANS_SINE)
+	_outdoor_fade.tween_method(_set_outdoor_mix, _outdoor_mix, float(active), 0.8)
+
+
+func _set_outdoor_mix(value: float) -> void:
+	_outdoor_mix = value
+	_apply_mix()
 
 
 func set_eyepiece(active: bool) -> void:
@@ -231,8 +245,20 @@ func _set_receiver_mix(value: float) -> void:
 
 func _apply_mix() -> void:
 	var level := linear_to_db(maxf(_sound, 0.0001))
-	_air.volume_db = level - 6.0 * _eyepiece_mix - 10.0 * _listening_mix - 23.0 * _receiver_mix
-	_theme.volume_db = level - 5.0 * _eyepiece_mix - 26.0 * _listening_mix - 45.0 * _receiver_mix
+	_air.volume_db = (
+		level
+		+ 1.5 * _outdoor_mix
+		- 6.0 * _eyepiece_mix
+		- 10.0 * _listening_mix
+		- 23.0 * _receiver_mix
+	)
+	_theme.volume_db = (
+		level
+		- 2.5 * _outdoor_mix
+		- 5.0 * _eyepiece_mix
+		- 26.0 * _listening_mix
+		- 45.0 * _receiver_mix
+	)
 	_mount.volume_db = level - 1.0
 	_turn.volume_db = level - 3.0
 	_lock.volume_db = level
