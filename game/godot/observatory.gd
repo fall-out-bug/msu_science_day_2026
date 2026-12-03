@@ -5,6 +5,7 @@ const LayerHandle = preload("res://layer_handle.gd")
 const CnnHelp = preload("res://cnn_help.gd")
 const ClassSample = preload("res://class_sample.gd")
 const ObservatoryJournal = preload("res://observatory_journal.gd")
+const Sources = preload("res://sources.gd")
 const SkyMap = preload("res://sky_map.tscn")
 const TITLE := "Ночь открытий: приключение в обсерватории"
 const INK := Color("#e8f1f8")
@@ -854,9 +855,19 @@ func _show_credits() -> void:
 	link.text = "О факультете · ai.msu.ru"
 	link.uri = "https://ai.msu.ru/"
 	body.add_child(link)
-	body.add_child(_button("Для стендиста: журнал смены", _show_journal))
+	var actions := _row(body, 10)
+	actions.add_child(_button("Источники и лицензии", _show_sources))
+	actions.add_child(_button("Для стендиста: журнал смены", _show_journal))
 	if investigation.campaign.state.phase == "final":
 		body.add_child(_button("Вернуться к итогам", _show_final))
+
+
+func _show_sources() -> void:
+	_open_panel("Источники и лицензии")
+	var sources := Sources.new()
+	body.add_child(sources)
+	sources.populate(investigation.pack_root, investigation.campaign.catalog)
+	body.add_child(_button("Вернуться к проекту", _show_credits))
 
 
 func _show_journal() -> void:

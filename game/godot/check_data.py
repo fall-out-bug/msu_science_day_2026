@@ -45,6 +45,9 @@ class TestSciencePack(unittest.TestCase):
             self.assertTrue(manifest["historicallyKnownFinal"])
 
             files = manifest["filesSha256"]
+            for name in ("ART-CREDITS.md", "NIKA-CREDITS.md"):
+                self.assertEqual(files.get(name), digest(WEB / "assets/art" / name))
+                self.assertEqual(digest(root / name), files[name])
             provenance = json.loads((WEB / "provenance.json").read_text())
             for expected in provenance["images"]:
                 photo = manifest["photos"][expected["id"]]

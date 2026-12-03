@@ -45,6 +45,21 @@ func run(check: SceneTree) -> void:
 		check._find(check.scene, "Смена завершена", true) != null, "Открыть прежний финал"
 	)
 	await check._activate("О проекте")
+	await check._activate("Источники и лицензии")
+	var readers: Array[Node] = check.scene.find_children("*", "RichTextLabel", true, false)
+	check._expect(readers.size() == 1, "Открыть текст источника")
+	if check.failed:
+		return
+	var text := readers[0] as RichTextLabel
+	check._expect(text.text.contains("SHA-256 таблицы"), "Открыть происхождение таблицы опытов")
+	await check._key(KEY_DOWN)
+	check._expect(
+		text.text.contains("ESA/Hubble") and text.text.contains("IC 2006"), "Показать кредит снимка"
+	)
+	await check._activate("Вернуться к проекту")
+	check._expect(
+		check._find(check.scene, "Вернуться к итогам") != null, "Сохранить возврат к финалу"
+	)
 	await check._activate("В комнату")
 	_check_resume_events(check, shift, journal_path)
 	_check_error_codes(check, checkpoint + ".errors")
