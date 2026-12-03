@@ -4,9 +4,13 @@ signal closed
 signal eyepiece_requested
 signal receiver_requested
 signal sound_requested
+signal drive_changed(speed: float)
 
 const LIGHT := preload("res://terrace.gdshader")
-const VIEW := "res://assets/balcony/terrace-night.webp"
+const Mount := preload("res://terrace_mount.gd")
+const VIEW := "res://assets/balcony/terrace-mount.webp"
+const MAX_SPEED := 0.48
+const ACCELERATION := 0.8
 const COOL := Color("#acd6e0")
 const WARM := Color("#f4c283")
 
@@ -18,6 +22,17 @@ var idle_time := 0.0
 var light := ShaderMaterial.new()
 var panorama := TextureRect.new()
 var radio := Node2D.new()
+var mount := Mount.new()
+var weather_time := 0.0
+var elevation := -0.78
+var target_elevation := -0.78
+var speed := 0.0
+var auto_delay := -1.0
+var arrived := false
+var dragging := false
+var drag_start := Vector2.ZERO
+var drag_elevation := 0.0
+var drag_side := 1.0
 var markers: Array[Button] = []
 var home_positions: Array[Vector2] = []
 var lamp_button: Button
@@ -44,6 +59,9 @@ func setup(host: Control) -> void:
 	light.shader = LIGHT
 	panorama.material = light
 	host._fixed(self, panorama, Rect2(0, 0, 1280, 720))
+	add_child(mount)
+	mount.set_elevation(elevation)
+	visibility_changed.connect(_visibility_changed)
 	# A compact receiver is strapped to the telescope tray, with its tuning scale facing us.
 	add_child(radio)
 	radio.draw.connect(_draw_radio)
@@ -97,6 +115,13 @@ func setup(host: Control) -> void:
 	hide()
 
 
+func copy_mount_to(backdrop: TextureRect) -> void:
+	var still := Mount.new()
+	backdrop.add_child(still)
+	still.position = mount.position
+	still.set_elevation(elevation)
+
+
 func _draw_radio() -> void:
 	radio.draw_set_transform(Vector2.ZERO, 0.055)
 	radio.draw_line(Vector2(-28, -6), Vector2(-32, -40), Color("#918372"), 1.5, true)
@@ -132,6 +157,9 @@ func enter(focus: Button = null) -> void:
 	modulate.a = 0.0
 	fade_in = create_tween().set_trans(Tween.TRANS_SINE)
 	fade_in.tween_property(self, "modulate:a", 1.0, 0.48)
+	if not arrived:
+		arrived = true
+		auto_delay = 0.85
 	if focus:
 		focus.grab_focus()
 	else:
@@ -144,16 +172,60 @@ func _toggle_lamp() -> void:
 	lamp_button.text = "Зажечь лампу" if faded else "Приглушить лампу"
 	if faded and not dimmed_once:
 		dimmed_once = true
-		words.text = "Вон ещё одна звезда, чуть выше купола. Давай поглядим."
-		speech.modulate.a = 1.0
-		speech.show()
-		quiet = create_tween()
-		quiet.tween_interval(4.0)
-		quiet.tween_property(speech, "modulate:a", 0.0, 0.8)
-		quiet.tween_callback(speech.hide)
+		_say("Вон ещё одна звезда, чуть выше купола. Давай поглядим.")
 	elif speech.visible:
 		quiet.kill()
 		speech.hide()
+
+
+func _say(message: String) -> void:
+	if quiet:
+		quiet.kill()
+	words.text = message
+	speech.modulate.a = 1.0
+	speech.show()
+	quiet = create_tween()
+	quiet.tween_interval(4.0)
+	quiet.tween_property(speech, "modulate:a", 0.0, 0.8)
+	quiet.tween_callback(speech.hide)
+
+
+func _visibility_changed() -> void:
+	if not is_visible_in_tree():
+		dragging = false
+		speed = 0.0
+		drive_changed.emit(0.0)
+
+
+func _set_target(value: float) -> void:
+	auto_delay = -1.0
+	target_elevation = clampf(value, -1.0, 1.0)
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if not event.pressed:
+			dragging = false
+			return
+		var point: Vector2 = event.position - mount.position
+		var ocular := mount.eyepiece_point()
+		var objective := mount.objective_point()
+		var pivot := mount.pivot_point()
+		var nearest := Geometry2D.get_closest_point_to_segment(point, objective, ocular)
+		if nearest.distance_to(point) < 23.0:
+			dragging = true
+			drag_elevation = elevation
+			drag_start = event.position
+			drag_side = 1.0 if point.x < pivot.x else -1.0
+			_set_target(elevation)
+		elif point.x > 300.0 and point.x < pivot.x - 25.0 and point.y < 240.0:
+			_set_target(mount.elevation_for_point(point))
+		else:
+			return
+		accept_event()
+	elif event is InputEventMouseMotion and dragging:
+		_set_target(drag_elevation + (drag_start.y - event.position.y) * drag_side / 82.0)
+		accept_event()
 
 
 func _input(event: InputEvent) -> void:
@@ -162,21 +234,51 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseMotion or event.is_pressed():
 		_reveal_hints()
 	if event is InputEventMouseMotion:
-		aim = ((get_local_mouse_position() / size - Vector2(0.5, 0.5)) * 2.0).clamp(
+		var motion := make_input_local(event) as InputEventMouseMotion
+		aim = ((motion.position / size - Vector2(0.5, 0.5)) * 2.0).clamp(
 			Vector2(-1, -1), Vector2.ONE
 		)
 	elif event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		closed.emit()
+	elif event is InputEventKey and event.keycode in [KEY_UP, KEY_DOWN]:
+		if event.pressed:
+			_set_target(target_elevation + (0.25 if event.keycode == KEY_UP else -0.25))
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey and event.keycode in [KEY_LEFT, KEY_RIGHT]:
 		if event.pressed:
 			aim.x = clampf(aim.x + (0.25 if event.keycode == KEY_RIGHT else -0.25), -1.0, 1.0)
 		get_viewport().set_input_as_handled()
 
 
+func _advance_mount(delta: float) -> void:
+	if auto_delay >= 0.0:
+		auto_delay -= delta
+		if auto_delay <= 0.0:
+			_set_target(0.76)
+			if not dimmed_once:
+				_say("Смотри, я поднимаю трубу. Дальше можешь навести сам.")
+	var remaining := target_elevation - elevation
+	var braking_speed := sqrt(2.0 * ACCELERATION * absf(remaining))
+	var wanted := signf(remaining) * minf(MAX_SPEED, braking_speed)
+	var previous_speed := speed
+	speed = move_toward(speed, wanted, ACCELERATION * delta)
+	if absf(speed * delta) >= absf(remaining) and speed * remaining >= 0.0:
+		elevation = target_elevation
+		speed = 0.0
+	else:
+		elevation += speed * delta
+	mount.set_elevation(elevation)
+	if speed != previous_speed:
+		drive_changed.emit(absf(speed) / MAX_SPEED)
+
+
 func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
+	weather_time += delta
+	light.set_shader_parameter("weather_time", weather_time)
+	_advance_mount(delta)
 	if faded:
 		idle_time = minf(idle_time + delta, HINT_HOLD + HINT_FADE)
 		hints.modulate.a = 1.0 - smoothstep(HINT_HOLD, HINT_HOLD + HINT_FADE, idle_time)
@@ -184,7 +286,15 @@ func _process(delta: float) -> void:
 	adaptation = move_toward(adaptation, float(faded), delta * (0.6 if faded else 1.8))
 	light.set_shader_parameter("gaze", gaze)
 	light.set_shader_parameter("night_sight", smoothstep(0.0, 1.0, adaptation))
+	mount.position = _offset_at(mount.pivot_point())
 	for i in range(markers.size()):
+		if markers[i] == eyepiece_button:
+			eyepiece_button.position = home_positions[i] + mount.position
+			eyepiece_button.set(
+				"pin", mount.eyepiece_point() + mount.position - eyepiece_button.position
+			)
+			eyepiece_button.queue_redraw()
+			continue
 		var origin := home_positions[i]
 		markers[i].position = origin + _offset_at(origin + markers[i].get("pin"))
 	radio.position = Vector2(947, 432) + _offset_at(Vector2(947, 432))

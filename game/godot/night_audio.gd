@@ -7,6 +7,7 @@ const ReceiverAudio := preload("res://receiver_audio.gd")
 const AIR := preload("res://assets/audio/night-air.ogg")
 const THEME := preload("res://assets/audio/night-theme.ogg")
 const MOUNT := preload("res://assets/audio/eyepiece-in.ogg")
+const DRIVE := preload("res://assets/audio/terrace-drive.wav")
 const RELEASE := preload("res://assets/audio/eyepiece-out.ogg")
 const TURN := preload("res://assets/audio/focus-turn.ogg")
 const LOCK := preload("res://assets/audio/focus-lock.ogg")
@@ -18,6 +19,8 @@ var _air: AudioStreamPlayer
 var _theme: AudioStreamPlayer
 var _mount: AudioStreamPlayer
 var _turn: AudioStreamPlayer
+var _drive: AudioStreamPlayer
+var _drive_speed := 0.0
 var _lock: AudioStreamPlayer
 var _listening: AudioStreamPlayer
 var _receiver: ReceiverAudio
@@ -43,6 +46,10 @@ func _ready() -> void:
 	_theme = _loop_player("Theme", THEME)
 	_mount = _player("EyepieceMount", MOUNT)
 	_turn = _player("FocusTurn", TURN)
+	var motor := DRIVE.duplicate() as AudioStreamWAV
+	motor.loop_mode = AudioStreamWAV.LOOP_FORWARD
+	motor.loop_end = roundi(motor.get_length() * motor.mix_rate)
+	_drive = _player("TerraceDrive", motor)
 	_lock = _player("FocusLock", LOCK)
 	_listening = _player("Listening", SPECTRUM)
 	_listening.finished.connect(stop_listening)
@@ -57,6 +64,16 @@ func _ready() -> void:
 		_finish_mute()
 	else:
 		_fade_sound(1.0, 0.95)
+
+
+func set_drive_speed(value: float) -> void:
+	_drive_speed = value
+	_drive.pitch_scale = 0.65 + 0.35 * value
+	_drive.volume_db = linear_to_db(maxf(_sound * value * 0.20, 0.0001))
+	if value <= 0.0 or _muted:
+		_drive.stop()
+	elif not _drive.playing:
+		_drive.play()
 
 
 func set_outdoors(active: bool) -> void:
@@ -157,6 +174,7 @@ func set_muted(value: bool) -> void:
 	_muted = value
 	if not is_node_ready():
 		return
+	set_drive_speed(_drive_speed)
 	if value:
 		_fade_sound(0.0, 0.14)
 		_sound_fade.tween_callback(_finish_mute)
@@ -261,6 +279,7 @@ func _apply_mix() -> void:
 	)
 	_mount.volume_db = level - 1.0
 	_turn.volume_db = level - 3.0
+	_drive.volume_db = linear_to_db(maxf(_sound * _drive_speed * 0.20, 0.0001))
 	_lock.volume_db = level
 	_listening.volume_db = level
 	_receiver.volume_db = linear_to_db(_sound * _receiver_mix)

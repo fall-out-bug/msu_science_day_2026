@@ -169,6 +169,7 @@ func _open_terrace() -> void:
 		terrace.closed.connect(_close_terrace)
 		terrace.eyepiece_requested.connect(_open_eyepiece)
 		terrace.receiver_requested.connect(_open_receiver)
+		terrace.drive_changed.connect(night_audio.set_drive_speed)
 		terrace.sound_requested.connect(_toggle_sound)
 	terrace.sound_button.text = sound_button.text
 	room.hide()
@@ -197,6 +198,7 @@ func _close_terrace() -> void:
 	_show_room()
 	door_button.grab_focus()
 	_dissolve_from(terrace.panorama)
+	terrace.copy_mount_to(dissolve)
 
 
 func _show_room() -> void:
