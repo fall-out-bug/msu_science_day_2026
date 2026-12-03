@@ -87,6 +87,7 @@ class Atlas:
 
 var _manifest: Dictionary
 var _task_records: Dictionary
+var _map_cards: Array
 var _surface: Atlas
 var _markers: Control
 var _task_panel: VBoxContainer
@@ -119,6 +120,14 @@ func _ready() -> void:
 		_task_records[target["id"]] = target
 	if task_ids.is_empty():
 		task_ids = PackedStringArray(_manifest["taskIds"])
+	_map_cards = _manifest["galaxies"] + _manifest["discoveries"]
+	if show_tasks:
+		var mapped_ids := {}
+		for card: Dictionary in _map_cards:
+			mapped_ids[card["id"]] = true
+		for id: String in task_ids:
+			if not mapped_ids.has(id) and _task_records.has(id):
+				_map_cards.append(_task_records[id])
 	_build_atlas(texture)
 	_surface_resized.call_deferred()
 
@@ -275,20 +284,19 @@ func _camera_changed() -> void:
 
 	var groups: Array[Dictionary] = []
 	var viewport := Rect2(Vector2.ZERO, _surface.size).grow(-MARKER_SIZE * 0.5)
-	for materials: Array in [_manifest["galaxies"], _manifest["discoveries"]]:
-		for card: Dictionary in materials:
-			var point := _surface.project(card["ra"], card["dec"])
-			if not viewport.has_point(point):
-				continue
-			var group: Dictionary = {}
-			for candidate: Dictionary in groups:
-				if point.distance_to(candidate["point"]) < MARKER_SIZE + 5.0:
-					group = candidate
-					break
-			if group.is_empty():
-				groups.append({"point": point, "cards": [card]})
-			else:
-				group["cards"].append(card)
+	for card: Dictionary in _map_cards:
+		var point := _surface.project(card["ra"], card["dec"])
+		if not viewport.has_point(point):
+			continue
+		var group: Dictionary = {}
+		for candidate: Dictionary in groups:
+			if point.distance_to(candidate["point"]) < MARKER_SIZE + 5.0:
+				group = candidate
+				break
+		if group.is_empty():
+			groups.append({"point": point, "cards": [card]})
+		else:
+			group["cards"].append(card)
 
 	var deferred_focus: Button
 	for group: Dictionary in groups:
@@ -383,7 +391,7 @@ func _open_target(target: Dictionary) -> void:
 	_surface.dec = clampf(target["dec"], -85.0, 85.0)
 	_surface.zoom = maxf(_surface.zoom, 7.5)
 	_camera_changed()
-	_open_card(target, true)
+	_open_card(target)
 
 
 func _open_group(cards: Array) -> void:
@@ -403,7 +411,7 @@ func _open_list(title: String, cards: Array) -> void:
 		content.add_child(_button(_title(card), _open_card.bind(card)))
 
 
-func _open_card(card: Dictionary, task := false) -> void:
+func _open_card(card: Dictionary) -> void:
 	var content := _open_panel(_title(card))
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 9)
@@ -427,10 +435,11 @@ func _open_card(card: Dictionary, task := false) -> void:
 	_add_card_explanation(content, card)
 	_add_card_sources(content, card)
 
-	if task and card["id"] not in found_ids:
-		var collect := _button("Добавить в выборку", _collect_target.bind(card["id"]))
+	var id: String = card["id"]
+	if _can_collect(id):
+		var collect := _button("Добавить в выборку", _collect_target.bind(id))
 		content.add_child(collect)
-	object_selected.emit(card["id"])
+	object_selected.emit(id)
 
 
 func _inspect_card(card: Dictionary) -> void:
@@ -542,8 +551,12 @@ func _open_panel(title: String) -> VBoxContainer:
 	return content
 
 
+func _can_collect(id: String) -> bool:
+	return show_tasks and id in task_ids and id not in found_ids
+
+
 func _collect_target(id: String) -> void:
-	if id in found_ids or id not in task_ids:
+	if not _can_collect(id):
 		return
 	found_ids.append(id)
 	_close_card()

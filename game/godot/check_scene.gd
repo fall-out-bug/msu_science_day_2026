@@ -2,6 +2,7 @@ extends SceneTree
 
 const SCENE := preload("res://observatory.tscn")
 const JournalCheck = preload("res://check_scene_journal.gd")
+const SkyCheck = preload("res://check_sky_scene.gd")
 
 var scene: Control
 var checkpoint := ""
@@ -94,7 +95,7 @@ func _run() -> void:
 		_expect(_find(scene, "Размечено 2 из 4", true) != null, "Восстановить две метки")
 	else:
 		await _collect()
-		if mode == "stop-map":
+		if failed or mode == "stop-map":
 			_report()
 			return
 		await _try_tutorial()
@@ -284,14 +285,25 @@ func _collect() -> void:
 			_find(scene, "Снимки задания · 2 из 4", true) != null, "Восстановить снимки на карте"
 		)
 	for index in range(start, end):
-		await _activate(targets[index])
+		if mode == "keyboard":
+			var id: String = scene.investigation.task_ids[index]
+			await _press_button(SkyCheck.find_marker(scene.sky, id), targets[index])
+			var card: Node = scene.sky.get_node_or_null("CardOverlay")
+			if card == null:
+				continue
+			if _find(card, targets[index], true) == null:
+				await _activate(targets[index], card)
+		else:
+			await _activate(targets[index])
 		await _activate("Добавить в выборку")
+		if mode == "keyboard" and scene.sky.get_node_or_null("CardOverlay") != null:
+			await _key(KEY_ESCAPE)
 	_expect(
 		_find(scene, "Снимки задания · %d из 4" % end, true) != null,
 		"Собрать %d разных целей на карте" % end
 	)
 	await _capture("02-map")
-	if mode != "stop-map":
+	if not failed and mode != "stop-map":
 		await _activate("В комнату")
 
 
@@ -858,8 +870,12 @@ func _saved_campaign() -> Dictionary:
 	return decoded.get("campaign", {}).get("state", {})
 
 
-func _activate(text: String) -> void:
-	var button := _find(scene, text) as Button
+func _activate(text: String, scope: Node = null) -> void:
+	var button := _find(scene if scope == null else scope, text) as Button
+	await _press_button(button, text)
+
+
+func _press_button(button: Button, text: String) -> void:
 	_expect(button != null, "Найти действие «%s»" % text)
 	if button == null:
 		return
@@ -903,7 +919,7 @@ func _activate(text: String) -> void:
 			if root.gui_get_focus_owner() == button:
 				break
 			await _key(KEY_TAB)
-		_expect(root.gui_get_focus_owner() == button, "Дойти клавишей Tab до «%s»" % text)
+		_expect(root.gui_get_focus_owner() == button, "Дойти клавишей Tab до «%s»" % button.text)
 		if root.gui_get_focus_owner() == button:
 			await _key(KEY_ENTER)
 	await _frames()

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const SKY_MANIFEST := "res://assets/generated/sky/manifest.json"
+const COLLECT_ACTION := "Добавить в выборку"
 
 var scene: Control
 var surface: Control
@@ -20,18 +21,7 @@ func _initialize() -> void:
 func _run() -> void:
 	var atlas := load("res://sky_map.tscn") as PackedScene
 	_expect(atlas != null, "Открыть самостоятельную сцену карты")
-	if atlas == null:
-		quit(1)
-		return
-	scene = atlas.instantiate()
-	scene.connect("object_selected", _record_open)
-	scene.connect("target_collected", _record_collect)
-	scene.connect("closed", _record_close)
-	root.add_child(scene)
-	await _frames()
-	surface = scene.get("_surface") as Control
-	_expect(surface != null and surface.size.x > 500, "Развернуть карту в окне 1280 × 720")
-	if surface == null or surface.size.x <= 500:
+	if atlas == null or not await _open_atlas(atlas, false):
 		quit(1)
 		return
 	_check_zoom_controls()
@@ -56,6 +46,7 @@ func _run() -> void:
 			_find(_overlay(), "Messier 85: плавное свечение") != null, "Сохранить историю в группе"
 		)
 		await _click(_find(_overlay(), "Messier 85"))
+		_expect(_find(_overlay(), COLLECT_ACTION) == null, "Свободная карта без кнопки сбора")
 		_expect(
 			not opened.is_empty() and opened.back() == "child_m85",
 			"Передать идентификатор открытой галактики"
@@ -147,6 +138,12 @@ func _run() -> void:
 	_expect(_camera() == explored, "Esc возвращает к прежнему центру и масштабу")
 	_expect(scene.get_node_or_null("CardOverlay") == null, "Esc закрывает карточку")
 	await _check_atlas_coverage()
+	await _key(KEY_ESCAPE)
+	_expect(close_count == 1 and not scene.visible, "Esc закрывает свободную карту")
+	scene.queue_free()
+	if not await _open_atlas(atlas, true):
+		quit(1)
+		return
 
 	var expected := {
 		"Messier 85": "child_m85",
@@ -154,26 +151,64 @@ func _run() -> void:
 		"NGC 5023": "child_ngc5023",
 		"NGC 3318": "fixed_ngc3318",
 	}
+	await _open_marker_card("m85", "Messier 85: плавное свечение")
+	_expect(_find(_overlay(), COLLECT_ACTION) == null, "В научной заметке нет кнопки сбора")
+	await _key(KEY_ESCAPE)
 	for name: String in expected:
-		await _click(_find(scene, name))
-		_expect(
-			not opened.is_empty() and opened.back() == expected[name],
-			"Открыть учебную цель %s" % name
-		)
+		if not await _open_marker_card(expected[name], name):
+			continue
 		_check_card_actions()
-		await _click(_find(scene, "Добавить в выборку"))
+		if expected[name] == "fixed_ngc3318":
+			var coordinates := "RA %.5f°   Dec %+.5f°" % [159.317625, -41.6275278]
+			_expect(
+				_has_text(_overlay(), coordinates), "Сохранить опубликованные координаты NGC 3318"
+			)
+		var collect := _find(_overlay(), COLLECT_ACTION)
+		_expect(collect != null, "Предложить добавить с карты снимок «%s»" % name)
+		if collect == null:
+			await _key(KEY_ESCAPE)
+			continue
+		await _click(collect)
+		if await _open_marker_card(expected[name], name):
+			_expect(_find(_overlay(), COLLECT_ACTION) == null, "Скрыть повторный сбор «%s»" % name)
+			await _key(KEY_ESCAPE)
 	_expect(
 		collected.size() == 4 and scene.get("found_ids").size() == 4, "Собрать четыре цели один раз"
 	)
 	_expect(_has_text(scene, "Снимки задания · 4 из 4"), "Показать собранную выборку")
-	_expect(
-		absf(_camera().x - 159.317625) < 0.0001 and absf(_camera().y + 41.6275278) < 0.0001,
-		"Использовать опубликованное положение NGC 3318"
-	)
 	await _key(KEY_ESCAPE)
-	_expect(close_count == 1 and not scene.visible, "Esc закрывает карту и передаёт сигнал")
+	_expect(close_count == 2 and not scene.visible, "Esc закрывает учебную карту")
 	print("Sky scene: %s" % ("PASS" if failures == 0 else "FAIL"))
 	quit(0 if failures == 0 else 1)
+
+
+func _open_atlas(atlas: PackedScene, show_tasks: bool) -> bool:
+	scene = atlas.instantiate()
+	scene.set("show_tasks", show_tasks)
+	scene.connect("object_selected", _record_open)
+	scene.connect("target_collected", _record_collect)
+	scene.connect("closed", _record_close)
+	root.add_child(scene)
+	await _frames()
+	surface = scene.get("_surface") as Control
+	var ready := surface != null and surface.size.x > 500
+	_expect(ready, "Развернуть карту в окне 1280 × 720")
+	return ready
+
+
+func _open_marker_card(id: String, title: String) -> bool:
+	var marker := _marker(id)
+	_expect(marker != null, "Найти на карте маркер «%s»" % title)
+	if marker == null:
+		return false
+	var count := opened.size()
+	var ids: Array = marker.get_meta("object_ids")
+	await _click(marker)
+	if ids.size() > 1:
+		await _click(_find(_overlay(), title))
+	var ready: bool = opened.size() == count + 1 and opened.back() == id
+	_expect(ready, "Открыть с карты карточку «%s»" % title)
+	return ready
 
 
 func _check_atlas_coverage() -> void:
@@ -333,7 +368,12 @@ func _marker_ids() -> Array:
 
 
 func _marker(id: String) -> Button:
-	for button in _buttons(surface):
+	return find_marker(scene, id)
+
+
+static func find_marker(atlas: Control, id: String) -> Button:
+	var markers: Control = atlas.get("_markers")
+	for button: Button in markers.get_children():
 		if id in button.get_meta("object_ids", []):
 			return button
 	return null
