@@ -6,16 +6,13 @@ signal receiver_requested
 signal sound_requested
 signal drive_changed(speed: float)
 
-const LIGHT := preload("res://terrace.gdshader")
+const Layers := preload("res://terrace_layers.gd")
 const Mount := preload("res://terrace_mount.gd")
-const VIEW := "res://assets/balcony/terrace-mount.webp"
 const MAX_SPEED := 0.48
 const ACCELERATION := 0.8
 const COOL := Color("#acd6e0")
 const WARM := Color("#f4c283")
 
-const MOTH_PERCH := Vector2(650, 400)
-const DOME := Vector2(465, 255)
 const FLIGHT_LENGTH := 3.0
 const WINDOW_LENGTH := 2.8
 
@@ -24,7 +21,9 @@ const HINT_FADE := 0.75
 
 var hints := Control.new()
 var idle_time := 0.0
-var light := ShaderMaterial.new()
+var world: Node3D
+var layers := Layers.new()
+var tripod := TextureRect.new()
 var panorama := TextureRect.new()
 var radio := Node2D.new()
 var mount := Mount.new()
@@ -33,8 +32,8 @@ var dome := Button.new()
 var flight_time := FLIGHT_LENGTH
 var window_time := WINDOW_LENGTH
 var weather_time := 0.0
-var elevation := -0.78
-var target_elevation := -0.78
+var elevation := 0.0
+var target_elevation := 0.0
 var speed := 0.0
 var auto_delay := -1.0
 var arrived := false
@@ -42,8 +41,7 @@ var dragging := false
 var drag_start := Vector2.ZERO
 var drag_elevation := 0.0
 var drag_side := 1.0
-var markers: Array[Button] = []
-var home_positions: Array[Vector2] = []
+var pins := {}
 var lamp_button: Button
 var door_button: Button
 var eyepiece_button: Button
@@ -62,19 +60,24 @@ var fade_in: Tween
 
 func setup(host: Control) -> void:
 	host._fixed(host, self, Rect2(0, 0, 1280, 720))
-	panorama.texture = load(VIEW)
+	world = host.world
 	panorama.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	panorama.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	light.shader = LIGHT
-	panorama.material = light
 	host._fixed(self, panorama, Rect2(0, 0, 1280, 720))
+	tripod.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tripod.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	host._fixed(self, tripod, Rect2(0, 0, 1280, 720))
+	add_child(layers)
+	layers.setup(world, panorama, tripod)
+	mount.world = world
 	add_child(mount)
-	mount.set_elevation(elevation)
+	world.set_elevation(elevation)
+	mount.build(layers.stage)
 	visibility_changed.connect(_visibility_changed)
 	# A compact receiver is strapped to the telescope tray, with its tuning scale facing us.
 	add_child(radio)
 	radio.draw.connect(_draw_radio)
-	radio.position = Vector2(947, 432)
+	radio.position = world.project_anchor(&"receiver")
 	hints.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host._fixed(self, hints, Rect2(0, 0, 1280, 720))
 	door_button = host._place_marker(
@@ -99,9 +102,12 @@ func setup(host: Control) -> void:
 		Rect2(969, 503, 173, 40),
 		COOL
 	)
-	markers.assign([door_button, lamp_button, eyepiece_button, receiver_button])
-	for marker in markers:
-		home_positions.append(marker.position)
+	pins = {
+		door_button: &"door",
+		lamp_button: &"lamp",
+		eyepiece_button: &"eyepiece",
+		receiver_button: &"receiver"
+	}
 	sound_button = host._button("", sound_requested.emit)
 	host._fixed(hints, sound_button, Rect2(1096, 20, 157, 41))
 	_detail(moth, "Moth", "Мотылёк на перилах", Vector2(44, 38), _disturb_moth)
@@ -178,21 +184,14 @@ func _advance_details(delta: float) -> void:
 	var phase := flight_time / FLIGHT_LENGTH
 	var lift := sin(PI * phase)
 	var flight := Vector2(sin(TAU * phase) * 80.0, -lift * (70.0 + 14.0 * sin(TAU * phase * 2)))
-	moth.position = MOTH_PERCH + _offset_at(MOTH_PERCH) + flight - moth.size * 0.5
+	moth.position = Vector2(world.project_anchor(&"moth")) + flight - moth.size * 0.5
 	moth.queue_redraw()
-	dome.position = DOME + _offset_at(DOME) - dome.size * 0.5
+	dome.position = Vector2(world.project_anchor(&"dome")) - dome.size * 0.5
 	window_time = minf(WINDOW_LENGTH, window_time + delta)
 	var glow := (
 		smoothstep(0.10, 0.58, window_time) * (1.0 - smoothstep(1.35, WINDOW_LENGTH, window_time))
 	)
-	light.set_shader_parameter("window_answer", glow)
-
-
-func copy_mount_to(backdrop: TextureRect) -> void:
-	var still := Mount.new()
-	backdrop.add_child(still)
-	still.position = mount.position
-	still.set_elevation(elevation)
+	layers.sky_lights.set_shader_parameter("window_answer", glow)
 
 
 func _draw_radio() -> void:
@@ -210,11 +209,6 @@ func _draw_radio() -> void:
 	radio.draw_circle(Vector2(22, -2), 5.0, Color("#25292a"), true, -1, true)
 	for y in [6, 9]:
 		radio.draw_line(Vector2(-29, y), Vector2(7, y), Color("#191e20"), 1)
-
-
-func _offset_at(point: Vector2) -> Vector2:
-	var near_plane := smoothstep(0.22, 0.9, point.y / 720.0)
-	return -gaze * Vector2(19.2, 6.48) * lerpf(0.44, 1.0, near_plane) / 0.965
 
 
 func _reveal_hints() -> void:
@@ -341,7 +335,7 @@ func _advance_mount(delta: float) -> void:
 		speed = 0.0
 	else:
 		elevation += speed * delta
-	mount.set_elevation(elevation)
+	world.set_elevation(elevation)
 	if speed != previous_speed:
 		drive_changed.emit(absf(speed) / MAX_SPEED)
 
@@ -350,25 +344,22 @@ func _process(delta: float) -> void:
 	if not is_visible_in_tree():
 		return
 	weather_time += delta
-	light.set_shader_parameter("weather_time", weather_time)
+	layers.weather_material.set_shader_parameter("weather_time", weather_time)
 	_advance_mount(delta)
 	if faded:
 		idle_time = minf(idle_time + delta, HINT_HOLD + HINT_FADE)
 		hints.modulate.a = 1.0 - smoothstep(HINT_HOLD, HINT_HOLD + HINT_FADE, idle_time)
 	gaze = gaze.lerp(aim, 1.0 - exp(-4.2 * delta))
 	adaptation = move_toward(adaptation, float(faded), delta * (0.6 if faded else 1.8))
-	light.set_shader_parameter("gaze", gaze)
-	light.set_shader_parameter("night_sight", smoothstep(0.0, 1.0, adaptation))
+	world.set_gaze(&"balcony", gaze)
+	layers.sync_camera()
+	for material: ShaderMaterial in [
+		layers.lamp_material, layers.paving_material, layers.sky_lights
+	]:
+		material.set_shader_parameter("night_sight", smoothstep(0.0, 1.0, adaptation))
 	_advance_details(delta)
-	mount.position = _offset_at(mount.pivot_point())
-	for i in range(markers.size()):
-		if markers[i] == eyepiece_button:
-			eyepiece_button.position = home_positions[i] + mount.position
-			eyepiece_button.set(
-				"pin", mount.eyepiece_point() + mount.position - eyepiece_button.position
-			)
-			eyepiece_button.queue_redraw()
-			continue
-		var origin := home_positions[i]
-		markers[i].position = origin + _offset_at(origin + markers[i].get("pin"))
-	radio.position = Vector2(947, 432) + _offset_at(Vector2(947, 432))
+	mount.project_tube()
+	for marker: Button in pins:
+		marker.set("pin", Vector2(world.project_anchor(pins[marker])) - marker.position)
+		marker.queue_redraw()
+	radio.position = world.project_anchor(&"receiver")

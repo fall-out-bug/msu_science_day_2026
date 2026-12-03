@@ -7,12 +7,15 @@ const ClassSample = preload("res://class_sample.gd")
 const ObservatoryJournal = preload("res://observatory_journal.gd")
 const Sources = preload("res://sources.gd")
 const SkyMap = preload("res://sky_map.tscn")
+const TelescopeSky = preload("res://telescope_sky.gd")
+const ArchiveBench = preload("res://archive_bench.gd")
 const Eyepiece = preload("res://eyepiece.tscn")
 const NightReceiver = preload("res://night_receiver.tscn")
 const NightAudio = preload("res://night_audio.gd")
 const Terrace = preload("res://terrace.gd")
 const PlaceMarker = preload("res://place_marker.gd")
 const NikaWalk = preload("res://nika_walk.gd")
+const RoomTube = preload("res://room_tube.gd")
 const RoomLight = preload("res://observatory_light.gdshader")
 const TITLE := "Ночь открытий: приключение в обсерватории"
 const INK := Color("#e8f1f8")
@@ -22,6 +25,9 @@ const TEAL := Color("#86e2d0")
 const PANEL := Color("#101d2eee")
 const DARK := Color("#091420")
 const EDITOR_STAGES := ["independent", "independent-observe", "complete"]
+
+const Space = preload("res://observatory_space.gd")
+@onready var world: Space = $ModelViewport/World
 
 var investigation := Investigation.new()
 var journal := ObservatoryJournal.new()
@@ -34,7 +40,7 @@ var door_button: Button
 var from_terrace := false
 var room_light := ShaderMaterial.new()
 var room_art: TextureRect
-var dissolve: TextureRect
+var dissolve: ColorRect
 var receiver: Control
 var receiver_button: Button
 var eyepiece: Control
@@ -46,6 +52,7 @@ var room_message: Label
 var room_line := ""
 var warning: Label
 var desk_photo: TextureRect
+var telescope_sky: Control
 var sky: Control
 var modal_shade: ColorRect
 var body: VBoxContainer
@@ -111,17 +118,26 @@ func _build_room() -> void:
 	room = Control.new()
 	_fixed(self, room, Rect2(0, 0, 1280, 720))
 	room_art = _texture("")
-	room_art.texture = load("res://assets/lab/room.webp")
+	room_art.texture = load("res://assets/lab/room-shell.webp")
 	room_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	room_light.shader = RoomLight
-	room_art.material = room_light
 	_fixed(room, room_art, Rect2(0, 0, 1280, 720))
+	var tube := RoomTube.new()
+	tube.world = world
+	room.add_child(tube)
+	var glow := ColorRect.new()
+	glow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	glow.material = room_light
+	_fixed(room, glow, Rect2(0, 0, 1280, 720))
 	_fixed(room, _label(TITLE, 25), Rect2(32, 13, 708, 45))
 
 	room_actions = Control.new()
 	_fixed(room, room_actions, Rect2(0, 0, 1280, 720))
 	nika = NikaWalk.new()
 	nika.name = "NikaWalk"
+	nika.world = world
+	nika.crossed_door.connect(_cross_door)
+	nika.stepped.connect(_order_actor)
 	_fixed(room_actions, nika, Rect2(0, 0, 1280, 720))
 	nika.spoke.connect(
 		func(line: String) -> void: room_message.text = room_line if line.is_empty() else line
@@ -133,28 +149,10 @@ func _build_room() -> void:
 	var reset := _button("Новая смена", _ask_restart)
 	_fixed(room_actions, reset, Rect2(1075, 17, 169, 40))
 
-	door_button = _place_marker(
-		room_actions, "На балкон", _open_terrace, Vector2(410, 441), Rect2(243, 470, 139, 43), GOLD
-	)
-	eyepiece_button = _place_marker(
-		room_actions, "К окуляру", _open_eyepiece, Vector2(446, 195), Rect2(301, 221, 130, 39), TEAL
-	)
-	receiver_button = _place_marker(
-		room_actions,
-		"Поиск по звуку",
-		_open_receiver,
-		Vector2(144, 359),
-		Rect2(53, 417, 173, 39),
-		TEAL
-	)
-	computer = _place_marker(
-		room_actions,
-		"Разобрать снимки",
-		_open_current,
-		Vector2(1102, 263),
-		Rect2(1011, 352, 201, 44),
-		GOLD
-	)
+	door_button = _room_marker("На балкон", _open_terrace, &"door_sill", Vector2(-167, 29), Vector2(139, 43), GOLD)
+	eyepiece_button = _room_marker("К окуляру", _approach_scope, &"eyepiece", Vector2(-130, 9), Vector2(130, 39), TEAL)
+	receiver_button = _room_marker("Поиск по звуку", _approach_receiver, &"receiver_base", Vector2(-91, 58), Vector2(173, 39), TEAL)
+	computer = _room_marker("Разобрать снимки", _approach_desk, &"desk", Vector2(-91, 89), Vector2(201, 44), GOLD)
 
 	var speech := Panel.new()
 	speech.mouse_filter = Control.MOUSE_FILTER_STOP
@@ -170,48 +168,82 @@ func _build_room() -> void:
 		speech, _label("Щёлкните по полу, чтобы Ника подошла", 15, MUTED), Rect2(14, 137, 429, 25)
 	)
 	desk_photo = _texture("")
-	_fixed(room, desk_photo, Rect2(988, 178, 102, 82))
+	_fixed(room, desk_photo, Rect2(world.project_anchor(&"desk", &"room") + Vector2(-114, -85), Vector2(102, 82)))
 	warning = _label("", 17, GOLD)
 	_fixed(room, warning, Rect2(28, 664, 1216, 48))
 
 
+func _room_marker(title: String, action: Callable, site: StringName, offset: Vector2, extent: Vector2, tint: Color) -> Button:
+	var pin := world.project_anchor(site, &"room")
+	var button := _place_marker(room_actions, title, action, pin, Rect2(pin + offset, extent), tint)
+	button.visible = world.visible_site(site, &"room")
+	return button
+
+
+func _approach_scope() -> void:
+	nika.walk_to(world.anchor(&"scope_stand"), _open_eyepiece)
+
+
+func _approach_receiver() -> void:
+	var site := &"remote_stand" if nika.view == &"balcony" else &"base_stand"
+	nika.walk_to(world.anchor(site), _open_receiver)
+
+
+func _approach_desk() -> void:
+	nika.walk_to(world.anchor(&"desk_stand"), _open_current)
+
+
 func _open_terrace() -> void:
-	if not is_instance_valid(terrace):
-		terrace = Terrace.new()
-		terrace.setup(self)
-		terrace.closed.connect(_close_terrace)
-		terrace.eyepiece_requested.connect(_open_eyepiece)
-		terrace.receiver_requested.connect(_open_receiver)
-		terrace.drive_changed.connect(night_audio.set_drive_speed)
-		terrace.sound_requested.connect(_toggle_sound)
-	terrace.sound_button.text = sound_button.text
-	room.hide()
-	night_audio.set_outdoors(true)
-	terrace.enter()
-	_dissolve_from(room_art)
-
-
-func _dissolve_from(source: TextureRect) -> void:
-	if is_instance_valid(dissolve):
-		dissolve.free()
-	dissolve = TextureRect.new()
-	dissolve.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	dissolve.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	dissolve.texture = source.texture
-	dissolve.material = source.material
-	_fixed(self, dissolve, Rect2(0, 0, 1280, 720))
-	var blend := dissolve.create_tween().set_trans(Tween.TRANS_SINE)
-	blend.tween_property(dissolve, "modulate:a", 0.0, 0.48)
-	blend.tween_callback(dissolve.queue_free)
+	nika.walk_to(world.anchor(&"balcony_entry"))
 
 
 func _close_terrace() -> void:
-	terrace.hide()
-	night_audio.set_outdoors(false)
-	_show_room()
-	door_button.grab_focus()
-	_dissolve_from(terrace.panorama)
-	terrace.copy_mount_to(dissolve)
+	nika.walk_to(world.anchor(&"room_entry"))
+
+
+func _cross_door(view: StringName) -> void:
+	if view == &"balcony":
+		if not is_instance_valid(terrace):
+			terrace = Terrace.new()
+			terrace.setup(self)
+			terrace.closed.connect(_close_terrace)
+			terrace.eyepiece_requested.connect(_approach_scope)
+			terrace.receiver_requested.connect(_approach_receiver)
+			terrace.drive_changed.connect(night_audio.set_drive_speed)
+			terrace.sound_requested.connect(_toggle_sound)
+		terrace.sound_button.text = sound_button.text
+		nika.reparent(terrace, false)
+		terrace.move_child(nika, terrace.panorama.get_index() + 1)
+		room.hide()
+		night_audio.set_outdoors(true)
+		terrace.enter()
+	else:
+		nika.reparent(room_actions, false)
+		room_actions.move_child(nika, 0)
+		terrace.hide()
+		night_audio.set_outdoors(false)
+		_show_room()
+		door_button.grab_focus()
+	# Both views change at the same physical doorstep. A brief shutter softens the cut.
+	if is_instance_valid(dissolve):
+		dissolve.free()
+	dissolve = ColorRect.new()
+	dissolve.color = Color("#132031aa")
+	dissolve.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_fixed(self, dissolve, Rect2(0, 0, 1280, 720))
+	var blend := dissolve.create_tween()
+	blend.tween_property(dissolve, "modulate:a", 0.0, 0.22)
+	blend.tween_callback(dissolve.queue_free)
+
+
+func _order_actor() -> void:
+	if nika.view != &"balcony":
+		return
+	var lens := world.camera(&"balcony")
+	var nearer := lens.to_local(nika.world_feet).z > lens.to_local(world.anchor(&"telescope")).z
+	var before_mount := nika.get_index() < terrace.tripod.get_index()
+	if nearer == before_mount:
+		terrace.move_child(nika, terrace.hints.get_index() - 1 if nearer else terrace.panorama.get_index() + 1)
 
 
 func _show_room() -> void:
@@ -219,11 +251,12 @@ func _show_room() -> void:
 	_drop_panel()
 	room.show()
 	room_actions.show()
+	eyepiece_button.set("pin", world.project_anchor(&"eyepiece", &"room") - eyepiece_button.position)
+	eyepiece_button.queue_redraw()
 	warning.text = investigation.save_warning
 	if investigation.view == Investigation.INTRO:
 		room_line = (
-			"Поможешь разобрать снимки галактик? Можно сначала на балкон. "
-			+ "Я оставила у телескопа свет."
+			"Найдём Messier 85? Телескоп на балконе. У окуляра выбери «Найти галактику». Снимок разберём за компьютером."
 		)
 		computer.text = "Разобрать снимки"
 	elif investigation.campaign.state.phase == "intro":
@@ -232,6 +265,9 @@ func _show_room() -> void:
 	else:
 		room_line = "Продолжим работу за компьютером."
 		computer.text = "Продолжить смену"
+	if not investigation.found_ids.is_empty() and investigation.view in ["briefing", "map", "archive"]:
+		var latest := investigation.photo(investigation.found_ids[-1])
+		room_line = "На компьютере снимок %s. Нажми «Продолжить смену», чтобы вернуться к работе." % latest.name
 	room_message.text = room_line
 	desk_photo.visible = not investigation.found_ids.is_empty()
 	if desk_photo.visible:
@@ -274,6 +310,7 @@ func _open_eyepiece() -> void:
 			self, investigation.photo("child_ic5332"), investigation.photo("child_ngc5023"), muted
 		)
 		eyepiece.closed.connect(_close_eyepiece)
+		eyepiece.search_requested.connect(_open_telescope_sky)
 		eyepiece.focus_turned.connect(night_audio.focus_tick)
 		eyepiece.focus_found.connect(night_audio.focus_found)
 		eyepiece.sound_requested.connect(_toggle_sound)
@@ -326,20 +363,57 @@ func _toggle_sound() -> void:
 		receiver.set_muted(muted)
 
 
-func _open_current() -> void:
+func _resume_shift() -> bool:
 	if investigation.view == Investigation.INTRO:
 		if not _perform("START"):
-			return
+			return false
 		investigation.view = "briefing"
 		_checkpoint()
 	elif investigation.campaign.state.phase == "intro":
 		var saved_session_id := investigation.journal_session_id
 		if not _perform("RESUME"):
-			return
+			return false
 		if investigation.journal_session_id != saved_session_id:
 			_checkpoint()
+	return true
+
+
+func _open_telescope_sky() -> void:
+	if not _resume_shift():
+		return
+	eyepiece.leave()
+	night_audio.set_eyepiece(false)
+	telescope_sky = SkyMap.instantiate()
+	telescope_sky.set_script(TelescopeSky)
+	telescope_sky.task_ids = investigation.task_ids
+	telescope_sky.found_ids = investigation.found_ids.duplicate()
+	telescope_sky.return_title = "На балкон" if from_terrace else "В комнату"
+	telescope_sky.target_collected.connect(_file_telescope_image)
+	telescope_sky.closed.connect(_leave_telescope_sky)
+	add_child(telescope_sky)
+
+
+func _file_telescope_image(id: String) -> void:
+	if is_instance_valid(sky):
+		sky.queue_free()
+		sky = null
+	investigation.view = "archive"
+	_record_target(id)
+
+
+func _leave_telescope_sky() -> void:
+	telescope_sky.queue_free()
+	telescope_sky = null
+	_close_eyepiece()
+
+
+func _open_current() -> void:
+	if not _resume_shift():
+		return
 	journal.enter(investigation.view)
 	match investigation.view:
+		"archive":
+			_open_archive_photo()
 		"map":
 			_open_map()
 		"free-sky":
@@ -1098,7 +1172,24 @@ func _checkpoint() -> void:
 	warning.text = investigation.save_warning
 
 
-func _open_panel(title: String, panel_height := 570) -> void:
+func _return_from_archive() -> void:
+	if investigation.view == "archive":
+		investigation.view = "briefing"
+		_checkpoint()
+	_open_current()
+
+
+func _open_archive_photo(id: String = "") -> void:
+	if investigation.found_ids.is_empty():
+		return
+	if id.is_empty():
+		id = investigation.found_ids[-1]
+	var photo := investigation.photo(id)
+	_open_panel("Архив Hubble · " + String(photo.name), 590, false)
+	ArchiveBench.show_photo(self, id, photo)
+
+
+func _open_panel(title: String, panel_height := 570, archive_button := true) -> void:
 	_drop_panel()
 	room_actions.hide()
 	modal_shade = ColorRect.new()
@@ -1114,6 +1205,8 @@ func _open_panel(title: String, panel_height := 570) -> void:
 	var name_label := _label(title, 24, TEAL)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	heading.add_child(name_label)
+	if archive_button and not investigation.found_ids.is_empty():
+		heading.add_child(_button("Архивные снимки", _open_archive_photo))
 	var close := _button("В комнату", _show_room)
 	heading.add_child(close)
 	close.grab_focus()

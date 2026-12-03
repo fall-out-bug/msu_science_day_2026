@@ -923,6 +923,7 @@ func _press_button(button: Button, text: String) -> void:
 		if root.gui_get_focus_owner() == button:
 			await _key(KEY_ENTER)
 	await _frames()
+	await _wait_for_walk()
 
 
 func _mouse_move(point: Vector2, drag := Vector2.ZERO) -> void:
@@ -985,6 +986,16 @@ func _capture(name: String) -> void:
 func _frames() -> void:
 	await process_frame
 	await process_frame
+
+
+func _wait_for_walk() -> void:
+	if not is_instance_valid(scene.nika) or scene.nika.route.is_empty():
+		return
+	var timeout := create_timer(12.0)
+	while not scene.nika.route.is_empty() and timeout.time_left > 0.0:
+		await process_frame
+	_expect(scene.nika.route.is_empty(), "Дойти до цели, прежде чем продолжить")
+	await _frames()
 
 
 func _expect(condition: bool, description: String) -> void:

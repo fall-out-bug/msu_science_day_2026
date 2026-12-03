@@ -1,6 +1,7 @@
 extends Control
 
 signal closed
+signal search_requested
 signal focus_turned
 signal focus_found
 signal sound_requested
@@ -67,6 +68,8 @@ func setup(host: Control, photo: Dictionary, edge_on: Dictionary, muted: bool) -
 		tab.button_pressed = not second
 		host._fixed(self, tab, Rect2(300 + 178 * int(second), 23, 169, 42))
 		tabs.append(tab)
+	var search: Button = host._button("Найти галактику", search_requested.emit)
+	host._fixed(self, search, Rect2(674, 23, 205, 42))
 	sound = host._button("", sound_requested.emit)
 	host._fixed(self, sound, Rect2(899, 23, 149, 42))
 	return_button = host._button("В комнату", closed.emit)

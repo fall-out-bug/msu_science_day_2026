@@ -2,16 +2,25 @@ extends Control
 
 signal spoke(line: String)
 
-const START := Vector2(525, 586)
-const DESK_X := 693.0
+signal crossed_door(view: StringName)
+signal stepped
+
+const Space = preload("res://observatory_space.gd")
+const PACE := 1.65
+const HEIGHT := 1.62
 const ATLAS_FOOT := Vector2(80, 250)
-const STAR_SCREEN := Rect2(1122, 194, 80, 83)
 const ORBIT := "Ещё круг, и я сама выйду на орбиту."
 const FOCUS := "У окуляра крути кольцо потихоньку. Увидишь спиральные рукава — остановись."
 const BOUNCE := "Хи-хи. В самый угол!"
 
-var feet := START
-var target := START
+var world: Space
+var view: StringName = &"room"
+var world_feet := Vector3.ZERO
+var route := PackedVector3Array()
+var on_arrival := Callable()
+var feet: Vector2:
+	get:
+		return world.project_point(world_feet, view)
 var actor := Sprite2D.new()
 var facing := 1
 var walking := false
@@ -34,23 +43,20 @@ func _ready() -> void:
 	actor.centered = false
 	actor.offset = -ATLAS_FOOT
 	add_child(actor)
-	visibility_changed.connect(_pause_walk)
+	world_feet = world.anchor(&"start")
 	_pose()
 
 
-func _pause_walk() -> void:
-	if not is_visible_in_tree():
-		target = feet
-		star_time = -1.0
-		walking = false
-		keyboard_was_down = false
-		reversals = 0
-		last_order = 0
-
-
 func new_shift() -> void:
-	feet = START
-	target = START
+	world_feet = world.anchor(&"start")
+	route.clear()
+	on_arrival = Callable()
+	view = &"room"
+	walking = false
+	keyboard_was_down = false
+	reversals = 0
+	last_order = 0
+	star_time = -1.0
 	facing = 1
 	gesture = 0.0
 	stride = 0.0
@@ -60,31 +66,29 @@ func new_shift() -> void:
 	_pose()
 
 
-func _floor_point(point: Vector2) -> Vector2:
-	var y := clampf(point.y, 499, 686)
-	var depth := inverse_lerp(499, 686, y)
-	return Vector2(clampf(point.x, lerpf(371, 180, depth), lerpf(678, 845, depth)), y)
-
-
-func _has_point(point: Vector2) -> bool:
-	return _floor_point(point).is_equal_approx(point)
+func _has_point(pixel: Vector2) -> bool:
+	var point = world.floor_hit(pixel, view)
+	return point != null and world.walkable(point) and world.zone(point) == view
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		_order_at(_floor_point(event.position))
-		accept_event()
+		var point = world.floor_hit(event.position, view)
+		if point != null and world.walkable(point):
+			walk_to(point)
+			accept_event()
 
 
-func _order_at(point: Vector2) -> void:
-	var direction := int(signf(point.x - feet.x))
-	if direction != 0 and absf(point.x - feet.x) > 40.0:
+func walk_to(point: Vector3, arrival := Callable()) -> void:
+	var direction := int(signf(world.project_point(point, view).x - feet.x))
+	if direction != 0 and world_feet.distance_to(point) > 0.35:
 		if walking and direction != last_order:
 			reversals += 1
 			if reversals >= 2:
 				_say(ORBIT)
 		last_order = direction
-	target = point
+	route = world.path_between(world_feet, point)
+	on_arrival = arrival if not route.is_empty() else Callable()
 
 
 func _process(delta: float) -> void:
@@ -100,21 +104,44 @@ func _process(delta: float) -> void:
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
 	if not keys.is_zero_approx():
-		_order_at(_floor_point(feet + keys.normalized() * 48.0))
+		on_arrival = Callable()
+		route.clear()
+		var basis := world.camera(view).global_basis
+		var forward := Vector3(basis.z.x, 0, basis.z.z).normalized()
+		var right := Vector3(basis.x.x, 0, basis.x.z).normalized()
+		var point := world_feet + (forward * keys.y + right * keys.x).normalized() * PACE * delta
+		if world.can_step(world_feet, point):
+			route.append(point)
 	elif keyboard_was_down:
-		target = feet
+		route.clear()
 	keyboard_was_down = not keys.is_zero_approx()
-	var previous := feet
-	var speed := lerpf(135, 215, inverse_lerp(499, 686, feet.y))
-	feet = feet.move_toward(target, speed * delta)
-	var distance := feet.distance_to(previous)
+	advance_walk(delta)
+
+
+func advance_walk(delta: float) -> void:
+	var previous := world_feet
+	var old_feet := feet
+	var distance_left := PACE * delta
+	while not route.is_empty() and distance_left > 0:
+		var leg := world_feet.distance_to(route[0])
+		world_feet = world_feet.move_toward(route[0], distance_left)
+		distance_left -= leg
+		if world_feet.is_equal_approx(route[0]):
+			route.remove_at(0)
+	var new_view := world.zone(world_feet)
+	if new_view != view:
+		view = new_view
+		crossed_door.emit(view)
+		old_feet = feet
+	var distance := world_feet.distance_to(previous)
 	var was_walking := walking
-	walking = distance > 0.01
+	walking = distance > 0.00001
 	if walking:
+		stepped.emit()
 		star_time = -1.0
-		if absf(feet.x - previous.x) > 0.02:
-			facing = 1 if feet.x > previous.x else -1
-		stride += distance / (speed * 0.72)
+		if absf(feet.x - old_feet.x) > 0.02:
+			facing = 1 if feet.x > old_feet.x else -1
+		stride += distance / (PACE * 0.72)
 		idle_time = 0.0
 		gesture = 0.0
 	else:
@@ -122,8 +149,12 @@ func _process(delta: float) -> void:
 		if was_walking:
 			reversals = 0
 			last_order = 0
-		if feet.x > DESK_X and read_time <= 0.0:
+		if view == &"room" and world_feet.distance_to(world.anchor(&"desk_stand")) < 0.49 and read_time <= 0.0:
 			_at_desk()
+	if route.is_empty() and on_arrival.is_valid():
+		var callback := on_arrival
+		on_arrival = Callable()
+		callback.call()
 	_tick_star(delta)
 	_pose()
 	queue_redraw()
@@ -159,8 +190,8 @@ func _tick_star(delta: float) -> void:
 
 
 func _pose() -> void:
-	var depth := inverse_lerp(499, 686, feet.y)
-	var height := lerpf(1.32, 1.90, depth)
+	var head := world.project_point(world_feet + Vector3.UP * HEIGHT, view)
+	var height := (feet.y - head.y) / ATLAS_FOOT.y
 	var lift := 0.0
 	var tilt := 0.0
 	var breath := 0.0
@@ -178,19 +209,19 @@ func _pose() -> void:
 
 
 func _draw() -> void:
-	var shadow_size := lerpf(0.9, 1.4, inverse_lerp(499, 686, feet.y))
+	var shadow_size := absf(actor.scale.y) * 0.77
 	draw_set_transform(feet, 0, Vector2(1.0, 0.20) * shadow_size)
 	for radius: int in [31, 26, 21, 15]:
 		draw_circle(Vector2.ZERO, radius, Color(0.04, 0.025, 0.018, 0.15), true, -1, true)
 	draw_set_transform(Vector2.ZERO)
-	if walking and not keyboard_was_down and feet.distance_to(target) > 25.0:
-		draw_set_transform(target, 0, Vector2(1.0, 0.37))
+	if walking and not keyboard_was_down and not route.is_empty() and world.zone(route[-1]) == view:
+		draw_set_transform(world.project_point(route[-1], view), 0, Vector2(1.0, 0.37))
 		draw_arc(Vector2.ZERO, 9.5, 0, TAU, 28, Color("#efcb85c0"), 1.5, true)
 		draw_set_transform(Vector2.ZERO)
 	if star_time >= 0.0:
 		# A screensaver bounces off the corner one second into its short loop.
 		var phase := pingpong(star_time, 1.0)
-		var star := STAR_SCREEN.position + STAR_SCREEN.size * phase
+		var star := world.project_anchor(&"monitor", view) + (Vector2.ONE * phase - Vector2(0.5, 0.5)) * Vector2(80, 83)
 		var points := PackedVector2Array()
 		for i in 8:
 			var radius := 6.5 if i % 2 == 0 else 2.1

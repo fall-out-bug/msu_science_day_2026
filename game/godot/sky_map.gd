@@ -16,6 +16,9 @@ const MARKER_SIZE := 30.0
 @export var task_ids := PackedStringArray()
 @export var found_ids := PackedStringArray()
 @export var show_tasks := true
+var page_title := "Карта звёздного неба"
+var return_title := "В комнату"
+var collect_title := "Добавить в выборку"
 
 
 class Atlas:
@@ -151,10 +154,10 @@ func _build_page() -> void:
 
 	var header := HBoxContainer.new()
 	page.add_child(header)
-	var heading := _label("Карта звёздного неба", 30)
+	var heading := _label(page_title, 30)
 	heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(heading)
-	header.add_child(_button("В комнату", _close_map))
+	header.add_child(_button(return_title, _close_map))
 
 
 func _build_atlas(texture: Texture2D) -> void:
@@ -191,20 +194,7 @@ func _build_atlas(texture: Texture2D) -> void:
 	sidebar.add_theme_constant_override("separation", 11)
 	scroll.add_child(sidebar)
 
-	var controls := HBoxContainer.new()
-	var zoom_button_size := Vector2(36, 36)
-	var zoom_out := _button("−", _zoom_camera.bind(0.8), false)
-	var zoom_in := _button("+", _zoom_camera.bind(1.25), false)
-	zoom_out.custom_minimum_size = zoom_button_size
-	zoom_in.custom_minimum_size = zoom_button_size
-	controls.add_child(zoom_out)
-	controls.add_child(zoom_in)
-	controls.add_child(_button("Всё небо", _open_all_sky))
-	sidebar.add_child(controls)
-	sidebar.add_child(
-		_label("Тяни карту мышью или двигай стрелками. Колесо и +/− меняют масштаб.", 15, MUTED)
-	)
-	sidebar.add_child(_button(_manifest["allSky"]["title"], _open_unplaced))
+	_add_navigation(sidebar)
 	_task_panel = VBoxContainer.new()
 	_task_panel.add_theme_constant_override("separation", 7)
 	sidebar.add_child(_task_panel)
@@ -224,6 +214,23 @@ func _build_atlas(texture: Texture2D) -> void:
 	credit.autowrap_mode = TextServer.AUTOWRAP_OFF
 	footer.add_child(credit)
 	page.add_child(footer)
+
+
+func _add_navigation(sidebar: VBoxContainer) -> void:
+	var controls := HBoxContainer.new()
+	var zoom_button_size := Vector2(36, 36)
+	var zoom_out := _button("−", _zoom_camera.bind(0.8), false)
+	var zoom_in := _button("+", _zoom_camera.bind(1.25), false)
+	zoom_out.custom_minimum_size = zoom_button_size
+	zoom_in.custom_minimum_size = zoom_button_size
+	controls.add_child(zoom_out)
+	controls.add_child(zoom_in)
+	controls.add_child(_button("Всё небо", _open_all_sky))
+	sidebar.add_child(controls)
+	sidebar.add_child(
+		_label("Тяни карту мышью или двигай стрелками. Колесо и +/− меняют масштаб.", 15, MUTED)
+	)
+	sidebar.add_child(_button(_manifest["allSky"]["title"], _open_unplaced))
 
 
 func _refresh_tasks() -> void:
@@ -458,7 +465,7 @@ func _open_card(card: Dictionary) -> void:
 	talk.custom_minimum_size.x = action_width
 	var target_id := _collectable_id(card)
 	if not target_id.is_empty():
-		actions.add_child(_button("Добавить в выборку", _collect_target.bind(target_id)))
+		actions.add_child(_button(collect_title, _collect_target.bind(target_id)))
 
 	var note := String(card.get("locationNote", ""))
 	if not note.is_empty():

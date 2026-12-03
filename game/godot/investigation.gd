@@ -128,6 +128,7 @@ const CREDITS := [
 ]
 const PHASE_FOR_VIEW := {
 	"briefing": "tutorial",
+	"archive": "tutorial",
 	"map": "tutorial",
 	"tutorial": "tutorial",
 	"labels": "labels",
@@ -171,6 +172,7 @@ class FreeSky:
 var campaign := CampaignSession.new()
 var task_ids := PackedStringArray()
 var found_ids := PackedStringArray()
+var measurements := {}
 var view := INTRO
 var sample_index := 0
 var trial_choice := ""
@@ -393,6 +395,7 @@ func reset(new_journal_session_id := "") -> void:
 	sample_index = 0
 	trial_choice = ""
 	found_ids.clear()
+	measurements.clear()
 	camera = []
 	_preserve_save = false
 	save_progress()
@@ -424,6 +427,7 @@ func restore_progress() -> String:
 		sample_index = int(saved.sample)
 		trial_choice = saved.trial
 		found_ids = PackedStringArray(saved.found)
+		measurements = saved.get("measurements", {})
 		camera = saved.get("camera", [])
 	return ""
 
@@ -443,7 +447,32 @@ func _valid_save(saved: Variant) -> bool:
 		if id not in task_ids or seen.has(id):
 			return false
 		seen[id] = true
-	return _valid_camera(saved.get("camera", [])) and _valid_view(saved)
+	return (
+		_valid_measurements(saved.get("measurements", {}), seen)
+		and _valid_camera(saved.get("camera", []))
+		and _valid_view(saved)
+	)
+
+
+func _valid_measurements(records: Variant, found: Dictionary) -> bool:
+	if records is not Dictionary:
+		return false
+	for id: Variant in records:
+		var pair: Variant = records[id]
+		if not found.has(id) or pair is not Array or pair.size() != 2:
+			return false
+		for point: Variant in pair:
+			if point is not Array or point.size() != 2:
+				return false
+			for axis: Variant in point:
+				if (
+					(axis is not float and axis is not int)
+					or not is_finite(axis)
+					or axis < 0
+					or axis > 1
+				):
+					return false
+	return true
 
 
 func _valid_sample(index: Variant) -> bool:
@@ -479,7 +508,9 @@ func _valid_view(saved: Dictionary) -> bool:
 		return state.get("phase") == INTRO and saved.found.is_empty()
 	if destination not in PHASE_FOR_VIEW or state.get("phase") != PHASE_FOR_VIEW[destination]:
 		return false
-	if destination not in ["briefing", "map"] and saved.found.size() != task_ids.size():
+	if destination == "archive" and saved.found.is_empty():
+		return false
+	if destination not in ["briefing", "map", "archive"] and saved.found.size() != task_ids.size():
 		return false
 	return _valid_workbench(saved, destination, state)
 
@@ -523,6 +554,7 @@ func save_progress() -> void:
 		"sample": sample_index,
 		"trial": trial_choice,
 		"found": Array(found_ids),
+		"measurements": measurements,
 		"camera": camera,
 	}
 	file.store_string(JSON.stringify(snapshot))

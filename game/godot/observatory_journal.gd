@@ -6,6 +6,7 @@ const CampaignSession = preload("res://campaign_session.gd")
 const GAME_VERSION := "godot-desktop.1"
 const PHASES := {
 	"briefing": "story",
+	"archive": "collect",
 	"map": "collect",
 	"workbench": "model",
 	"metrics": "model",
