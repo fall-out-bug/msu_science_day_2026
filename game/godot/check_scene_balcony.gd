@@ -40,7 +40,7 @@ func run(check: SceneTree) -> void:
 				"Сохранить освещение балкона после приборов"
 			)
 			await check._activate("В комнату")
-	check._expect(check._find(check.scene, "Помочь Нике") != null, "Вернуться к текущей смене")
+	check._expect(check._find(check.scene, "Разобрать снимки") != null, "Вернуться к текущей смене")
 
 
 func _watch_stars(check: SceneTree, hints: Control) -> void:
@@ -83,3 +83,55 @@ func _visit_instrument(check: SceneTree, action: String, title: String, return_t
 	else:
 		await check._activate(return_to)
 	check._expect(check._find(check.scene, title, true) == null, "Закрыть «%s»" % title)
+
+
+func walk_lab(check: SceneTree) -> void:
+	var nika = check.scene.find_child("NikaWalk", true, false)
+	check._expect(nika != null, "Показать управляемую Нику в начальной комнате")
+	if check.failed:
+		return
+	var rug := Vector2(300, 630)
+	var desk := Vector2(740, 608)
+	for point: Vector2 in [rug, desk, rug]:
+		_floor_click(check, point)
+		await check.create_timer(0.13).timeout
+	check._expect("орбиту" in check.scene.room_message.text, "Заметить два разворота на ходу")
+	check._expect(nika.walking and nika.actor.frame in [1, 2, 3], "Показать позу шага")
+	await check._capture("01-lab-walk")
+	await check.create_timer(4.5).timeout
+	check._expect(nika.feet.distance_to(rug) < 1 and not nika.walking, "Дойти до точки на ковре")
+	check._expect(nika.actor.frame == 0, "Вернуться к расслабленной позе после шага")
+	_floor_click(check, desk)
+	await check.create_timer(3.0).timeout
+	check._expect(nika.feet.distance_to(desk) < 1, "Перейти от ковра к столу")
+	check._expect("кольцо" in check.scene.room_message.text, "Дать совет у стола")
+	await check._capture("01-lab-desk")
+	await check.create_timer(5.8).timeout
+	check._expect("В самый угол" in check.scene.room_message.text, "Заметить отскок заставки")
+	check._expect(nika.actor.frame == 4, "Ника смеётся, прикрывая рот рукой")
+	await check._capture("01-lab-star")
+	await check.create_timer(4.5).timeout
+	check._expect(nika.actor.frame == 0, "Вернуться к позе покоя после смешка")
+	check._expect(check.scene.room_message.text == check.scene.room_line, "Дать реплике утихнуть")
+	var start_x: float = nika.feet.x
+	var key := InputEventKey.new()
+	key.physical_keycode = KEY_A
+	key.keycode = KEY_A
+	key.pressed = true
+	Input.parse_input_event(key)
+	await check.create_timer(0.35).timeout
+	key.pressed = false
+	Input.parse_input_event(key)
+	await check._frames()
+	check._expect(nika.feet.x < start_x - 20, "Пройти по комнате с клавиатуры")
+	await check._activate("К окуляру")
+	check._expect(check.scene.eyepiece.visible, "Войти в прибор после свободной ходьбы")
+	await check._activate("В комнату")
+	check.scene.queue_free()
+	await check._frames()
+
+
+func _floor_click(check: SceneTree, point: Vector2) -> void:
+	check._mouse_move(point)
+	check._mouse_button(point, true)
+	check._mouse_button(point, false)

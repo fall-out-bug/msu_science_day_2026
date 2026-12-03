@@ -120,7 +120,7 @@ func _play_second_shift(check: SceneTree, previous: Dictionary, current: Diction
 		),
 		"Перезапуск после сброса сохраняет ещё не начатую смену"
 	)
-	await check._activate("Помочь Нике")
+	await check._activate("Разобрать снимки")
 	var started: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(journal_path))
 	check._expect(
 		started.sessions.size() == 2 and started.sessions.back().sessionId == current.sessionId,
@@ -506,7 +506,7 @@ func _unavailable_storage(check: SceneTree, base_checkpoint: String) -> void:
 	var campaign := base_checkpoint + ".memory"
 	var inaccessible := base_checkpoint + ".missing-folder/journal.json"
 	await _reopen(check, campaign, inaccessible)
-	await check._activate("Помочь Нике")
+	await check._activate("Разобрать снимки")
 	await check._activate("Найти галактики на карте")
 	await check._collect_photo("child_m85", "Messier 85")
 	check._expect(

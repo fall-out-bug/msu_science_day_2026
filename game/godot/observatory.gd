@@ -12,6 +12,7 @@ const NightReceiver = preload("res://night_receiver.tscn")
 const NightAudio = preload("res://night_audio.gd")
 const Terrace = preload("res://terrace.gd")
 const PlaceMarker = preload("res://place_marker.gd")
+const NikaWalk = preload("res://nika_walk.gd")
 const RoomLight = preload("res://observatory_light.gdshader")
 const TITLE := "Ночь открытий: приключение в обсерватории"
 const INK := Color("#e8f1f8")
@@ -26,6 +27,7 @@ var investigation := Investigation.new()
 var journal := ObservatoryJournal.new()
 var room: Control
 var room_actions: Control
+var nika: NikaWalk
 var night_audio := NightAudio.new()
 var terrace: Terrace
 var door_button: Button
@@ -41,6 +43,7 @@ var sound_button: Button
 var muted := false
 var computer: Button
 var room_message: Label
+var room_line := ""
 var warning: Label
 var desk_photo: TextureRect
 var sky: Control
@@ -107,7 +110,8 @@ func _build_room() -> void:
 	add_child(night_audio)
 	room = Control.new()
 	_fixed(self, room, Rect2(0, 0, 1280, 720))
-	room_art = _texture(Investigation.ROOM)
+	room_art = _texture("")
+	room_art.texture = load("res://assets/lab/room.webp")
 	room_art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	room_light.shader = RoomLight
 	room_art.material = room_light
@@ -116,6 +120,12 @@ func _build_room() -> void:
 
 	room_actions = Control.new()
 	_fixed(room, room_actions, Rect2(0, 0, 1280, 720))
+	nika = NikaWalk.new()
+	nika.name = "NikaWalk"
+	_fixed(room_actions, nika, Rect2(0, 0, 1280, 720))
+	nika.spoke.connect(
+		func(line: String) -> void: room_message.text = room_line if line.is_empty() else line
+	)
 	sound_button = _button("Звук включён", _toggle_sound)
 	_fixed(room_actions, sound_button, Rect2(766, 17, 150, 40))
 	var credits := _button("О проекте", _show_credits)
@@ -133,13 +143,13 @@ func _build_room() -> void:
 		room_actions,
 		"Поиск по звуку",
 		_open_receiver,
-		Vector2(118, 384),
+		Vector2(144, 359),
 		Rect2(53, 417, 173, 39),
 		TEAL
 	)
 	computer = _place_marker(
 		room_actions,
-		"Помочь Нике",
+		"Разобрать снимки",
 		_open_current,
 		Vector2(1102, 263),
 		Rect2(1011, 352, 201, 44),
@@ -147,17 +157,20 @@ func _build_room() -> void:
 	)
 
 	var speech := Panel.new()
-	speech.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	speech.mouse_filter = Control.MOUSE_FILTER_STOP
 	speech.add_theme_stylebox_override(
 		"panel", _style(Color("#142025ed"), Color("#9b8161"), 1, 7, 13)
 	)
-	_fixed(room_actions, speech, Rect2(783, 530, 457, 144))
+	_fixed(room_actions, speech, Rect2(783, 504, 457, 170))
 	_fixed(speech, _label("Ника", 17, GOLD), Rect2(14, 8, 429, 26))
 	room_message = _label("", 19)
 	room_message.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	_fixed(speech, room_message, Rect2(14, 36, 429, 99))
+	_fixed(
+		speech, _label("Щёлкните по полу, чтобы Ника подошла", 15, MUTED), Rect2(14, 137, 429, 25)
+	)
 	desk_photo = _texture("")
-	_fixed(room, desk_photo, Rect2(943, 150, 124, 112))
+	_fixed(room, desk_photo, Rect2(988, 178, 102, 82))
 	warning = _label("", 17, GOLD)
 	_fixed(room, warning, Rect2(28, 664, 1216, 48))
 
@@ -208,17 +221,18 @@ func _show_room() -> void:
 	room_actions.show()
 	warning.text = investigation.save_warning
 	if investigation.view == Investigation.INTRO:
-		room_message.text = (
+		room_line = (
 			"Поможешь разобрать снимки галактик? Можно сначала на балкон. "
 			+ "Я оставила у телескопа свет."
 		)
-		computer.text = "Помочь Нике"
+		computer.text = "Разобрать снимки"
 	elif investigation.campaign.state.phase == "intro":
-		room_message.text = "Снимки и твои метки остались на столе. Продолжим?"
+		room_line = "Снимки и твои метки остались на столе. Продолжим?"
 		computer.text = "Продолжить смену"
 	else:
-		room_message.text = "Продолжим работу за компьютером."
+		room_line = "Продолжим работу за компьютером."
 		computer.text = "Продолжить смену"
+	room_message.text = room_line
 	desk_photo.visible = not investigation.found_ids.is_empty()
 	if desk_photo.visible:
 		desk_photo.texture = _asset(investigation.photo(investigation.found_ids[-1]).file)
@@ -284,9 +298,10 @@ func _close_eyepiece() -> void:
 		return
 	_show_room()
 	if eyepiece.etude:
-		room_message.text = "Оставлю NGC 5023 в окуляре. Этюд можно послушать ещё раз."
+		room_line = "Оставлю NGC 5023 в окуляре. Этюд можно послушать ещё раз."
 	elif eyepiece.shared:
-		room_message.text = "Окуляр оставим так. Если захочешь ещё взглянуть на рукава, снимок на месте."
+		room_line = "Окуляр оставим так. Если захочешь ещё взглянуть на рукава, снимок на месте."
+	room_message.text = room_line
 	eyepiece_button.grab_focus()
 
 
@@ -1057,6 +1072,7 @@ func _restart() -> void:
 	if is_instance_valid(sky):
 		sky.queue_free()
 		sky = null
+	nika.new_shift()
 	investigation.reset(journal.reset(investigation.journal_session_id))
 	_show_room()
 

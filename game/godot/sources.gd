@@ -40,6 +40,7 @@ func populate(pack_root: String, catalog: Dictionary) -> void:
 	_add_topic("Учебные снимки Hubble", _cards.bind(catalog.photos.values()))
 	_add_topic("Карта звёздного неба", _map_sources.bind(pack_root))
 	_add_topic("Архив галактик и открытия", _atlas.bind(pack_root))
+	_add_topic("Лаборатория Ники", _file.bind("res://assets/lab/ART-CREDITS.md"))
 	_add_topic("Горный балкон", _file.bind("res://assets/balcony/ART-CREDITS.md"))
 	for title: String in TEXT_FILES:
 		_add_topic(title, _file.bind(pack_root.path_join(TEXT_FILES[title])))

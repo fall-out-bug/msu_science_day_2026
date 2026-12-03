@@ -23,6 +23,7 @@ func _initialize() -> void:
 			in [
 				"keyboard",
 				"mouse",
+				"nika-room",
 				"cnn-help",
 				"journal",
 				"resource-recovery",
@@ -63,23 +64,23 @@ func _run() -> void:
 		return
 	root.add_child(scene)
 	await _frames()
-	_expect(
-		root.get_visible_rect().size == Vector2(1280, 720), "Проверять геометрию при 1280 × 720"
-	)
+	_expect(root.get_visible_rect().size == Vector2(1280, 720), "Размер окна 1280 × 720")
 	if _find(scene, "Ночь открытий: приключение в обсерватории", true) == null:
 		_expect(false, "Показать полное название на старте")
 		_report()
 		return
 	if mode in ["mouse", "keyboard"]:
 		await BalconyCheck.new().run(self)
-	if failed or await _resume_checkpoint():
+	if mode == "nika-room":
+		await BalconyCheck.new().walk_lab(self)
+	if failed or mode == "nika-room" or await _resume_checkpoint():
 		_report()
 		return
 	if mode in ["resume-map", "resume-labels"]:
 		await _activate("Продолжить смену")
 	else:
 		await _capture("01-intro")
-		await _activate("Помочь Нике")
+		await _activate("Разобрать снимки")
 		_expect(
 			(
 				_find(scene, "Меня тоже зовут Вероника, но можно просто Ника.", true) != null
@@ -891,7 +892,7 @@ func _press_button(button: Button, text: String) -> void:
 		"Проверить две свёртки",
 		"Я сравнил ответы",
 		"Проверить мою схему",
-		"Помочь Нике",
+		"Разобрать снимки",
 		"Найти галактики на карте",
 		"К рабочему столу",
 		"Перейти к разметке",
