@@ -242,8 +242,10 @@ func _refresh_tasks() -> void:
 	else:
 		_task_panel.add_child(
 			_label(
-				"Найди золотую отметку. Названия ниже наводят карту. Открой отметку "
-				+ "и в карточке нажми «Добавить в выборку».",
+				(
+					"Ника хочет узнать, сможет ли модель различать галактики по форме. "
+					+ "Собери четыре снимка для обучения. Их отмечают золотые метки."
+				),
 				15,
 				MUTED
 			)
@@ -325,7 +327,7 @@ func _camera_changed() -> void:
 		for card: Dictionary in cards:
 			names.append(_title(card))
 			ids.append(card["id"])
-			has_task_snapshot = has_task_snapshot or _can_collect(card["id"])
+			has_task_snapshot = has_task_snapshot or not _collectable_id(card).is_empty()
 		var marker := "●" if cards.size() == 1 else str(cards.size())
 		var hint := " · ".join(names)
 		if has_task_snapshot:
@@ -334,7 +336,9 @@ func _camera_changed() -> void:
 		var button := _button(marker, _open_group.bind(cards), false)
 		if has_task_snapshot:
 			button.add_theme_color_override("font_color", GOLD)
-			button.add_theme_stylebox_override("normal", _style(Color("#43361e"), GOLD, 2, 6, false))
+			button.add_theme_stylebox_override(
+				"normal", _style(Color("#43361e"), GOLD, 2, 6, false)
+			)
 			button.add_theme_stylebox_override("focus", _style(Color.TRANSPARENT, INK, 3, 2, false))
 		button.tooltip_text = hint
 		button.set_meta("object_ids", ids)
@@ -452,9 +456,9 @@ func _open_card(card: Dictionary) -> void:
 	var action_width := maxf(inspect.get_minimum_size().x, talk.get_minimum_size().x)
 	inspect.custom_minimum_size.x = action_width
 	talk.custom_minimum_size.x = action_width
-	var id: String = card["id"]
-	if _can_collect(id):
-		actions.add_child(_button("Добавить в выборку", _collect_target.bind(id)))
+	var target_id := _collectable_id(card)
+	if not target_id.is_empty():
+		actions.add_child(_button("Добавить в выборку", _collect_target.bind(target_id)))
 
 	var note := String(card.get("locationNote", ""))
 	if not note.is_empty():
@@ -467,7 +471,7 @@ func _open_card(card: Dictionary) -> void:
 	_add_card_explanation(content, card)
 	_add_card_sources(content, card)
 
-	object_selected.emit(id)
+	object_selected.emit(card["id"])
 
 
 func _inspect_card(card: Dictionary) -> void:
@@ -577,6 +581,28 @@ func _open_panel(title: String) -> VBoxContainer:
 	scroll.add_child(content)
 	back.grab_focus()
 	return content
+
+
+func _collectable_id(card: Dictionary) -> String:
+	if not show_tasks:
+		return ""
+	var card_id: String = card["id"]
+	if card_id in task_ids:
+		return card_id if _can_collect(card_id) else ""
+	var files: Dictionary = _manifest["filesSha256"]
+	var image: Variant = card.get("image", card.get("src"))
+	var digest: String = files.get(image, "")
+	if digest.is_empty():
+		return ""
+	var match_id := ""
+	for id: String in task_ids:
+		var target: Dictionary = _task_records.get(id, {})
+		if files.get(target.get("src"), "") != digest:
+			continue
+		if not match_id.is_empty():
+			return ""
+		match_id = id
+	return match_id if _can_collect(match_id) else ""
 
 
 func _can_collect(id: String) -> bool:

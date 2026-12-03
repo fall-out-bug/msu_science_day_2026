@@ -344,8 +344,7 @@ func _unavailable_storage(check: SceneTree, base_checkpoint: String) -> void:
 	await _reopen(check, campaign, inaccessible)
 	await check._activate("Помочь Нике")
 	await check._activate("Найти галактики на карте")
-	await check._activate("Messier 85")
-	await check._activate("Добавить в выборку")
+	await check._collect_photo("child_m85", "Messier 85")
 	check._expect(
 		check._find(check.scene, "Снимки задания · 1 из 4", true) != null,
 		"Продолжить игру при отказе диска журнала"

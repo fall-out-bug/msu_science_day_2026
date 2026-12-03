@@ -285,19 +285,9 @@ func _collect() -> void:
 			_find(scene, "Снимки задания · 2 из 4", true) != null, "Восстановить снимки на карте"
 		)
 	for index in range(start, end):
-		if mode == "keyboard":
-			var id: String = scene.investigation.task_ids[index]
-			await _press_button(SkyCheck.find_marker(scene.sky, id), targets[index])
-			var card: Node = scene.sky.get_node_or_null("CardOverlay")
-			if card == null:
-				continue
-			if _find(card, targets[index], true) == null:
-				await _activate(targets[index], card)
-		else:
-			await _activate(targets[index])
-		await _activate("Добавить в выборку")
-		if mode == "keyboard" and scene.sky.get_node_or_null("CardOverlay") != null:
-			await _key(KEY_ESCAPE)
+		await _collect_photo(scene.investigation.task_ids[index], targets[index])
+		if failed:
+			return
 	_expect(
 		_find(scene, "Снимки задания · %d из 4" % end, true) != null,
 		"Собрать %d разных целей на карте" % end
@@ -305,6 +295,18 @@ func _collect() -> void:
 	await _capture("02-map")
 	if not failed and mode != "stop-map":
 		await _activate("В комнату")
+
+
+func _collect_photo(id: String, title: String) -> void:
+	await _activate(title, scene.sky.get("_task_panel"))
+	await _press_button(SkyCheck.find_marker(scene.sky, id), title)
+	var card: Node = scene.sky.get_node_or_null("CardOverlay")
+	_expect(card != null, "Открыть метку " + title)
+	if card != null and _find(card, title, true) == null:
+		await _activate(title, card)
+		card = scene.sky.get_node_or_null("CardOverlay")
+	if not failed:
+		await _activate("Добавить в выборку", card)
 
 
 func _try_tutorial() -> void:
@@ -363,14 +365,15 @@ func _check_station_mentor() -> void:
 
 func _first_prediction() -> void:
 	await _activate("Проверить на других снимках")
-	_expect(_find(scene, "заранее рассчитанный", true) != null, "Назвать источник предсказаний")
-	_expect(
-		(
-			_find(scene, "искусственного интеллекта (ИИ)", true) != null
-			and _find(scene, "по признакам на снимке", true) != null
-		),
-		"Объяснить ИИ на примере первого предсказания"
-	)
+	for line in [
+		"заранее рассчитанный",
+		"искусственного интеллекта (ИИ)",
+		"по признакам на снимке",
+		"Предсказание — метка, которую выбрала модель",
+		"на них сеть не училась",
+		"оставить те же снимки и схему сети, изменятся ли ответы?"
+	]:
+		_expect(_find(scene, line, true) != null, "Пояснить первый опыт: " + line)
 	var saved := _saved_campaign()
 	var reference: Dictionary = saved.get("current", {})
 	_expect(reference.get("labelKey") == "1021100", "Сохранить семь меток в порядке протокола")
@@ -378,16 +381,11 @@ func _first_prediction() -> void:
 	var asset := "res://assets/generated/cnn-d1-r.json"
 	var source: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(asset))
 	var words := {"smooth": "Гладкая", "spiral": "Видна спираль", "edge_on": "Вид с ребра"}
-	var titles := {
-		"review_m49": "Messier 49",
-		"review_ngc3982": "NGC 3982",
-		"review_ngc4762": "NGC 4762",
-	}
 	for prediction: Dictionary in source["1021100"].review.predictions:
-		var pair := "%s · Модель: %s" % [titles[prediction.id], words[prediction.predicted]]
+		var title: String = scene.investigation.photo(prediction.id).name
+		var pair := "%s · Модель: %s" % [title, words[prediction.predicted]]
 		_expect(_find(scene, pair, true) != null, "Показать точный ответ %s" % pair)
 	_expect(_find(scene, "NGC 2768", true) == null, "Сохранить итоговую выборку отдельно")
-	_expect(_find(scene, "могут повлиять на ответы модели", true) != null, "Объяснить шаг")
 	await _capture("05-review")
 
 
@@ -497,8 +495,7 @@ func _check_cnn_help() -> void:
 func _observe() -> void:
 	_expect(_saved_campaign().cnnGuide == "observe", "Восстановить сравнение CNN")
 	_check_comparison("d1-r", "1021121", "d2-r", "1021121")
-	var selected := _find(scene, "NGC 4762") as Button
-	_expect(selected != null and selected.button_pressed, "Сохранить выбранный проверочный снимок")
+	_task_photo_selected()
 	await _capture("07-guide-observe")
 	await _activate("Ошибки и метрики")
 	_expect(_find(scene, "Матрица ошибок", true) != null, "Открыть матрицу ошибок")
@@ -517,9 +514,12 @@ func _observe() -> void:
 	_expect(_saved_campaign().cnnGuide == "independent", "Завершить учебный опыт")
 
 
-func _task_photo_selected() -> void:
-	var selected := _find(scene, "NGC 4762") as Button
-	_expect(selected != null and selected.button_pressed, "Сохранить выбранный проверочный снимок")
+func _task_photo_selected(title := "NGC 4762") -> void:
+	var selected := _find(scene, title) as Button
+	var photo := scene.get("guide_photo") as TextureRect
+	var has_selection := selected != null and selected.button_pressed and selected.icon != null
+	var correct_photo := has_selection and photo != null and photo.texture == selected.icon
+	_expect(correct_photo, "Выделить миниатюру и показать выбранный снимок " + title)
 
 
 func _start_independent_draft() -> void:
@@ -648,15 +648,19 @@ func _run_independent() -> void:
 
 
 func _finish_independent() -> void:
-	await _activate("Завершить самостоятельное сравнение")
+	_expect(_find(scene, "Выбери любую из трёх миниатюр", true) != null, "Предложить снимки")
+	await _activate("NGC 3982")
 	_expect(_saved_campaign().get("cnnGuide") == "complete", "Закончить самостоятельный опыт")
+	_task_photo_selected("NGC 3982")
+	for line in ["Ника · NGC 3982:", "Снимок и обучающие метки те же"]:
+		_expect(_find(scene, line, true) != null, "Разобрать выбранный снимок: " + line)
 
 
 func _resume_independent() -> void:
 	var state := _saved_campaign()
 	_expect(state.get("architecture") == "d1-bn-r-d", "Восстановить точную схему")
 	_expect(_find(scene, "d1-bn-r-d · Снимок", true) != null, "Показать восстановленную схему")
-	_task_photo_selected()
+	_task_photo_selected("NGC 3982" if mode == "resume-own-result" else "NGC 4762")
 	if mode == "resume-editor":
 		_expect(state.get("current") == null, "Восстановить черновик без выдуманного результата")
 		_expect(
@@ -834,7 +838,7 @@ func _zero_route() -> void:
 	await _activate("Убрать вторую свёртку")
 	await _activate("Проверить мою схему")
 	_expect(_find(scene, "К итоговым снимкам") == null, "Финал закрыт до собственного сравнения")
-	await _activate("Завершить самостоятельное сравнение")
+	await _finish_independent()
 	await _finish_shift()
 	_expect(_find(scene, "На итоговых снимках: 0 из 3", true) != null, "Финал при 0/3")
 
@@ -880,27 +884,23 @@ func _press_button(button: Button, text: String) -> void:
 	_expect(button != null, "Найти действие «%s»" % text)
 	if button == null:
 		return
+	var main_actions := [
+		"Проверить старые метки",
+		"Проверить исправления",
+		"К итоговым снимкам",
+		"Исследовать звёздное небо",
+		"Посмотреть готовую сеть",
+		"Проверить две свёртки",
+		"Я сравнил ответы",
+		"Проверить мою схему",
+		"Помочь Нике",
+		"Найти галактики на карте",
+		"К рабочему столу",
+		"Перейти к разметке",
+		"Проверить на других снимках",
+	]
 	if (
-		(
-			text
-			in [
-				"Проверить старые метки",
-				"Проверить исправления",
-				"К итоговым снимкам",
-				"Исследовать звёздное небо",
-				"Посмотреть готовую сеть",
-				"Добавить вторую свёртку",
-				"Проверить две свёртки",
-				"Я сравнил ответы",
-				"Проверить мою схему",
-				"Завершить самостоятельное сравнение",
-				"Помочь Нике",
-				"Найти галактики на карте",
-				"К рабочему столу",
-				"Перейти к разметке",
-				"Проверить на других снимках",
-			]
-		)
+		text in main_actions
 		or text.begins_with("Добавить ")
 		or text.begins_with("Убрать ")
 		or text.begins_with("Выше: ")

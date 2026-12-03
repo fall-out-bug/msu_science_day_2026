@@ -151,9 +151,23 @@ func _run() -> void:
 		"NGC 5023": "child_ngc5023",
 		"NGC 3318": "fixed_ngc3318",
 	}
-	await _open_marker_card("m85", "Messier 85: плавное свечение")
-	_expect(_find(_overlay(), COLLECT_ACTION) == null, "В научной заметке нет кнопки сбора")
+	await _open_marker_card("ngc691", "NGC 691: рисунок спирали")
+	_expect(_find(_overlay(), COLLECT_ACTION) == null, "Посторонний снимок нельзя добавить")
 	await _key(KEY_ESCAPE)
+	if await _open_marker_card("child_ic5332", "IC 5332"):
+		_expect(_find(_overlay(), COLLECT_ACTION) != null, "Добавить снимок IC 5332 из каталога")
+		await _key(KEY_ESCAPE)
+	if await _open_marker_card("ic5332", "IC 5332: почти лицом к нам"):
+		var collect_story := _find(_overlay(), COLLECT_ACTION)
+		_expect(collect_story != null, "Добавить тот же снимок IC 5332 из истории")
+		if collect_story != null:
+			await _click(collect_story)
+			_expect(
+				collected == ["child_ic5332"],
+				"История добавляет канонический учебный снимок IC 5332"
+			)
+		else:
+			await _key(KEY_ESCAPE)
 	for name: String in expected:
 		if not await _open_marker_card(expected[name], name):
 			continue
@@ -164,6 +178,10 @@ func _run() -> void:
 				_has_text(_overlay(), coordinates), "Сохранить опубликованные координаты NGC 3318"
 			)
 		var collect := _find(_overlay(), COLLECT_ACTION)
+		if expected[name] == "child_ic5332":
+			_expect(collect == null, "Учебная карточка не добавляет снимок IC 5332 повторно")
+			await _key(KEY_ESCAPE)
+			continue
 		_expect(collect != null, "Предложить добавить с карты снимок «%s»" % name)
 		if collect == null:
 			await _key(KEY_ESCAPE)
@@ -274,6 +292,7 @@ func _visit_atlas_card(entry: Button, id: String, title: String, list: String) -
 		await _click(_find(_overlay(), title))
 	var card := _overlay()
 	_expect(_has_text(card, title, true), "Показать заголовок карточки «%s»" % title)
+	_expect(_find(card, COLLECT_ACTION) == null, "Свободная карта без сбора: %s" % id)
 	_expect(
 		opened.size() == count + 1 and opened.back() == id,
 		"Передать ровно один ID карточки: %s" % id

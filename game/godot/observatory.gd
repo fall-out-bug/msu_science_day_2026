@@ -547,8 +547,18 @@ func _run_repair() -> void:
 
 
 func _show_workbench() -> void:
-	_open_panel("Рабочий стол · проверка сети")
-	var desk := _row(body, 20)
+	_open_panel("Рабочий стол · проверка сети", 614)
+	var scroll := ScrollContainer.new()
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_RESERVE
+	scroll.follow_focus = true
+	body.add_child(scroll)
+	var content := VBoxContainer.new()
+	content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	content.add_theme_constant_override("separation", 10)
+	scroll.add_child(content)
+	var desk := _row(content, 20)
 	var gallery := VBoxContainer.new()
 	gallery.custom_minimum_size.x = 345
 	desk.add_child(gallery)
@@ -582,7 +592,7 @@ func _show_workbench() -> void:
 	guide_results = _label("", 17, GOLD)
 	study.add_child(guide_results)
 	guide_fixed_stages = _label(Investigation.FIXED_STAGES_BRIEFING, 16, MUTED)
-	body.add_child(guide_fixed_stages)
+	content.add_child(guide_fixed_stages)
 	var controls := _row(body)
 	guide_action = _button("", _advance_guide)
 	guide_metrics = _button("Ошибки и метрики", _show_metrics.bind(false))
@@ -881,7 +891,7 @@ func _checkpoint() -> void:
 	warning.text = investigation.save_warning
 
 
-func _open_panel(title: String) -> void:
+func _open_panel(title: String, panel_height := 570) -> void:
 	_drop_panel()
 	room_actions.hide()
 	modal_shade = ColorRect.new()
@@ -889,7 +899,7 @@ func _open_panel(title: String) -> void:
 	_fixed(self, modal_shade, Rect2(0, 80, 1280, 640))
 	var modal := PanelContainer.new()
 	modal.add_theme_stylebox_override("panel", _style(PANEL, Color("#456783"), 1, 16, 16))
-	_fixed(modal_shade, modal, Rect2(40, 10, 1200, 570))
+	_fixed(modal_shade, modal, Rect2(40, 10, 1200, panel_height))
 	body = VBoxContainer.new()
 	body.add_theme_constant_override("separation", 10)
 	modal.add_child(body)
