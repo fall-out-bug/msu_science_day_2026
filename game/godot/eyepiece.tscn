@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://eyepiece.gd" id="1"]
+[ext_resource type="Shader" path="res://eyepiece_glass.gdshader" id="2"]
+
+[ext_resource type="Shader" path="res://balcony_light.gdshader" id="3"]
+
+[sub_resource type="ShaderMaterial" id="BalconyLight"]
+shader = ExtResource("3")
+
+[sub_resource type="ShaderMaterial" id="Lens"]
+shader = ExtResource("2")
+
+[node name="Eyepiece" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("1")
+
+[node name="Photo" type="TextureRect" parent="."]
+offset_left = 100.0
+offset_top = 95.0
+offset_right = 618.0
+offset_bottom = 613.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Glass" type="ColorRect" parent="."]
+material = SubResource("Lens")
+offset_left = 100.0
+offset_top = 95.0
+offset_right = 618.0
+offset_bottom = 613.0
+mouse_filter = 2
+
+[node name="Balcony" type="TextureRect" parent="."]
+material = SubResource("BalconyLight")
+offset_left = 687.0
+offset_top = 67.0
+offset_right = 1228.0
+offset_bottom = 369.0
+mouse_filter = 2
+expand_mode = 1
+
+[node name="Portrait" type="TextureRect" parent="."]
+offset_left = 786.0
+offset_top = 68.0
+offset_right = 1086.0
+offset_bottom = 368.0
+pivot_offset = Vector2(150, 300)
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

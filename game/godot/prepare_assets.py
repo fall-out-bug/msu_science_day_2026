@@ -174,7 +174,10 @@ def pack(output):
     )
     validate_runs(experiments, protocol, photos, fixed_labels)
 
-    for filename in ("observatory-night-v4.png", "nika-warm-v1.png", "ART-CREDITS.md", "NIKA-CREDITS.md"):
+    for filename in (
+        "observatory-night-v4.png", "nika-warm-v1.png", "nika-curious-v1.png",
+        "nika-thinking-v1.png", "ART-CREDITS.md", "NIKA-CREDITS.md",
+    ):
         files[filename] = WEB / "assets/art" / filename
     for filename in ("LICENSE", "THIRD_PARTY_NOTICES.md"):
         files[filename] = REPO / filename

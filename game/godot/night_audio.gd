@@ -1,0 +1,136 @@
+extends Node
+
+const AIR := preload("res://assets/audio/night-air.ogg")
+const THEME := preload("res://assets/audio/night-theme.ogg")
+const MOUNT := preload("res://assets/audio/eyepiece-in.ogg")
+const RELEASE := preload("res://assets/audio/eyepiece-out.ogg")
+const TURN := preload("res://assets/audio/focus-turn.ogg")
+const LOCK := preload("res://assets/audio/focus-lock.ogg")
+const TURN_INTERVAL_MSEC := 90
+
+var _air: AudioStreamPlayer
+var _theme: AudioStreamPlayer
+var _mount: AudioStreamPlayer
+var _turn: AudioStreamPlayer
+var _lock: AudioStreamPlayer
+var _sound_fade: Tween
+var _view_fade: Tween
+var _muted := false
+var _at_eyepiece := false
+var _sound := 0.0
+var _eyepiece_mix := 0.0
+var _last_turn_msec := -TURN_INTERVAL_MSEC
+
+
+func _ready() -> void:
+	_air = _loop_player("RoomAir", AIR)
+	_theme = _loop_player("Theme", THEME)
+	_mount = _player("EyepieceMount", MOUNT)
+	_turn = _player("FocusTurn", TURN)
+	_lock = _player("FocusLock", LOCK)
+	_eyepiece_mix = float(_at_eyepiece)
+	_apply_mix()
+	_air.play()
+	_theme.play()
+	if _muted:
+		_finish_mute()
+	else:
+		_fade_sound(1.0, 0.95)
+
+
+func set_eyepiece(active: bool) -> void:
+	if _at_eyepiece == active:
+		return
+	_at_eyepiece = active
+	if not is_node_ready():
+		return
+	if _view_fade != null:
+		_view_fade.kill()
+	_view_fade = create_tween().set_trans(Tween.TRANS_SINE)
+	_view_fade.tween_method(_set_eyepiece_mix, _eyepiece_mix, float(active), 0.7)
+	if _muted:
+		return
+	_turn.stop()
+	_lock.stop()
+	_mount.stream = MOUNT if active else RELEASE
+	_mount.play()
+
+
+func focus_tick() -> void:
+	if _muted or not _at_eyepiece or not is_node_ready():
+		return
+	var now := Time.get_ticks_msec()
+	if now - _last_turn_msec < TURN_INTERVAL_MSEC:
+		return
+	_last_turn_msec = now
+	_turn.play()
+
+
+func focus_found() -> void:
+	if _muted or not _at_eyepiece or not is_node_ready():
+		return
+	_turn.stop()
+	_lock.play()
+
+
+func set_muted(value: bool) -> void:
+	if _muted == value:
+		return
+	_muted = value
+	if not is_node_ready():
+		return
+	if value:
+		_fade_sound(0.0, 0.14)
+		_sound_fade.tween_callback(_finish_mute)
+	else:
+		_air.stream_paused = false
+		_theme.stream_paused = false
+		_fade_sound(1.0, 0.32)
+
+
+func _finish_mute() -> void:
+	_air.stream_paused = true
+	_theme.stream_paused = true
+	_mount.stop()
+	_turn.stop()
+	_lock.stop()
+
+
+func _fade_sound(target: float, seconds: float) -> void:
+	if _sound_fade != null:
+		_sound_fade.kill()
+	_sound_fade = create_tween().set_trans(Tween.TRANS_SINE)
+	_sound_fade.tween_method(_set_sound, _sound, target, seconds)
+
+
+func _player(player_name: String, clip: AudioStreamOggVorbis) -> AudioStreamPlayer:
+	var player := AudioStreamPlayer.new()
+	player.name = player_name
+	player.stream = clip
+	add_child(player)
+	return player
+
+
+func _loop_player(player_name: String, clip: AudioStreamOggVorbis) -> AudioStreamPlayer:
+	var looping_clip := clip.duplicate() as AudioStreamOggVorbis
+	looping_clip.loop = true
+	return _player(player_name, looping_clip)
+
+
+func _set_sound(value: float) -> void:
+	_sound = value
+	_apply_mix()
+
+
+func _set_eyepiece_mix(value: float) -> void:
+	_eyepiece_mix = value
+	_apply_mix()
+
+
+func _apply_mix() -> void:
+	var level := linear_to_db(maxf(_sound, 0.0001))
+	_air.volume_db = level - 6.0 * _eyepiece_mix
+	_theme.volume_db = level - 5.0 * _eyepiece_mix
+	_mount.volume_db = level - 1.0
+	_turn.volume_db = level - 3.0
+	_lock.volume_db = level
