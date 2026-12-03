@@ -164,11 +164,12 @@ def task_targets(files, galaxies, provenance, sky_provenance):
     check_coordinates(fourth)
     require(fourth["coordinateSource"] == fourth["source"] and bool(fourth["credit"]),
             "NGC 3318 has no published position attribution")
-    source = next(entry["src"] for entry in data["images"] if entry["id"] == fourth["id"])
+    training_image = next(entry for entry in data["images"] if entry["id"] == fourth["id"])
+    source = training_image["src"]
     destination = Path(source).relative_to("assets").as_posix()
     require(Path(source).name == fourth["file"], "NGC 3318 training image differs")
     files[destination] = locked_asset(WEB / source, fourth["sha256"])
-    targets[fourth["id"]] = dict(fourth, src=destination)
+    targets[fourth["id"]] = dict(fourth, src=destination, explanation=training_image["explanation"])
     return ids, [targets[image_id] for image_id in ids]
 
 

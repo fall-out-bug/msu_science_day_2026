@@ -81,6 +81,12 @@ class TestSkyPack(unittest.TestCase):
             self.assertEqual(manifest["taskIds"], ["child_m85", "child_ic5332", "child_ngc5023", "fixed_ngc3318"])
             self.assertEqual([target["id"] for target in targets], manifest["taskIds"])
             self.assertEqual((targets[-1]["ra"], targets[-1]["dec"]), (159.317625, -41.6275278))
+            ngc3318 = targets[-1]
+            self.assertEqual(ngc3318.get("explanation"), "На снимке видны спиральные рукава NGC 3318.")
+            provenance = json.loads((WEB / "provenance.json").read_text(encoding="utf-8"))
+            original = next(row for row in provenance["images"] if row["id"] == ngc3318["id"])
+            for field in ("sourceCaption", "source", "credit"):
+                self.assertEqual(ngc3318[field], original[field], field)
             atlas = {card["id"]: card for card in manifest["discoveries"] + manifest["allSky"]["discoveries"]}
             self.assertEqual(len(atlas), 19)
             self.assertEqual(atlas["m85"]["coordinateSource"], "SIMBAD: M 85")

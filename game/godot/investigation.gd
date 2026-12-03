@@ -69,6 +69,10 @@ const REVIEW_BRIEFING := (
 	"Предсказание — метка, которую выбрала модель. Проверочная выборка состоит из "
 	+ "трёх других снимков: на них сеть не училась."
 )
+const REPAIR_BRIEFING := (
+	"Ника · Сначала проверим старые метки в обучающей выборке. "
+	+ "Ошибки в них могут повлиять на ответы модели."
+)
 const WORKBENCH_ACTION_LABELS := {
 	"bridge": "Посмотреть готовую сеть",
 	"intro": "Добавить вторую свёртку",
@@ -85,10 +89,13 @@ const GUIDE_BRIEFINGS := {
 		+ "Свёртка ищет признаки, например края светлых областей. Что изменит вторая свёртка?"
 	),
 	"compare":
-	"Ника · В схеме теперь две свёртки. Метки и снимки те же. Проверим, как изменятся три ответа.",
-	"observe": "Ника · Какой ответ изменился? Совпал ли он теперь со справочной меткой?",
+	"Ника · В схеме теперь две свёртки. Метки и снимки те же. Проверим, изменятся ли ответы сети.",
+	"observe": "Ника · Сравни ответы с прежними. Какие из них совпадают со справочными метками?",
 	"independent":
-	"Ника · Измени число свёрток или состав и порядок слоёв. Сравним ответы на тех же снимках.",
+	(
+		"Ника · Изменятся ли ответы сети, если поменять схему, оставив те же снимки и метки? "
+		+ "Выбери, что изменить — число свёрток, состав или порядок слоёв."
+	),
 	"independent-observe": "Ника · Сравни ответы на трёх снимках. Счёт может остаться прежним.",
 	"complete": "Ника · Ты сравнил сети. Можно изменить схему и снова проверить ответы."
 }
@@ -281,10 +288,13 @@ func comparison_text(title: String, previous: Dictionary, current: Dictionary) -
 	var a: Dictionary = previous.result.review
 	var b: Dictionary = current.result.review
 	var lines := PackedStringArray([title])
+	var changed_photos := PackedStringArray()
 	for i in b.predictions.size():
 		var old: Dictionary = a.predictions[i]
 		var new: Dictionary = b.predictions[i]
 		var sample := photo(new.id)
+		if old.predicted != new.predicted:
+			changed_photos.append(sample.name)
 		lines.append(
 			(
 				"%s · %s → %s  (справочная: %s)"
@@ -297,6 +307,11 @@ func comparison_text(title: String, previous: Dictionary, current: Dictionary) -
 			)
 		)
 	lines.append("Совпадения со справочными метками: %d/3 → %d/3." % [a.correct, b.correct])
+	if previous.architecture != current.architecture and previous.labelKey == current.labelKey:
+		var observation := "На этих снимках ответы сети остались прежними."
+		if not changed_photos.is_empty():
+			observation = "Для %s сеть теперь отвечает иначе." % ", ".join(changed_photos)
+		lines.append("Ника · Снимки и метки те же. " + observation)
 	return "\n".join(lines)
 
 

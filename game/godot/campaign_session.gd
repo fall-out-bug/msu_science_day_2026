@@ -222,7 +222,7 @@ func dispatch(action: String, payload := {}) -> String:
 			error = _run()
 		"GUIDE_OPEN", "GUIDE_ADD_CONVOLUTION", "GUIDE_CONFIRM_COMPARE", "INDEPENDENT_CONFIRM":
 			error = _guide(action)
-		"START", "HOME", "RESUME", "RESET":
+		"START", "HOME", "RESUME", "RESET", "REOPEN_WORKBENCH":
 			error = _navigate(action)
 		_:
 			error = _station(action)
@@ -245,6 +245,10 @@ func _navigate(action: String) -> String:
 			state.phase = state.resumePhase
 		"RESET":
 			state = _fresh()
+		"REOPEN_WORKBENCH":
+			if state.phase != "final":
+				return NOT_READY
+			state.phase = "review"
 	return ""
 
 

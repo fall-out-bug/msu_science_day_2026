@@ -127,8 +127,8 @@ func _show_room() -> void:
 	warning.text = investigation.save_warning
 	if investigation.view == Investigation.INTRO:
 		room_message.text = (
-			"Привет, я Ника! Поможешь мне научить модель различать галактики? "
-			+ "Начнём за компьютером."
+			"В архиве много снимков, и разбирать их вручную долго. "
+			+ "Проверим, поможет ли модель сортировать галактики по форме?"
 		)
 		computer.text = "Помочь Нике"
 	elif investigation.campaign.state.phase == "intro":
@@ -480,6 +480,7 @@ func _show_review() -> void:
 	_result_cards(results)
 	var score := "Совпадения со справочными метками: %d из %d." % [results.correct, results.total]
 	body.add_child(_label(score, 19, GOLD))
+	body.add_child(_label(Investigation.REPAIR_BRIEFING, 19, TEAL))
 	var repair := _button("Проверить старые метки", _start_repair)
 	body.add_child(repair)
 	repair.grab_focus()
@@ -502,23 +503,24 @@ func _result_cards(results: Dictionary) -> void:
 
 
 func _finish_shift() -> void:
+	var repeat: bool = investigation.campaign.state.finalSeen
 	if _perform("FINISH"):
-		_show_final()
+		_show_final(repeat)
 
 
-func _show_final() -> void:
+func _show_final(repeat := true) -> void:
 	investigation.view = "final"
 	_checkpoint()
 	_open_panel("Смена завершена")
 	var result: Dictionary = investigation.campaign.state.current.result.final
-	body.add_child(
-		_label("На итоговых снимках: %d из %d" % [result.correct, result.total], 23, GOLD)
-	)
+	var score := "На итоговых снимках: %d из %d" % [result.correct, result.total]
+	body.add_child(_label(score + (" · Повторный просмотр" if repeat else ""), 23, GOLD))
 	body.add_child(_label(Investigation.FINAL_EXPLANATION, 18))
 	_result_cards(result)
 	var actions := _row(body)
 	var explore := _button("Исследовать звёздное небо", _open_map.bind(true))
 	actions.add_child(explore)
+	actions.add_child(_button("Вернуться к опытам", _back_to_workbench))
 	actions.add_child(_button("Итоговые метрики", _show_metrics.bind(false)))
 	actions.add_child(_button("О проекте", _show_credits))
 	explore.grab_focus()
@@ -818,6 +820,8 @@ func _ratio(numerator: int, denominator: int) -> String:
 
 
 func _back_to_workbench() -> void:
+	if investigation.campaign.state.phase == "final" and not _perform("REOPEN_WORKBENCH"):
+		return
 	investigation.view = "workbench"
 	_checkpoint()
 	_show_workbench()

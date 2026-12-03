@@ -387,6 +387,7 @@ func _first_prediction() -> void:
 		var pair := "%s · Модель: %s" % [titles[prediction.id], words[prediction.predicted]]
 		_expect(_find(scene, pair, true) != null, "Показать точный ответ %s" % pair)
 	_expect(_find(scene, "NGC 2768", true) == null, "Сохранить итоговую выборку отдельно")
+	_expect(_find(scene, "могут повлиять на ответы модели", true) != null, "Объяснить шаг")
 	await _capture("05-review")
 
 

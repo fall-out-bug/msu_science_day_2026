@@ -66,7 +66,7 @@ func _route() -> void:
 	action("GUIDE_OPEN")
 	action("GUIDE_ADD_CONVOLUTION")
 	expect(session.state.current == null, "Old prediction distinguished from current")
-	action("RUN")
+	_guided_run(false)
 	action("GUIDE_CONFIRM_COMPARE")
 	action("RUN", {}, false)
 	expect(session.set_layers(1, ["d", "bn", "r"]).is_empty(), "Manual rearrangement")
@@ -203,6 +203,28 @@ func _bridge_briefing() -> void:
 	expect(worsened.contains("меньше") and worsened.contains("с 2 до 1 из 3"), "Falling score")
 
 
+func _guided_run(expect_changed: bool) -> void:
+	var lesson := Investigation.new()
+	lesson.campaign = session
+	expect(lesson.guide_briefing().contains("изменятся ли ответы"), "Leave the outcome open")
+	var before: Array = session.state.correctedReview.result.review.predictions
+	action("RUN")
+	var after: Array = session.state.current.result.review.predictions
+	var changed := false
+	for i in before.size():
+		changed = changed or before[i].predicted != after[i].predicted
+	expect(changed == expect_changed, "Check the actual classes in the comparison")
+	var prompt := lesson.guide_briefing()
+	expect(
+		(
+			prompt.contains("Сравни")
+			and prompt.contains("прежними")
+			and prompt.contains("справочными")
+		),
+		"Invite comparison with earlier predictions and reference labels"
+	)
+
+
 func _zero_score_route() -> void:
 	# Observed in the pinned NumPy table: this label key scores 0/3 on both splits.
 	var key := "0202212"
@@ -225,7 +247,7 @@ func _zero_score_route() -> void:
 	expect(session.state.current.result.review.correct == 0, "Pinned review score")
 	action("GUIDE_OPEN")
 	action("GUIDE_ADD_CONVOLUTION")
-	action("RUN")
+	_guided_run(true)
 	action("GUIDE_CONFIRM_COMPARE")
 	expect(session.set_layers(1, ["r"]).is_empty(), "Change convolution count")
 	action("RUN")
