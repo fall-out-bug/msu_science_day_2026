@@ -4,8 +4,11 @@ signal closed
 signal focus_turned
 signal focus_found
 signal sound_requested
+signal listening_requested(etude: bool)
+signal listening_stop_requested
 
 const FocusRing = preload("res://focus_ring.gd")
+const ListeningControls = preload("res://listening_controls.gd")
 const SHARP := 66.0
 const CENTER := Vector2(359, 354)
 const HOUSING := Color(0.035, 0.061, 0.080)
@@ -17,18 +20,32 @@ const TEAL := Color("#93c9c4")
 var ring: HSlider
 var speech: Label
 var responses: HBoxContainer
+var listening_controls := ListeningControls.new()
 var sound: Button
 var portraits: Dictionary
 var trim := Node2D.new()
 var grip := FocusRing.new()
 var portrait: TextureRect
+var etude := false
+var tabs: Array[Button] = []
+var photos: Array[Dictionary]
+var pictures: Array[Texture2D]
+var caption: Label
+var credit: Label
+var speaker: Label
+var ring_title: Label
+var ring_hint: Label
+var spiral_speech := ""
+var spiral_portrait: Texture2D
 var portrait_motion: Tween
 var dwell: Timer
 var shared := false
 
 
-func setup(host: Control, photo: Dictionary, muted: bool) -> void:
-	$Photo.texture = host._asset(photo.file)
+func setup(host: Control, photo: Dictionary, edge_on: Dictionary, muted: bool) -> void:
+	photos = [photo, edge_on]
+	pictures = [host._asset(photo.file), host._asset(edge_on.file)]
+	$Photo.texture = pictures[0]
 	$Balcony.texture = host._asset(host.investigation.ROOM)
 	portrait = $Portrait
 	for mood: String in ["curious", "thinking", "warm"]:
@@ -40,15 +57,24 @@ func setup(host: Control, photo: Dictionary, muted: bool) -> void:
 	add_child(trim)
 	trim.draw.connect(_draw_trim)
 	host._fixed(self, host._label("У окуляра", 31, IVORY), Rect2(48, 16, 320, 52))
+	var group := ButtonGroup.new()
+	for words: String in ["IC 5332 · спектр", "NGC 5023 · этюд"]:
+		var second := not tabs.is_empty()
+		var tab: Button = host._button(words, _select_etude.bind(second))
+		tab.toggle_mode = true
+		tab.button_group = group
+		tab.button_pressed = not second
+		host._fixed(self, tab, Rect2(300 + 178 * int(second), 23, 169, 42))
+		tabs.append(tab)
 	sound = host._button("", sound_requested.emit)
 	host._fixed(self, sound, Rect2(899, 23, 149, 42))
-	set_muted(muted)
 	host._fixed(self, host._button("В комнату", closed.emit), Rect2(1060, 23, 168, 42))
-	host._fixed(
-		self, host._label(photo.name + "   ·   Архив Hubble", 22, IVORY), Rect2(65, 630, 640, 34)
-	)
-	host._fixed(self, host._label(photo.credit, 15, FAINT), Rect2(65, 668, 610, 34))
-	host._fixed(self, host._label("Ника", 20, TEAL), Rect2(705, 371, 480, 28))
+	caption = host._label(photo.name + "   ·   Архив Hubble", 22, IVORY)
+	credit = host._label(photo.credit, 15, FAINT)
+	speaker = host._label("Ника", 20, TEAL)
+	host._fixed(self, caption, Rect2(65, 627, 360, 34))
+	host._fixed(self, credit, Rect2(65, 663, 362, 46))
+	host._fixed(self, speaker, Rect2(705, 371, 490, 28))
 	speech = (
 		host
 		. _label(
@@ -59,7 +85,8 @@ func setup(host: Control, photo: Dictionary, muted: bool) -> void:
 	)
 	speech.vertical_alignment = VERTICAL_ALIGNMENT_TOP
 	host._fixed(self, speech, Rect2(705, 407, 515, 96))
-	host._fixed(self, host._label("Кольцо фокусировки", 17, FAINT), Rect2(705, 518, 305, 30))
+	ring_title = host._label("Кольцо фокусировки", 17, FAINT)
+	host._fixed(self, ring_title, Rect2(705, 518, 305, 30))
 	ring = HSlider.new()
 	ring.add_theme_stylebox_override("slider", host._style(Color("#607784"), FAINT, 0, 4, 4))
 	ring.add_theme_stylebox_override("grabber_area", host._style(BRASS, BRASS, 0, 4, 4))
@@ -82,11 +109,8 @@ func setup(host: Control, photo: Dictionary, muted: bool) -> void:
 			ring.grab_focus()
 	)
 	grip.turned.connect(func(value: float) -> void: ring.value = value)
-	host._fixed(
-		self,
-		host._label("Вращай ободок, тяни стекло вбок или нажимай  ←  →", 15, FAINT),
-		Rect2(705, 598, 530, 34)
-	)
+	ring_hint = host._label("Вращай ободок, тяни стекло вбок или нажимай  ←  →", 15, FAINT)
+	host._fixed(self, ring_hint, Rect2(705, 598, 530, 34))
 	responses = HBoxContainer.new()
 	responses.add_theme_constant_override("separation", 13)
 	host._fixed(self, responses, Rect2(705, 638, 520, 47))
@@ -94,6 +118,12 @@ func setup(host: Control, photo: Dictionary, muted: bool) -> void:
 		var reply: Button = host._button(words, _answer.bind(words))
 		responses.add_child(reply)
 	responses.hide()
+	host._fixed(self, listening_controls, Rect2(442, 628, 194, 80))
+	listening_controls.setup(host, edge_on.source)
+	listening_controls.listen_requested.connect(func() -> void: listening_requested.emit(etude))
+	listening_controls.stop_requested.connect(listening_stop_requested.emit)
+	listening_controls.hide()
+	set_muted(muted)
 	dwell = Timer.new()
 	dwell.one_shot = true
 	dwell.wait_time = 1.3
@@ -103,6 +133,7 @@ func setup(host: Control, photo: Dictionary, muted: bool) -> void:
 
 
 func set_muted(muted: bool) -> void:
+	listening_controls.set_muted(muted)
 	sound.text = "Звук выключен" if muted else "Звук включён"
 
 
@@ -110,6 +141,9 @@ func enter() -> void:
 	show()
 	modulate.a = 0.0
 	create_tween().tween_property(self, "modulate:a", 1.0, 0.65)
+	if etude:
+		listening_controls.listen.grab_focus()
+		return
 	ring.grab_focus()
 	if not shared and absf(ring.value - SHARP) <= 4.0:
 		dwell.start()
@@ -123,7 +157,7 @@ func leave() -> void:
 func _draw() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), HOUSING)
 	draw_line(Vector2(665, 100), Vector2(665, 676), Color("#32434a"), 1.0)
-	if ring and ring.has_focus():
+	if not etude and ring and ring.has_focus():
 		draw_rect(ring.get_rect().grow(5.0), BRASS, false, 1.5)
 	draw_line(Vector2(705, 361), Vector2(1210, 361), Color("#50615f"), 1.0)
 
@@ -167,6 +201,9 @@ func _turn(value: float) -> void:
 			return
 		shared = false
 		responses.hide()
+		listening_controls.hide()
+		if listening_controls.listening:
+			listening_stop_requested.emit()
 	if distance <= 4.0:
 		speech.text = "Вот… оставь кольцо так на секунду."
 		if dwell.is_stopped():
@@ -198,6 +235,62 @@ func _share_view() -> void:
 	_pose("warm")
 	speech.text = "Я начинаю с середины и веду взгляд по рукаву до самого края. А ты?"
 	responses.show()
+	listening_controls.show()
+
+
+func _select_etude(active: bool) -> void:
+	if active == etude:
+		return
+	listening_stop_requested.emit()
+	dwell.stop()
+	etude = active
+	var index := int(active)
+	caption.text = photos[index].name + "   ·   Архив Hubble"
+	credit.text = photos[index].credit
+	$Photo.texture = pictures[index]
+	for control in [ring, grip, trim, ring_title, ring_hint, $Glass]:
+		control.visible = not active
+	responses.visible = not active and shared
+	listening_controls.select_etude(active)
+	listening_controls.visible = active or shared
+	if active:
+		spiral_speech = speech.text
+		spiral_portrait = portrait.texture
+		speaker.text = "Ника · этюд «Ребром»"
+		_pose("warm")
+		speech.text = (
+			"У NGC 5023 диск повёрнут к нам ребром. Видишь эту тонкую светлую полоску? "
+			+ "Глядя на неё, я сочинила короткий этюд."
+		)
+		$Photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		$Photo.position = Vector2(63, 101)
+		$Photo.size = Vector2(571, 501)
+		listening_controls.position = Vector2(705, 527)
+		listening_controls.listen.grab_focus()
+	else:
+		speaker.text = "Ника"
+		speech.text = spiral_speech
+		portrait.texture = spiral_portrait
+		$Photo.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+		$Photo.position = Vector2(100, 95)
+		$Photo.size = Vector2(518, 518)
+		listening_controls.position = Vector2(442, 628)
+		ring.grab_focus()
+		if not shared and absf(ring.value - SHARP) <= 4.0:
+			dwell.start()
+
+
+func listening_started() -> void:
+	listening_controls.playback_started()
+	if etude:
+		_pose("thinking")
+		speech.text = "Мне хотелось провести одну долгую ноту, как эту полоску от края до края."
+		return
+	_pose("thinking")
+	speech.text = (
+		"Слышишь, одна нота выступает вперёд? В этой области IC 5332 одна линия газа "
+		+ "светится ярче других. По этим измерениям мы написали музыку."
+	)
 
 
 func _answer(words: String) -> void:

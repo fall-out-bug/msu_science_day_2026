@@ -1,0 +1,24 @@
+{
+  "target": "IC 5332",
+  "catalog_target": "IC5332",
+  "region_id": 38,
+  "region_type": "H II",
+  "credit": "Groves et al. (2023), PHANGS–MUSE / ESO VLT",
+  "article_doi": "10.1093/mnras/stad114",
+  "catalog_doi": "10.18727/archive/47",
+  "catalog_license": "CC BY 4.0",
+  "catalog_row": "https://vizier.cfa.harvard.edu/viz-bin/asu-tsv?-source=J%2FMNRAS%2F520%2F4902%2Fcatalog&-out.all=1&Galaxy=IC5332&RegionID=38&-out.max=2",
+  "retrieved_utc": "2026-12-03T13:41:30Z",
+  "flux_unit": "1e-23 W m^-2",
+  "flux_kind": "Integrated line flux corrected for Milky Way foreground dust, before the catalog's internal attenuation correction",
+  "wavelength_table": "https://arxiv.org/html/2301.03811#S3.T2",
+  "wavelength_kind": "Rest-frame laboratory wavelength in air",
+  "lines": [
+    { "line": "Hβ", "field": "FHb4861", "wavelength_air_angstrom": 4861.35, "flux": 1.31304459715830e+04, "flux_error": 1.18110151480735e+02 },
+    { "line": "[O III]", "field": "FOIII5006", "wavelength_air_angstrom": 5006.84, "flux": 4.61636146732389e+03, "flux_error": 8.34229318538942e+01 },
+    { "line": "Hα", "field": "FHa6562", "wavelength_air_angstrom": 6562.79, "flux": 4.54209203328404e+04, "flux_error": 1.16313859909681e+02 },
+    { "line": "[N II]", "field": "FNII6583", "wavelength_air_angstrom": 6583.45, "flux": 1.14073280143669e+04, "flux_error": 6.34107661896749e+01 },
+    { "line": "[S II]", "field": "FSII6716", "wavelength_air_angstrom": 6716.44, "flux": 8.30861019981891e+03, "flux_error": 5.95243203068905e+01 },
+    { "line": "[S II]", "field": "FSII6730", "wavelength_air_angstrom": 6730.82, "flux": 5.74972567093294e+03, "flux_error": 5.50595315856708e+01 }
+  ]
+}

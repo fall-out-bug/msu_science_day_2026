@@ -165,11 +165,17 @@ func _open_eyepiece() -> void:
 	if not is_instance_valid(eyepiece):
 		eyepiece = Eyepiece.instantiate()
 		add_child(eyepiece)
-		eyepiece.setup(self, investigation.photo("child_ic5332"), muted)
+		eyepiece.setup(
+			self, investigation.photo("child_ic5332"), investigation.photo("child_ngc5023"), muted
+		)
 		eyepiece.closed.connect(_close_eyepiece)
 		eyepiece.focus_turned.connect(night_audio.focus_tick)
 		eyepiece.focus_found.connect(night_audio.focus_found)
 		eyepiece.sound_requested.connect(_toggle_sound)
+		eyepiece.listening_requested.connect(_listen_to_photo)
+		eyepiece.listening_stop_requested.connect(night_audio.stop_listening)
+		night_audio.listening_started.connect(eyepiece.listening_started)
+		night_audio.listening_finished.connect(eyepiece.listening_controls.playback_finished)
 	room.hide()
 	night_audio.set_eyepiece(true)
 	eyepiece.enter()
@@ -179,9 +185,20 @@ func _close_eyepiece() -> void:
 	eyepiece.leave()
 	night_audio.set_eyepiece(false)
 	_show_room()
-	if eyepiece.shared:
+	if eyepiece.etude:
+		room_message.text = "Оставлю NGC 5023 в окуляре. Этюд можно послушать ещё раз."
+	elif eyepiece.shared:
 		room_message.text = "Окуляр оставим так. Если захочешь ещё взглянуть на рукава, снимок на месте."
 	eyepiece_button.grab_focus()
+
+
+func _listen_to_photo(etude: bool) -> void:
+	if muted:
+		_toggle_sound()
+	if etude:
+		night_audio.play_etude()
+	else:
+		night_audio.play_spectrum()
 
 
 func _toggle_sound() -> void:

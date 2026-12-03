@@ -1,11 +1,16 @@
 extends Node
 
+signal listening_started
+signal listening_finished
+
 const AIR := preload("res://assets/audio/night-air.ogg")
 const THEME := preload("res://assets/audio/night-theme.ogg")
 const MOUNT := preload("res://assets/audio/eyepiece-in.ogg")
 const RELEASE := preload("res://assets/audio/eyepiece-out.ogg")
 const TURN := preload("res://assets/audio/focus-turn.ogg")
 const LOCK := preload("res://assets/audio/focus-lock.ogg")
+const SPECTRUM := preload("res://assets/audio/ic5332-id38-nocturne.wav")
+const ETUDE := preload("res://assets/audio/ngc5023-edge-on.wav")
 const TURN_INTERVAL_MSEC := 90
 
 var _air: AudioStreamPlayer
@@ -13,12 +18,16 @@ var _theme: AudioStreamPlayer
 var _mount: AudioStreamPlayer
 var _turn: AudioStreamPlayer
 var _lock: AudioStreamPlayer
+var _listening: AudioStreamPlayer
 var _sound_fade: Tween
 var _view_fade: Tween
+var _listening_fade: Tween
 var _muted := false
 var _at_eyepiece := false
 var _sound := 0.0
 var _eyepiece_mix := 0.0
+var _listening_mix := 0.0
+var _listening_active := false
 var _last_turn_msec := -TURN_INTERVAL_MSEC
 
 
@@ -28,6 +37,8 @@ func _ready() -> void:
 	_mount = _player("EyepieceMount", MOUNT)
 	_turn = _player("FocusTurn", TURN)
 	_lock = _player("FocusLock", LOCK)
+	_listening = _player("Listening", SPECTRUM)
+	_listening.finished.connect(stop_listening)
 	_eyepiece_mix = float(_at_eyepiece)
 	_apply_mix()
 	_air.play()
@@ -48,6 +59,8 @@ func set_eyepiece(active: bool) -> void:
 		_view_fade.kill()
 	_view_fade = create_tween().set_trans(Tween.TRANS_SINE)
 	_view_fade.tween_method(_set_eyepiece_mix, _eyepiece_mix, float(active), 0.7)
+	if not active:
+		stop_listening()
 	if _muted:
 		return
 	_turn.stop()
@@ -57,7 +70,7 @@ func set_eyepiece(active: bool) -> void:
 
 
 func focus_tick() -> void:
-	if _muted or not _at_eyepiece or not is_node_ready():
+	if _muted or not _at_eyepiece or not is_node_ready() or _listening_active:
 		return
 	var now := Time.get_ticks_msec()
 	if now - _last_turn_msec < TURN_INTERVAL_MSEC:
@@ -67,10 +80,27 @@ func focus_tick() -> void:
 
 
 func focus_found() -> void:
-	if _muted or not _at_eyepiece or not is_node_ready():
+	if _muted or not _at_eyepiece or not is_node_ready() or _listening_active:
 		return
 	_turn.stop()
 	_lock.play()
+
+
+func play_spectrum() -> void:
+	_play_listening_clip(SPECTRUM)
+
+
+func play_etude() -> void:
+	_play_listening_clip(ETUDE)
+
+
+func stop_listening() -> void:
+	if not _listening_active:
+		return
+	_listening_active = false
+	_listening.stop()
+	_fade_under_listening(0.0, 0.46)
+	listening_finished.emit()
 
 
 func set_muted(value: bool) -> void:
@@ -94,6 +124,7 @@ func _finish_mute() -> void:
 	_mount.stop()
 	_turn.stop()
 	_lock.stop()
+	stop_listening()
 
 
 func _fade_sound(target: float, seconds: float) -> void:
@@ -103,7 +134,27 @@ func _fade_sound(target: float, seconds: float) -> void:
 	_sound_fade.tween_method(_set_sound, _sound, target, seconds)
 
 
-func _player(player_name: String, clip: AudioStreamOggVorbis) -> AudioStreamPlayer:
+func _play_listening_clip(clip: AudioStreamWAV) -> void:
+	if _muted or not _at_eyepiece or not is_node_ready() or _listening_active:
+		return
+	_turn.stop()
+	_lock.stop()
+	_listening_active = true
+	_fade_under_listening(1.0, 0.28)
+	if _listening.stream != clip:
+		_listening.stream = clip
+	_listening.play()
+	listening_started.emit()
+
+
+func _fade_under_listening(target: float, seconds: float) -> void:
+	if _listening_fade != null:
+		_listening_fade.kill()
+	_listening_fade = create_tween().set_trans(Tween.TRANS_SINE)
+	_listening_fade.tween_method(_set_listening_mix, _listening_mix, target, seconds)
+
+
+func _player(player_name: String, clip: AudioStream) -> AudioStreamPlayer:
 	var player := AudioStreamPlayer.new()
 	player.name = player_name
 	player.stream = clip
@@ -127,10 +178,16 @@ func _set_eyepiece_mix(value: float) -> void:
 	_apply_mix()
 
 
+func _set_listening_mix(value: float) -> void:
+	_listening_mix = value
+	_apply_mix()
+
+
 func _apply_mix() -> void:
 	var level := linear_to_db(maxf(_sound, 0.0001))
-	_air.volume_db = level - 6.0 * _eyepiece_mix
-	_theme.volume_db = level - 5.0 * _eyepiece_mix
+	_air.volume_db = level - 6.0 * _eyepiece_mix - 10.0 * _listening_mix
+	_theme.volume_db = level - 5.0 * _eyepiece_mix - 26.0 * _listening_mix
 	_mount.volume_db = level - 1.0
 	_turn.volume_db = level - 3.0
 	_lock.volume_db = level
+	_listening.volume_db = level
