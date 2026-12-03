@@ -14,6 +14,11 @@ const ACCELERATION := 0.8
 const COOL := Color("#acd6e0")
 const WARM := Color("#f4c283")
 
+const MOTH_PERCH := Vector2(650, 400)
+const DOME := Vector2(465, 255)
+const FLIGHT_LENGTH := 3.0
+const WINDOW_LENGTH := 2.8
+
 const HINT_HOLD := 4.8
 const HINT_FADE := 0.75
 
@@ -23,6 +28,10 @@ var light := ShaderMaterial.new()
 var panorama := TextureRect.new()
 var radio := Node2D.new()
 var mount := Mount.new()
+var moth := Button.new()
+var dome := Button.new()
+var flight_time := FLIGHT_LENGTH
+var window_time := WINDOW_LENGTH
 var weather_time := 0.0
 var elevation := -0.78
 var target_elevation := -0.78
@@ -95,6 +104,9 @@ func setup(host: Control) -> void:
 		home_positions.append(marker.position)
 	sound_button = host._button("", sound_requested.emit)
 	host._fixed(hints, sound_button, Rect2(1096, 20, 157, 41))
+	_detail(moth, "Moth", "Мотылёк на перилах", Vector2(44, 38), _disturb_moth)
+	moth.draw.connect(_draw_moth)
+	_detail(dome, "DomeWindow", "Окна дальней обсерватории", Vector2(86, 62), _look_at_dome)
 	speech = PanelContainer.new()
 	speech.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	speech.add_theme_stylebox_override(
@@ -113,6 +125,67 @@ func setup(host: Control) -> void:
 	line.add_child(words)
 	speech.hide()
 	hide()
+
+
+func _detail(
+	button: Button, node_name: String, description: String, area: Vector2, react: Callable
+) -> void:
+	button.name = node_name
+	button.accessibility_name = description
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var empty := StyleBoxEmpty.new()
+	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+		button.add_theme_stylebox_override(state, empty)
+	button.size = area
+	button.pressed.connect(react)
+	add_child(button)
+
+
+func _disturb_moth() -> void:
+	if flight_time >= FLIGHT_LENGTH:
+		flight_time = 0.0
+
+
+func _look_at_dome() -> void:
+	if window_time >= WINDOW_LENGTH:
+		window_time = 0.0
+
+
+func _draw_moth() -> void:
+	var airborne := flight_time < FLIGHT_LENGTH
+	var flutter := absf(sin(flight_time * 27.0)) if airborne else 0.18 * sin(weather_time * 2.2)
+	var spread := 0.82 + flutter * 0.45
+	moth.draw_set_transform(moth.size * 0.5, -0.22, Vector2(spread, 1))
+	var wing := Color("#d0bfa1").lerp(Color("#918879"), adaptation)
+	for side in [-1, 1]:
+		var points := PackedVector2Array(
+			[
+				Vector2(0, -3),
+				Vector2(side * 13, -8),
+				Vector2(side * 10, 0),
+				Vector2(side * 4, 5),
+				Vector2(0, 3)
+			]
+		)
+		moth.draw_colored_polygon(points, wing)
+		moth.draw_line(Vector2(side * 9, -5), Vector2(side * 4, 0), Color("#746959"), 1.4, true)
+		moth.draw_line(Vector2(0, -3), Vector2(side * 3, -8), wing, 1.0, true)
+	moth.draw_line(Vector2(0, -4), Vector2(0, 5), Color("#61524b"), 2.1, true)
+
+
+func _advance_details(delta: float) -> void:
+	flight_time = minf(FLIGHT_LENGTH, flight_time + delta)
+	var phase := flight_time / FLIGHT_LENGTH
+	var lift := sin(PI * phase)
+	var flight := Vector2(sin(TAU * phase) * 80.0, -lift * (70.0 + 14.0 * sin(TAU * phase * 2)))
+	moth.position = MOTH_PERCH + _offset_at(MOTH_PERCH) + flight - moth.size * 0.5
+	moth.queue_redraw()
+	dome.position = DOME + _offset_at(DOME) - dome.size * 0.5
+	window_time = minf(WINDOW_LENGTH, window_time + delta)
+	var glow := (
+		smoothstep(0.10, 0.58, window_time) * (1.0 - smoothstep(1.35, WINDOW_LENGTH, window_time))
+	)
+	light.set_shader_parameter("window_answer", glow)
 
 
 func copy_mount_to(backdrop: TextureRect) -> void:
@@ -286,6 +359,7 @@ func _process(delta: float) -> void:
 	adaptation = move_toward(adaptation, float(faded), delta * (0.6 if faded else 1.8))
 	light.set_shader_parameter("gaze", gaze)
 	light.set_shader_parameter("night_sight", smoothstep(0.0, 1.0, adaptation))
+	_advance_details(delta)
 	mount.position = _offset_at(mount.pivot_point())
 	for i in range(markers.size()):
 		if markers[i] == eyepiece_button:

@@ -1,5 +1,6 @@
 shader_type canvas_item;
 
+uniform float window_answer = 0.0;
 uniform float weather_time = 0.0;
 uniform vec2 gaze = vec2(0.0);
 uniform float night_sight : hint_range(0.0, 1.0) = 0.0;
@@ -71,5 +72,9 @@ void fragment() {
 	float window = halo(uv, vec2(0.353, 0.383), vec2(0.0025, 0.0040));
 	float passing = smoothstep(0.68, 0.99, sin(TIME * 0.37 - 1.45));
 	art += vec3(0.44, 0.24, 0.085) * window * passing;
+	// Warm light spills from the neighbouring window across the stone reveal.
+	float neighbour = halo(uv, vec2(0.364, 0.382), vec2(0.0038, 0.0065));
+	float stone = halo(uv, vec2(0.365, 0.383), vec2(0.011, 0.014));
+	art += vec3(0.94, 0.61, 0.22) * (neighbour + 0.20 * stone) * window_answer;
 	COLOR = vec4(art, opacity);
 }
