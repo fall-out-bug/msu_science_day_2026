@@ -8,6 +8,7 @@ const ObservatoryJournal = preload("res://observatory_journal.gd")
 const Sources = preload("res://sources.gd")
 const SkyMap = preload("res://sky_map.tscn")
 const Eyepiece = preload("res://eyepiece.tscn")
+const NightReceiver = preload("res://night_receiver.tscn")
 const NightAudio = preload("res://night_audio.gd")
 const RoomLight = preload("res://observatory_light.gdshader")
 const TITLE := "Ночь открытий: приключение в обсерватории"
@@ -24,6 +25,8 @@ var journal := ObservatoryJournal.new()
 var room: Control
 var room_actions: Control
 var night_audio := NightAudio.new()
+var receiver: Control
+var receiver_button: Button
 var eyepiece: Control
 var eyepiece_button: Button
 var sound_button: Button
@@ -125,10 +128,12 @@ func _build_room() -> void:
 	room_message = _label("", 20)
 	copy.add_child(room_message)
 	# The portrait is already painted into the room, next to the speech.
-	speech.position = Vector2(382, 432)
+	speech.position = Vector2(382, 456)
 	speech.size = Vector2(334, 172)
 	eyepiece_button = _button("К окуляру", _open_eyepiece)
 	_fixed(room_actions, eyepiece_button, Rect2(389, 340, 170, 48))
+	receiver_button = _button("Поиск по звуку", _open_receiver)
+	_fixed(room_actions, receiver_button, Rect2(389, 395, 170, 45))
 	computer = _button("Помочь Нике", _open_current)
 	_fixed(room_actions, computer, Rect2(973, 336, 237, 51))
 	desk_photo = _texture("")
@@ -146,7 +151,7 @@ func _show_room() -> void:
 	if investigation.view == Investigation.INTRO:
 		room_message.text = (
 			"Я разбираю галактики для нашей модели. Поможешь? "
-			+ "А если хочется просто посмотреть — я оставила снимок в окуляре."
+			+ "На балконе я оставила окуляр и свой музыкальный приёмник."
 		)
 		computer.text = "Помочь Нике"
 	elif investigation.campaign.state.phase == "intro":
@@ -159,6 +164,26 @@ func _show_room() -> void:
 	if desk_photo.visible:
 		desk_photo.texture = _asset(investigation.photo(investigation.found_ids[-1]).file)
 	computer.grab_focus()
+
+
+func _open_receiver() -> void:
+	if not is_instance_valid(receiver):
+		receiver = NightReceiver.instantiate()
+		add_child(receiver)
+		receiver.setup(self, muted)
+		receiver.closed.connect(_close_receiver)
+		receiver.sound_requested.connect(_toggle_sound)
+		receiver.tuned.connect(night_audio.update_receiver)
+	room.hide()
+	night_audio.start_receiver()
+	receiver.enter()
+
+
+func _close_receiver() -> void:
+	night_audio.stop_receiver()
+	receiver.hide()
+	_show_room()
+	receiver_button.grab_focus()
 
 
 func _open_eyepiece() -> void:
@@ -207,6 +232,8 @@ func _toggle_sound() -> void:
 	sound_button.text = "Звук выключен" if muted else "Звук включён"
 	if is_instance_valid(eyepiece):
 		eyepiece.set_muted(muted)
+	if is_instance_valid(receiver):
+		receiver.set_muted(muted)
 
 
 func _open_current() -> void:
@@ -946,6 +973,9 @@ func _ask_restart() -> void:
 
 
 func _restart() -> void:
+	if is_instance_valid(receiver):
+		receiver.queue_free()
+		receiver = null
 	if is_instance_valid(eyepiece):
 		eyepiece.queue_free()
 		eyepiece = null
