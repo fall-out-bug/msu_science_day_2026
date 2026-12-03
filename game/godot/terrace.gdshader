@@ -12,8 +12,18 @@ float halo(vec2 uv, vec2 center, vec2 radius) {
 uniform bool project_painting = false;
 uniform mat4 projector;
 varying vec4 reference_clip;
+varying vec3 world_point;
+uniform vec3 walker_feet;
+uniform bool is_doorway = false;
+uniform bool is_tripod = false;
+uniform vec3 leg_depths;
+uniform vec3 door_hinge;
+uniform vec3 door_tip;
+uniform vec3 inner_jamb;
+uniform vec3 outer_jamb;
 
 void vertex() {
+	world_point = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	reference_clip = projector * MODEL_MATRIX * vec4(VERTEX, 1.0);
 }
 
@@ -31,4 +41,29 @@ void fragment() {
 	vec3 dark_stone = vec3(0.038, 0.052, 0.077) + art.rgb * vec3(0.13, 0.20, 0.29);
 	ALBEDO = mix(art.rgb, dark_stone, dimmer * night_sight);
 	ALPHA = art.a;
+	if (CAMERA_VISIBLE_LAYERS == 2u) {
+		vec3 base = world_point;
+		float depth_delta = 0.0;
+		if (is_doorway) {
+			vec2 pixel = (uv - 0.5) * vec2(1280.0, 720.0) / 0.965 + vec2(640.0, 360.0);
+			// The shelves in the opening stay behind the walker; only door and stone overlap her.
+			float hinge_x = mix(52.0, 46.0, clamp(pixel.y / 656.0, 0.0, 1.0));
+			if (pixel.x < hinge_x) { discard; }
+			if (pixel.x < 216.0) {
+				base = mix(door_hinge, door_tip, clamp((pixel.x - 58.0) / 152.0, 0.0, 1.0));
+			} else {
+				base = mix(inner_jamb, outer_jamb, clamp((pixel.x - 216.0) / 59.0, 0.0, 1.0));
+			}
+		} else if (is_tripod) {
+			// The back and two spread front legs meet the floor at three distinct depths.
+			vec2 print_pos = uv * vec2(1672.0, 941.0);
+			float leg = clamp((print_pos.y - 535.0) / 312.0, 0.0, 1.0);
+			float offset = print_pos.x - 1280.0;
+			float spread = max(15.0, leg * 65.0);
+			depth_delta = leg * (offset < -spread ? leg_depths.x :
+				(offset > spread ? leg_depths.z : leg_depths.y));
+		}
+		vec3 horizontal = normalize(vec3(INV_VIEW_MATRIX[2].x, 0.0, INV_VIEW_MATRIX[2].z));
+		if (dot(base - walker_feet, horizontal) + depth_delta <= 0.0) { discard; }
+	}
 }

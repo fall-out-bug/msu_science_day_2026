@@ -23,7 +23,6 @@ var hints := Control.new()
 var idle_time := 0.0
 var world: Node3D
 var layers := Layers.new()
-var tripod := TextureRect.new()
 var panorama := TextureRect.new()
 var radio := Node2D.new()
 var mount := Mount.new()
@@ -55,7 +54,6 @@ var gaze := Vector2.ZERO
 var aim := Vector2.ZERO
 var quiet: Tween
 var dimmed_once := false
-var fade_in: Tween
 
 
 func setup(host: Control) -> void:
@@ -64,15 +62,14 @@ func setup(host: Control) -> void:
 	panorama.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	panorama.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	host._fixed(self, panorama, Rect2(0, 0, 1280, 720))
-	tripod.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tripod.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	host._fixed(self, tripod, Rect2(0, 0, 1280, 720))
 	add_child(layers)
-	layers.setup(world, panorama, tripod)
+	layers.setup(world, panorama)
 	mount.world = world
 	add_child(mount)
 	world.set_elevation(elevation)
 	mount.build(layers.stage)
+	layers.occluders.append(mount.tripod.material_override)
+	layers.occluders.append(mount.tube.material_override)
 	visibility_changed.connect(_visibility_changed)
 	# A compact receiver is strapped to the telescope tray, with its tuning scale facing us.
 	add_child(radio)
@@ -118,7 +115,7 @@ func setup(host: Control) -> void:
 	speech.add_theme_stylebox_override(
 		"panel", host._style(Color("#0b1824e8"), Color("#627883"), 1, 6, 12)
 	)
-	host._fixed(self, speech, Rect2(42, 627, 590, 60))
+	host._fixed(self, speech, Rect2(310, 18, 590, 60))
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", 13)
 	speech.add_child(line)
@@ -131,6 +128,8 @@ func setup(host: Control) -> void:
 	line.add_child(words)
 	speech.hide()
 	hide()
+	# A cached first panorama is ready when the walker crosses the threshold.
+	layers.background.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
 func _detail(
@@ -219,11 +218,6 @@ func _reveal_hints() -> void:
 func enter(focus: Button = null) -> void:
 	_reveal_hints()
 	show()
-	if fade_in:
-		fade_in.kill()
-	modulate.a = 0.0
-	fade_in = create_tween().set_trans(Tween.TRANS_SINE)
-	fade_in.tween_property(self, "modulate:a", 1.0, 0.48)
 	if not arrived:
 		arrived = true
 		auto_delay = 0.85
@@ -258,6 +252,9 @@ func _say(message: String) -> void:
 
 
 func _visibility_changed() -> void:
+	var mode := SubViewport.UPDATE_ALWAYS if is_visible_in_tree() else SubViewport.UPDATE_DISABLED
+	layers.foreground.render_target_update_mode = mode
+	layers.background.render_target_update_mode = mode
 	if not is_visible_in_tree():
 		dragging = false
 		speed = 0.0

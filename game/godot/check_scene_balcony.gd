@@ -3,7 +3,7 @@ extends RefCounted
 
 func run(check: SceneTree) -> void:
 	await check._capture("01-observatory-room")
-	await _open_at(check, "На балкон", Vector2(410, 441))
+	await _open_at(check, "На балкон", Vector2(495, 456))
 	var terrace: Control = check.scene.get("terrace")
 	check._expect(terrace != null and terrace.visible, "Выйти из комнаты на балкон")
 	if check.failed:

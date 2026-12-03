@@ -8,7 +8,7 @@ signal stepped
 const Space = preload("res://observatory_space.gd")
 const PACE := 1.65
 const HEIGHT := 1.62
-const ATLAS_FOOT := Vector2(80, 250)
+const ATLAS_FOOT := Vector2(80, 248)
 const ORBIT := "Ещё круг, и я сама выйду на орбиту."
 const FOCUS := "У окуляра крути кольцо потихоньку. Увидишь спиральные рукава — остановись."
 const BOUNCE := "Хи-хи. В самый угол!"
@@ -24,7 +24,8 @@ var feet: Vector2:
 var actor := Sprite2D.new()
 var facing := 1
 var walking := false
-var keyboard_was_down := false
+var held_keys := Vector2.ZERO
+var held_heading := Vector3.ZERO
 var stride := 0.0
 var idle_time := 0.0
 var gesture := 0.0
@@ -53,7 +54,7 @@ func new_shift() -> void:
 	on_arrival = Callable()
 	view = &"room"
 	walking = false
-	keyboard_was_down = false
+	held_keys = Vector2.ZERO
 	reversals = 0
 	last_order = 0
 	star_time = -1.0
@@ -67,14 +68,13 @@ func new_shift() -> void:
 
 
 func _has_point(pixel: Vector2) -> bool:
-	var point = world.floor_hit(pixel, view)
-	return point != null and world.walkable(point) and world.zone(point) == view
+	return world.pick_floor(pixel, view) != null
 
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		var point = world.floor_hit(event.position, view)
-		if point != null and world.walkable(point):
+		var point = world.pick_floor(event.position, view)
+		if point != null:
 			walk_to(point)
 			accept_event()
 
@@ -87,6 +87,7 @@ func walk_to(point: Vector3, arrival := Callable()) -> void:
 			if reversals >= 2:
 				_say(ORBIT)
 		last_order = direction
+	held_keys = Vector2.ZERO
 	route = world.path_between(world_feet, point)
 	on_arrival = arrival if not route.is_empty() else Callable()
 
@@ -103,19 +104,27 @@ func _process(delta: float) -> void:
 		int(Input.is_physical_key_pressed(KEY_D)) - int(Input.is_physical_key_pressed(KEY_A)),
 		int(Input.is_physical_key_pressed(KEY_S)) - int(Input.is_physical_key_pressed(KEY_W))
 	)
-	if not keys.is_zero_approx():
-		on_arrival = Callable()
-		route.clear()
+	steer(keys, delta)
+	advance_walk(delta)
+
+
+func steer(keys: Vector2, delta: float) -> void:
+	if keys.is_zero_approx():
+		if not held_keys.is_zero_approx():
+			route.clear()
+		held_keys = Vector2.ZERO
+		return
+	if held_keys != keys:
 		var basis := world.camera(view).global_basis
 		var forward := Vector3(basis.z.x, 0, basis.z.z).normalized()
 		var right := Vector3(basis.x.x, 0, basis.x.z).normalized()
-		var point := world_feet + (forward * keys.y + right * keys.x).normalized() * PACE * delta
-		if world.can_step(world_feet, point):
-			route.append(point)
-	elif keyboard_was_down:
-		route.clear()
-	keyboard_was_down = not keys.is_zero_approx()
-	advance_walk(delta)
+		held_heading = (forward * keys.y + right * keys.x).normalized()
+		held_keys = keys
+	on_arrival = Callable()
+	route.clear()
+	var point := world.keyboard_step(world_feet, held_heading * PACE * delta)
+	if not point.is_equal_approx(world_feet):
+		route.append(point)
 
 
 func advance_walk(delta: float) -> void:
@@ -149,7 +158,11 @@ func advance_walk(delta: float) -> void:
 		if was_walking:
 			reversals = 0
 			last_order = 0
-		if view == &"room" and world_feet.distance_to(world.anchor(&"desk_stand")) < 0.49 and read_time <= 0.0:
+		if (
+			view == &"room"
+			and world_feet.distance_to(world.anchor(&"desk_stand")) < 0.49
+			and read_time <= 0.0
+		):
 			_at_desk()
 	if route.is_empty() and on_arrival.is_valid():
 		var callback := on_arrival
@@ -192,20 +205,15 @@ func _tick_star(delta: float) -> void:
 func _pose() -> void:
 	var head := world.project_point(world_feet + Vector3.UP * HEIGHT, view)
 	var height := (feet.y - head.y) / ATLAS_FOOT.y
-	var lift := 0.0
-	var tilt := 0.0
 	var breath := 0.0
 	if walking:
 		var cycle := fposmod(stride, 1.0)
 		actor.frame = [1, 2, 3, 2][int(cycle * 4.0)]
-		lift = 3.3 * pow(sin(TAU * cycle), 2)
-		tilt = 0.012 * cos(TAU * cycle)
 	else:
 		actor.frame = 4 if gesture > 0.0 else 0
 		breath = sin(idle_time * 1.75) * 0.003
 	actor.scale = Vector2(facing * height, height * (1.0 + breath))
-	actor.position = feet - Vector2(0, lift)
-	actor.rotation = facing * tilt
+	actor.position = feet
 
 
 func _draw() -> void:
@@ -214,14 +222,22 @@ func _draw() -> void:
 	for radius: int in [31, 26, 21, 15]:
 		draw_circle(Vector2.ZERO, radius, Color(0.04, 0.025, 0.018, 0.15), true, -1, true)
 	draw_set_transform(Vector2.ZERO)
-	if walking and not keyboard_was_down and not route.is_empty() and world.zone(route[-1]) == view:
+	if (
+		walking
+		and held_keys.is_zero_approx()
+		and not route.is_empty()
+		and world.zone(route[-1]) == view
+	):
 		draw_set_transform(world.project_point(route[-1], view), 0, Vector2(1.0, 0.37))
 		draw_arc(Vector2.ZERO, 9.5, 0, TAU, 28, Color("#efcb85c0"), 1.5, true)
 		draw_set_transform(Vector2.ZERO)
 	if star_time >= 0.0:
 		# A screensaver bounces off the corner one second into its short loop.
 		var phase := pingpong(star_time, 1.0)
-		var star := world.project_anchor(&"monitor", view) + (Vector2.ONE * phase - Vector2(0.5, 0.5)) * Vector2(80, 83)
+		var star := (
+			world.project_anchor(&"monitor", view)
+			+ (Vector2.ONE * phase - Vector2(0.5, 0.5)) * Vector2(80, 83)
+		)
 		var points := PackedVector2Array()
 		for i in 8:
 			var radius := 6.5 if i % 2 == 0 else 2.1

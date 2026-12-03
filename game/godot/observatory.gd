@@ -40,7 +40,7 @@ var door_button: Button
 var from_terrace := false
 var room_light := ShaderMaterial.new()
 var room_art: TextureRect
-var dissolve: ColorRect
+var walk_ink := ShaderMaterial.new()
 var receiver: Control
 var receiver_button: Button
 var eyepiece: Control
@@ -139,6 +139,10 @@ func _build_room() -> void:
 	nika.crossed_door.connect(_cross_door)
 	nika.stepped.connect(_order_actor)
 	_fixed(room_actions, nika, Rect2(0, 0, 1280, 720))
+	walk_ink.shader = preload("res://walk_occlusion.gdshader")
+	walk_ink.set_shader_parameter("occlusion", preload("res://assets/lab/room-occlusion.svg"))
+	nika.actor.material = walk_ink
+	_order_actor()
 	nika.spoke.connect(
 		func(line: String) -> void: room_message.text = room_line if line.is_empty() else line
 	)
@@ -169,8 +173,18 @@ func _build_room() -> void:
 	)
 	desk_photo = _texture("")
 	_fixed(room, desk_photo, Rect2(world.project_anchor(&"desk", &"room") + Vector2(-114, -85), Vector2(102, 82)))
+	room.move_child(desk_photo, room_actions.get_index())
 	warning = _label("", 17, GOLD)
 	_fixed(room, warning, Rect2(28, 664, 1216, 48))
+
+	terrace = Terrace.new()
+	terrace.setup(self)
+	terrace.closed.connect(_close_terrace)
+	terrace.eyepiece_requested.connect(_approach_scope)
+	terrace.receiver_requested.connect(_approach_receiver)
+	terrace.drive_changed.connect(night_audio.set_drive_speed)
+	terrace.sound_requested.connect(_toggle_sound)
+	terrace.sound_button.text = sound_button.text
 
 
 func _room_marker(title: String, action: Callable, site: StringName, offset: Vector2, extent: Vector2, tint: Color) -> Button:
@@ -203,47 +217,36 @@ func _close_terrace() -> void:
 
 func _cross_door(view: StringName) -> void:
 	if view == &"balcony":
-		if not is_instance_valid(terrace):
-			terrace = Terrace.new()
-			terrace.setup(self)
-			terrace.closed.connect(_close_terrace)
-			terrace.eyepiece_requested.connect(_approach_scope)
-			terrace.receiver_requested.connect(_approach_receiver)
-			terrace.drive_changed.connect(night_audio.set_drive_speed)
-			terrace.sound_requested.connect(_toggle_sound)
-		terrace.sound_button.text = sound_button.text
 		nika.reparent(terrace, false)
-		terrace.move_child(nika, terrace.panorama.get_index() + 1)
+		terrace.move_child(nika, terrace.hints.get_index() - 1)
+		walk_ink.set_shader_parameter("occlusion", terrace.layers.foreground.get_texture())
+		walk_ink.set_shader_parameter("room_plate", false)
+		nika.material = walk_ink
 		room.hide()
 		night_audio.set_outdoors(true)
 		terrace.enter()
 	else:
 		nika.reparent(room_actions, false)
 		room_actions.move_child(nika, 0)
+		walk_ink.set_shader_parameter("occlusion", preload("res://assets/lab/room-occlusion.svg"))
+		walk_ink.set_shader_parameter("room_plate", true)
+		nika.material = null
 		terrace.hide()
 		night_audio.set_outdoors(false)
 		_show_room()
 		door_button.grab_focus()
-	# Both views change at the same physical doorstep. A brief shutter softens the cut.
-	if is_instance_valid(dissolve):
-		dissolve.free()
-	dissolve = ColorRect.new()
-	dissolve.color = Color("#132031aa")
-	dissolve.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_fixed(self, dissolve, Rect2(0, 0, 1280, 720))
-	var blend := dissolve.create_tween()
-	blend.tween_property(dissolve, "modulate:a", 0.0, 0.22)
-	blend.tween_callback(dissolve.queue_free)
 
 
 func _order_actor() -> void:
-	if nika.view != &"balcony":
-		return
-	var lens := world.camera(&"balcony")
-	var nearer := lens.to_local(nika.world_feet).z > lens.to_local(world.anchor(&"telescope")).z
-	var before_mount := nika.get_index() < terrace.tripod.get_index()
-	if nearer == before_mount:
-		terrace.move_child(nika, terrace.hints.get_index() - 1 if nearer else terrace.panorama.get_index() + 1)
+	if nika.view == &"balcony":
+		terrace.layers.set_walker(nika.world_feet)
+		var toward_camera := world.camera(&"balcony").global_basis.z
+		toward_camera.y = 0.0
+		var nearer := toward_camera.dot(nika.world_feet - world.anchor(&"receiver")) > 0.0
+		if nearer != (terrace.radio.get_index() < nika.get_index()):
+			terrace.move_child(nika, terrace.radio.get_index())
+	else:
+		walk_ink.set_shader_parameter("foot_y", nika.feet.y)
 
 
 func _show_room() -> void:
@@ -1147,6 +1150,7 @@ func _restart() -> void:
 		sky.queue_free()
 		sky = null
 	nika.new_shift()
+	_order_actor()
 	investigation.reset(journal.reset(investigation.journal_session_id))
 	_show_room()
 

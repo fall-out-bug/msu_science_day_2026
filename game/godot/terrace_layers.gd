@@ -1,6 +1,6 @@
 extends Node
 ## The artwork is mounted in metres in the coordinate system of the survey cameras.
-## Two render passes let the walker cross behind the instrument without covering it.
+## The second camera renders alpha coverage of surfaces between the first camera and the walker.
 
 const ART_VIEW := Vector2(1280, 720)
 const FRAME_FRACTION := 0.965
@@ -12,6 +12,7 @@ const ART_MATERIAL := preload("res://terrace.gdshader")
 const LIGHTS := preload("res://terrace_sky_lights.gdshader")
 const WEATHER := preload("res://terrace_weather.gdshader")
 
+var occluders: Array[ShaderMaterial] = []
 var world: Node3D
 var background := SubViewport.new()
 var foreground := SubViewport.new()
@@ -23,14 +24,14 @@ var weather_material: ShaderMaterial
 var sky_lights: ShaderMaterial
 
 
-func setup(space: Node3D, panorama: TextureRect, front: TextureRect) -> void:
+func setup(space: Node3D, panorama: TextureRect) -> void:
 	world = space
 	background.world_3d = World3D.new()
 	foreground.world_3d = background.world_3d
 	for viewport: SubViewport in [background, foreground]:
 		viewport.size = Vector2i(ART_VIEW)
 		viewport.transparent_bg = viewport == foreground
-		viewport.render_target_update_mode = SubViewport.UPDATE_WHEN_VISIBLE
+		viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 		add_child(viewport)
 		var lens := Camera3D.new()
 		lens.cull_mask = 2 if viewport == foreground else 1
@@ -39,7 +40,6 @@ func setup(space: Node3D, panorama: TextureRect, front: TextureRect) -> void:
 		lenses.append(lens)
 	background.add_child(stage)
 	panorama.texture = background.get_texture()
-	front.texture = foreground.get_texture()
 	var valley_depth: float = space.depth_of(&"dome")
 	_art("Mountains", VALLEY, valley_depth).render_priority = -6
 	weather_material = ShaderMaterial.new()
@@ -51,7 +51,13 @@ func setup(space: Node3D, panorama: TextureRect, front: TextureRect) -> void:
 	sky_lights.render_priority = -4
 	_panel("DomeWindowsAndStars", valley_depth, sky_lights, 1)
 	_build_masonry()
-	_art("Doorway", DOOR, space.depth_of(&"door"))
+	var doorway := _art("Doorway", DOOR, space.depth_of(&"door"), 3)
+	doorway.set_shader_parameter("is_doorway", true)
+	# At each jamb the painted wall ends at a different distance from the camera.
+	for site: StringName in [&"door_hinge", &"door_tip", &"inner_jamb", &"outer_jamb"]:
+		doorway.set_shader_parameter(site, space.anchor(site))
+	occluders.append(doorway)
+	occluders.append(lamp_material)
 	sync_camera()
 
 
@@ -140,7 +146,13 @@ func _architecture(
 	material.set_shader_parameter("projector", projector)
 	var instance := MeshInstance3D.new()
 	instance.name = label
+	instance.layers = 3 if image == STONE else 1
 	instance.mesh = surface.commit()
 	instance.material_override = material
 	stage.add_child(instance)
 	return material
+
+
+func set_walker(feet: Vector3) -> void:
+	for material in occluders:
+		material.set_shader_parameter("walker_feet", feet)

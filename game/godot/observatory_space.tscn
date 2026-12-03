@@ -19,27 +19,27 @@ albedo_color = Color(0.48, 0.31, 0.19, 1)
 
 [sub_resource type="BoxMesh" id="box_Room"]
 material = SubResource("Floor")
-size = Vector3(6.16, 0.14, 2.82)
+size = Vector3(6.16, 0.14, 2.35)
 
-[sub_resource type="BoxMesh" id="box_Balcony"]
-material = SubResource("Balcony")
-size = Vector3(5.7, 0.14, 4.44)
+[sub_resource type="BoxMesh" id="box_OpenDoor"]
+material = SubResource("Wood")
+size = Vector3(0.571261, 2.45, 0.07)
 
 [sub_resource type="BoxMesh" id="box_Threshold"]
 material = SubResource("Wood")
-size = Vector3(1.2, 0.14, 0.32)
+size = Vector3(0.61, 0.14, 0.60)
 
 [sub_resource type="BoxMesh" id="box_WestDoorpost"]
 material = SubResource("Wall")
-size = Vector3(1.14, 2.8, 0.24)
+size = Vector3(1.65, 2.8, 0.24)
 
 [sub_resource type="BoxMesh" id="box_EastDoorpost"]
 material = SubResource("Wall")
-size = Vector3(3.8, 2.8, 0.24)
+size = Vector3(3.13, 2.8, 0.24)
 
 [sub_resource type="BoxMesh" id="box_Lintel"]
 material = SubResource("Wall")
-size = Vector3(1.2, 0.3, 0.24)
+size = Vector3(1.38, 0.3, 0.24)
 
 [sub_resource type="BoxMesh" id="box_LeftWall"]
 material = SubResource("Wall")
@@ -51,11 +51,11 @@ size = Vector3(0.16, 2.8, 3.1)
 
 [sub_resource type="BoxMesh" id="box_Parapet"]
 material = SubResource("Wall")
-size = Vector3(5.7, 0.8, 0.14)
+size = Vector3(3.301, 0.8, 0.14)
 
 [sub_resource type="BoxMesh" id="box_WestParapet"]
 material = SubResource("Wall")
-size = Vector3(0.14, 0.8, 4.44)
+size = Vector3(2.626, 0.8, 0.14)
 
 [sub_resource type="BoxMesh" id="box_Bench"]
 material = SubResource("Wood")
@@ -67,7 +67,7 @@ size = Vector3(0.98, 0.82, 2.24)
 
 [sub_resource type="BoxMesh" id="box_MountFoot"]
 material = SubResource("Metal")
-size = Vector3(0.6, 0.72, 0.64)
+size = Vector3(0.34, 0.72, 0.87)
 
 [sub_resource type="BoxMesh" id="box_Monitor"]
 material = SubResource("Metal")
@@ -93,29 +93,44 @@ script = ExtResource("1")
 [node name="Floor" type="Node3D" parent="."]
 
 [node name="Room" type="MeshInstance3D" parent="Floor"]
-position = Vector3(-0.12, -0.07, 1.55)
+position = Vector3(-0.12, -0.07, 1.585)
 mesh = SubResource("box_Room")
 
-[node name="Balcony" type="MeshInstance3D" parent="Floor"]
-position = Vector3(-1.5, -0.07, -2.36)
-mesh = SubResource("box_Balcony")
+[node name="Balcony" type="CSGPolygon3D" parent="Floor"]
+rotation_degrees = Vector3(-90, 0, 0)
+polygon = PackedVector2Array(-0.261787, 4.216881, -0.50087, -0.169998, -1.809799, -0.169998, -1.999245, 0.045242, -2.560165, -0.169998, -4.349998, -0.169998, -4.349998, -0.002258, -3.869469, 0.802505, -2.879105, 2.17363, -1.893425, 3.206848, -1.121269, 4.107635, -0.619629, 4.580002, -0.613762, 4.580002)
+depth = 0.14
+material = SubResource("Balcony")
 
 [node name="Threshold" type="MeshInstance3D" parent="Floor"]
-position = Vector3(-1.44, -0.07, 0)
+position = Vector3(-0.86, -0.07, 0.29)
 mesh = SubResource("box_Threshold")
 
 [node name="Structure" type="Node3D" parent="."]
 
+[node name="OpenDoor" type="MeshInstance3D" parent="Structure" groups=["walk_obstacle"]]
+position = Vector3(-1.165256, 1.225, 0.166801)
+rotation_degrees = Vector3(0, 98.38505, 0)
+mesh = SubResource("box_OpenDoor")
+
+[node name="door_hinge" type="Marker3D" parent="Structure/OpenDoor"]
+unique_name_in_owner = true
+position = Vector3(-0.28563, -1.225, 0)
+
+[node name="door_tip" type="Marker3D" parent="Structure/OpenDoor"]
+unique_name_in_owner = true
+position = Vector3(0.28563, -1.225, 0)
+
 [node name="WestDoorpost" type="MeshInstance3D" parent="Structure"]
-position = Vector3(-2.61, 1.4, 0)
+position = Vector3(-2.375, 1.4, 0.29)
 mesh = SubResource("box_WestDoorpost")
 
 [node name="EastDoorpost" type="MeshInstance3D" parent="Structure"]
-position = Vector3(1.06, 1.4, 0)
+position = Vector3(1.395, 1.4, 0.29)
 mesh = SubResource("box_EastDoorpost")
 
 [node name="Lintel" type="MeshInstance3D" parent="Structure"]
-position = Vector3(-1.44, 2.67, 0)
+position = Vector3(-0.86, 2.67, 0.29)
 mesh = SubResource("box_Lintel")
 
 [node name="LeftWall" type="MeshInstance3D" parent="Structure"]
@@ -127,11 +142,13 @@ position = Vector3(3.04, 1.4, 1.55)
 mesh = SubResource("box_RightWall")
 
 [node name="Parapet" type="MeshInstance3D" parent="Structure"]
-position = Vector3(-1.5, 0.4, -4.65)
+position = Vector3(-1.80769, 0.4, -3.43158)
+rotation_degrees = Vector3(0, 46.80326, 0)
 mesh = SubResource("box_Parapet")
 
 [node name="WestParapet" type="MeshInstance3D" parent="Structure"]
-position = Vector3(-4.42, 0.4, -2.36)
+position = Vector3(-3.68083, 0.4, -1.13049)
+rotation_degrees = Vector3(0, 55.94143, 0)
 mesh = SubResource("box_WestParapet")
 
 [node name="Fixtures" type="Node3D" parent="."]
@@ -148,10 +165,18 @@ mesh = SubResource("box_Console")
 position = Vector3(-1.64355, 0, -3.6)
 
 [node name="MountFoot" type="MeshInstance3D" parent="Fixtures/TelescopeStation" groups=["walk_obstacle"]]
-position = Vector3(0.0, 0.36, 0.0)
+position = Vector3(0.65, 0.36, 0.24)
 mesh = SubResource("box_MountFoot")
 
 [node name="Sites" type="Node3D" parent="."]
+
+[node name="inner_jamb" type="Marker3D" parent="Sites"]
+unique_name_in_owner = true
+position = Vector3(-1.799, 0, 0.15)
+
+[node name="outer_jamb" type="Marker3D" parent="Sites"]
+unique_name_in_owner = true
+position = Vector3(-2.316, 0, 0.076)
 
 [node name="threshold" type="Marker3D" parent="Floor/Threshold"]
 unique_name_in_owner = true
@@ -170,12 +195,12 @@ gizmo_extents = 0.12
 
 [node name="room_entry" type="Marker3D" parent="Floor/Threshold"]
 unique_name_in_owner = true
-position = Vector3(0.0, 0.07, 0.42)
+position = Vector3(0.06, 0.07, 0.42)
 gizmo_extents = 0.12
 
 [node name="balcony_entry" type="Marker3D" parent="Floor/Threshold"]
 unique_name_in_owner = true
-position = Vector3(0.0, 0.07, -0.55)
+position = Vector3(-0.16, 0.07, -1.09)
 gizmo_extents = 0.12
 
 [node name="start" type="Marker3D" parent="Sites"]
@@ -205,17 +230,17 @@ gizmo_extents = 0.12
 
 [node name="base_stand" type="Marker3D" parent="Fixtures/Console"]
 unique_name_in_owner = true
-position = Vector3(0.78, -0.41, -0.12)
+position = Vector3(0.87, -0.41, -0.12)
 gizmo_extents = 0.12
 
 [node name="scope_stand" type="Marker3D" parent="Fixtures/TelescopeStation"]
 unique_name_in_owner = true
-position = Vector3(-0.55645, 0.0, -0.68)
+position = Vector3(1.05, 0, -0.35)
 gizmo_extents = 0.12
 
 [node name="remote_stand" type="Marker3D" parent="Fixtures/TelescopeStation"]
 unique_name_in_owner = true
-position = Vector3(-0.47645, 0.0, 0.13)
+position = Vector3(0.55, 0, 1.0)
 gizmo_extents = 0.12
 
 [node name="lamp" type="Marker3D" parent="Sites"]

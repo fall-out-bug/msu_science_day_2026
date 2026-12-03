@@ -56,6 +56,17 @@ func build(stage: Node3D) -> void:
 	tripod_center = _plate_vertex(PRINT_SIZE * 0.5, BEARING_DISTANCE)
 	_illustrate(stage, tripod, "BearingAndTripod", TRIPOD, 0)
 	project_tube()
+	var leg_depths := Vector3.ZERO
+	var tips := [Vector2(1140, 842), Vector2(1283, 806), Vector2(1418, 854)]
+	var lens: Camera3D = world.camera(&"balcony")
+	for i in tips.size():
+		var toe := tripod.to_global(Vector3(
+			(tips[i].x - PRINT_SIZE.x * 0.5) * ART_SCALE.x,
+			(PRINT_SIZE.y * 0.5 - tips[i].y) * ART_SCALE.y, 0
+		) * BEARING_DISTANCE / FOCAL_PIXELS)
+		var floor_point: Vector3 = world.floor_hit(world.project_point(toe, &"balcony"), &"balcony")
+		leg_depths[i] = lens.to_local(floor_point).z - lens.to_local(toe).z
+	tripod.material_override.set_shader_parameter("leg_depths", leg_depths)
 
 
 func _plate_depth(site: StringName) -> float:
@@ -74,14 +85,13 @@ func _plate_vertex(texel: Vector2, distance: float) -> Vector3:
 func _illustrate(
 	stage: Node3D, model: MeshInstance3D, label: String, image: Texture2D, priority: int
 ) -> void:
-	var ink := StandardMaterial3D.new()
-	ink.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	ink.cull_mode = BaseMaterial3D.CULL_DISABLED
-	ink.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://terrace.gdshader")
+	ink.set_shader_parameter("painting", image)
+	ink.set_shader_parameter("is_tripod", image == TRIPOD)
 	ink.render_priority = priority
-	ink.albedo_texture = image
 	model.material_override = ink
-	model.layers = 2
+	model.layers = 3
 	model.name = label
 	stage.add_child(model)
 
