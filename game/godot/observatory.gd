@@ -52,6 +52,7 @@ var editor_rows: Array[HBoxContainer] = []
 
 
 func _ready() -> void:
+	get_window().title = TITLE
 	journal.load_local()
 	_load_game()
 
@@ -586,6 +587,10 @@ func _show_workbench() -> void:
 	desk.add_child(study)
 	guide_speech = _label("", 18)
 	study.add_child(guide_speech)
+	# The longest photo comparison wraps to three lines at the workbench width.
+	guide_speech.custom_minimum_size.y = (
+		3 * guide_speech.get_line_height() + 2 * guide_speech.get_theme_constant("line_spacing")
+	)
 	guide_scheme = _label("", 17, TEAL)
 	study.add_child(guide_scheme)
 	_build_editor(study)

@@ -109,14 +109,27 @@ Godot 4.7.2 Standard через `Editor → Manage Export Templates`. Затем
 
 ```sh
 godot --headless --path game/godot --export-release macOS "$build_dir/Night of Discoveries.app"
+codesign --verify --deep --strict --verbose=2 "$build_dir/Night of Discoveries.app"
 open "$build_dir/Night of Discoveries.app"
 ```
 
+Для ZIP используйте тот же пресет. Проверяйте подпись после распаковки.
+
+```sh
+godot --headless --path game/godot --export-release macOS "$build_dir/night-of-discoveries.zip"
+ditto -x -k "$build_dir/night-of-discoveries.zip" "$build_dir/unpacked"
+codesign --verify --deep --strict --verbose=2 "$build_dir/unpacked/Night of Discoveries.app"
+```
+
+Godot использует `application/config/name` в имени исполняемого файла и PCK.
+Латинское имя `Night of Discoveries` позволяет штатно подписать пакет на
+macOS. Название в окне и игре задано на русском, сохранения по-прежнему
+лежат в каталоге `Science Day Godot Prototype`.
+
 PCK занимает около 135 МиБ. Его запуск проверен с заблокированной сетью.
-Приложение занимает около 300 МиБ. Локальный запуск проверен на Apple M4.
-У сборки отсутствуют действительная подпись приложения и нотарификация.
-Чтобы Gatekeeper разрешал обычное открытие скачанного приложения,
-его нужно подписать и нотарифицировать.
+Приложение занимает около 300 МиБ. Локальный запуск и проверка целостности
+ad-hoc подписи прошли на Apple M4. Для распространения через скачивание с
+обычным открытием через Gatekeeper нужны подпись Developer ID и нотарификация.
 
 Проверки кампании и карты прошли. Встроенный Godot Movie Maker записал
 сценарии `mouse`, `keyboard` и `resource-recovery` при 1280 × 720,
