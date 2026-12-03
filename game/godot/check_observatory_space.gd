@@ -32,6 +32,75 @@ func _key(key: Key, down: bool) -> void:
 	Input.flush_buffered_events()
 
 
+func _check_scale(nika, world) -> void:
+	var image: Image = nika.actor.texture.get_image()
+	var crown := PackedInt32Array()
+	var sole := PackedInt32Array()
+	for frame in 5:
+		var top := 256
+		var bottom := 0
+		for y in 256:
+			for x in 160:
+				if image.get_pixel(x + frame * 160, y).a > 0.6:
+					top = mini(top, y)
+					bottom = maxi(bottom, y + 1)
+		crown.append(top)
+		sole.append(bottom)
+	# Survey points on the neutral 1280 × 720 paintings, next to the walker.
+	var bench: MeshInstance3D = world.get_node("Fixtures/Bench")
+	var edge := bench.to_local(world.anchor(&"desk_stand"))
+	edge.x = bench.get_aabb().position.x
+	edge.y = bench.get_aabb().end.y
+	var tabletop: Vector2 = world.project_point(bench.to_global(edge), &"room")
+	_expect(tabletop.distance_to(Vector2(1031, 350)) < 8, "Worktop matches the painted edge")
+	var rail: MeshInstance3D = world.get_node("Structure/Parapet")
+	var railing: Vector3 = rail.to_global(Vector3.UP * rail.get_aabb().end.y)
+	var handrail: Vector2 = world.project_point(railing, &"balcony")
+	_expect(handrail.distance_to(Vector2(921, 420)) < 8, "Rail matches the painted handrail")
+	for site in [&"start", &"threshold", &"desk_stand", &"balcony_entry", &"remote_stand"]:
+		nika.world_feet = world.anchor(site)
+		nika.view = world.zone(nika.world_feet)
+		for frame in 5:
+			nika.walking = frame in [1, 2, 3]
+			nika.gesture = 1.0 if frame == 4 else 0.0
+			nika.stride = maxf(0, frame - 1) * 0.25
+			nika._pose()
+			var actor: Sprite2D = nika.actor
+			_expect(actor.frame == frame, "Measured the intended atlas frame")
+			var top := actor.transform * (actor.offset + Vector2(80, crown[frame]))
+			var floor_point := actor.transform * (actor.offset + Vector2(80, sole[frame]))
+			var expected: Vector2 = world.project_point(
+				nika.world_feet + Vector3.UP * 1.65, nika.view
+			)
+			var pose_drop: float = (crown[frame] - crown[0]) * absf(actor.scale.y)
+			_expect(
+				absf(top.y - expected.y - pose_drop) < 3 and absf(top.x - expected.x) < 3,
+				"Visible crown at 165 cm, adjusted for pose: %s/%d" % [site, frame]
+			)
+			_expect(absf(floor_point.y - nika.feet.y) < 2, "Soles touch the projected floor")
+	nika.world_feet = world.anchor(&"scope_stand")
+	nika.view = &"balcony"
+	nika.walking = false
+	nika.gesture = 0.0
+	for elevation in [-1, 0, 1]:
+		world.set_elevation(elevation)
+		nika._pose()
+		var ocular: Vector3 = world.anchor(&"eyepiece")
+		var ground := Vector3(ocular.x, 0, ocular.z)
+		_expect(
+			ground.distance_to(nika.world_feet) <= 0.25,
+			"Eyepiece within leaning distance of planted feet"
+		)
+		_expect(ocular.y >= 1.35 and ocular.y <= 1.54, "Eyepiece near standing eye level")
+		var eye: Vector2 = nika.actor.transform * (nika.actor.offset + Vector2(89, 42))
+		_expect(
+			eye.distance_to(world.project_anchor(&"eyepiece", &"balcony")) < 4,
+			"Painted eye meets the ocular"
+		)
+	world.set_elevation(0)
+	nika.new_shift()
+
+
 func _run() -> void:
 	if not ResourceLoader.exists("res://observatory_space.tscn"):
 		push_error("Missing shared observatory space")
@@ -46,6 +115,7 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	var world = scene.world
+	_check_scale(scene.nika, world)
 	var scope: Vector3 = world.anchor(&"telescope")
 	for view in [&"room", &"balcony"]:
 		_expect(world.visible_site(&"telescope", view), "Both cameras can see the same instrument")

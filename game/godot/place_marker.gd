@@ -1,6 +1,7 @@
 extends Button
 
 # The label stays clear of the object. Its fine leader ends on the object itself.
+var show_leader := true
 var pin := Vector2.ZERO
 var accent := Color("#ebc48a")
 
@@ -17,6 +18,8 @@ func _has_point(point: Vector2) -> bool:
 
 
 func _draw() -> void:
+	if not show_leader:
+		return
 	var active := is_hovered() or has_focus()
 	var edge := Vector2(clampf(pin.x, 6, size.x - 6), clampf(pin.y, 3, size.y - 3))
 	var ink := Color(accent, 0.96 if active else 0.72)

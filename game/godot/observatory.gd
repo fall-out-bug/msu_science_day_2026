@@ -154,7 +154,7 @@ func _build_room() -> void:
 	_fixed(room_actions, reset, Rect2(1075, 17, 169, 40))
 
 	door_button = _room_marker("На балкон", _open_terrace, &"door_sill", Vector2(-167, 29), Vector2(139, 43), GOLD)
-	eyepiece_button = _room_marker("К окуляру", _approach_scope, &"eyepiece", Vector2(-130, 9), Vector2(130, 39), TEAL)
+	eyepiece_button = _room_marker("К окуляру", _approach_scope, &"eyepiece", Vector2(-260, 9), Vector2(130, 39), TEAL)
 	receiver_button = _room_marker("Поиск по звуку", _approach_receiver, &"receiver_base", Vector2(-91, 58), Vector2(173, 39), TEAL)
 	computer = _room_marker("Разобрать снимки", _approach_desk, &"desk", Vector2(-91, 89), Vector2(201, 44), GOLD)
 
@@ -240,6 +240,9 @@ func _cross_door(view: StringName) -> void:
 func _order_actor() -> void:
 	if nika.view == &"balcony":
 		terrace.layers.set_walker(nika.world_feet)
+		var observing := nika.at_eyepiece()
+		terrace.mount.tube.material_override.set_shader_parameter("at_eyepiece", observing)
+		terrace.eyepiece_button.set("show_leader", not observing)
 		var toward_camera := world.camera(&"balcony").global_basis.z
 		toward_camera.y = 0.0
 		var nearer := toward_camera.dot(nika.world_feet - world.anchor(&"receiver")) > 0.0

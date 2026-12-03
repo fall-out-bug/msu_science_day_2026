@@ -59,7 +59,7 @@ size = Vector3(2.626, 0.8, 0.14)
 
 [sub_resource type="BoxMesh" id="box_Bench"]
 material = SubResource("Wood")
-size = Vector3(1.32, 0.86, 2.4)
+size = Vector3(1.32, 1.04, 2.4)
 
 [sub_resource type="BoxMesh" id="box_Console"]
 material = SubResource("Wood")
@@ -85,7 +85,7 @@ size = Vector3(0.22, 0.14, 0.12)
 material = SubResource("Metal")
 top_radius = 0.1
 bottom_radius = 0.10
-height = 1.755701
+height = 1.284740
 
 [node name="ObservatorySpace" type="Node3D"]
 script = ExtResource("1")
@@ -154,7 +154,7 @@ mesh = SubResource("box_WestParapet")
 [node name="Fixtures" type="Node3D" parent="."]
 
 [node name="Bench" type="MeshInstance3D" parent="Fixtures" groups=["walk_obstacle"]]
-position = Vector3(2.18, 0.43, 1.66)
+position = Vector3(2.18, 0.52, 1.66)
 mesh = SubResource("box_Bench")
 
 [node name="Console" type="MeshInstance3D" parent="Fixtures" groups=["walk_obstacle"]]
@@ -210,17 +210,17 @@ gizmo_extents = 0.12
 
 [node name="desk" type="Marker3D" parent="Fixtures/Bench"]
 unique_name_in_owner = true
-position = Vector3(-0.1358, 0.88984, -0.36)
+position = Vector3(-0.1358, 0.79984, -0.36)
 gizmo_extents = 0.12
 
 [node name="monitor" type="Marker3D" parent="Fixtures/Bench"]
 unique_name_in_owner = true
-position = Vector3(0.1323, 1.00619, -0.39)
+position = Vector3(0.1323, 0.91619, -0.39)
 gizmo_extents = 0.12
 
 [node name="desk_stand" type="Marker3D" parent="Fixtures/Bench"]
 unique_name_in_owner = true
-position = Vector3(-1.41, -0.43, 0.16)
+position = Vector3(-0.96, -0.52, 0.16)
 gizmo_extents = 0.12
 
 [node name="receiver_base" type="Marker3D" parent="Fixtures/Console"]
@@ -235,7 +235,7 @@ gizmo_extents = 0.12
 
 [node name="scope_stand" type="Marker3D" parent="Fixtures/TelescopeStation"]
 unique_name_in_owner = true
-position = Vector3(1.05, 0, -0.35)
+position = Vector3(1.064, 0, -0.085)
 gizmo_extents = 0.12
 
 [node name="remote_stand" type="Marker3D" parent="Fixtures/TelescopeStation"]
@@ -274,17 +274,17 @@ unique_name_in_owner = true
 
 [node name="objective" type="Marker3D" parent="Fixtures/TelescopeStation/telescope/Tube"]
 unique_name_in_owner = true
-position = Vector3(-0.67578, 0.41364, 0.48209)
+position = Vector3(-0.422647, 0.583632, -0.36)
 gizmo_extents = 0.12
 
 [node name="eyepiece" type="Marker3D" parent="Fixtures/TelescopeStation/telescope/Tube"]
 unique_name_in_owner = true
-position = Vector3(1.08363, 0.03566, -0.81361)
+position = Vector3(0.046999, -0.063375, 0.89)
 gizmo_extents = 0.12
 
 [node name="rear_cell" type="Marker3D" parent="Fixtures/TelescopeStation/telescope/Tube"]
 unique_name_in_owner = true
-position = Vector3(0.70256, -0.09237, -0.48052)
+position = Vector3(0.108855, -0.125707, 0.57)
 gizmo_extents = 0.12
 
 [node name="Cameras" type="Node3D" parent="."]
@@ -312,7 +312,6 @@ position = Vector3(0, 0, 0)
 mesh = SubResource("box_Remote")
 
 [node name="Optics" type="MeshInstance3D" parent="Fixtures/TelescopeStation/telescope/Tube"]
-position = Vector3(0.01339, 0.160635, 0.000785)
-rotation_order = 4
-rotation = Vector3(0.580302, 0, 1.218956)
+position = Vector3(-0.156896, 0.228963, 0.105000)
+rotation = Vector3(-0.919198, 0, 0.426519)
 mesh = SubResource("TubeBody")

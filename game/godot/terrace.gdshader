@@ -16,6 +16,7 @@ varying vec3 world_point;
 uniform vec3 walker_feet;
 uniform bool is_doorway = false;
 uniform bool is_tripod = false;
+uniform bool at_eyepiece = false;
 uniform vec3 leg_depths;
 uniform vec3 door_hinge;
 uniform vec3 door_tip;
@@ -64,6 +65,9 @@ void fragment() {
 				(offset > spread ? leg_depths.z : leg_depths.y));
 		}
 		vec3 horizontal = normalize(vec3(INV_VIEW_MATRIX[2].x, 0.0, INV_VIEW_MATRIX[2].z));
-		if (dot(base - walker_feet, horizontal) + depth_delta <= 0.0) { discard; }
+		// At contact the observer leans beyond her feet. The raised eyecup
+		// (the last part of the tube painting) passes in front of her cheek.
+		bool touching_face = at_eyepiece && UV.x > 0.86;
+		if (!touching_face && dot(base - walker_feet, horizontal) + depth_delta <= 0.0) { discard; }
 	}
 }

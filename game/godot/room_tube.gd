@@ -10,14 +10,24 @@ var last_rotation := INF
 
 func _ready() -> void:
 	texture = preload("res://assets/lab/room-tube.png")
+	var ink := ShaderMaterial.new()
+	ink.shader = preload("res://walk_occlusion.gdshader")
+	ink.set_shader_parameter("occlusion", preload("res://assets/lab/room-occlusion.svg"))
+	ink.set_shader_parameter("foot_y", world.project_anchor(&"scope_stand", &"room").y)
+	material = ink
 	var tube := world.tube
+	# Register three identifiable landmarks of the indoor illustration to the
+	# same 3D tube and bearing as on the balcony, including its handedness.
+	var eyecup := Vector2(431, 212)
+	var objective := Vector2(505, 160)
+	var bearing := Vector2(478, 210)
+	var registration := Transform2D(objective - eyecup, bearing - eyecup, eyecup).affine_inverse()
+	var eye := tube.to_local(world.anchor(&"eyepiece"))
+	var lens := tube.to_local(world.anchor(&"objective"))
 	var texture_coordinates := PackedVector2Array()
 	for corner: Vector2 in [Vector2.ZERO, Vector2(CROP.size.x, 0), CROP.size, Vector2(0, CROP.size.y)]:
-		var pixel := CROP.position + corner
-		# The far eyepiece and near objective set the depth along the inclined tube.
-		var fraction := clampf(inverse_lerp(431, 505, pixel.x), 0, 1)
-		var depth := lerpf(world.depth_of(&"eyepiece", &"room"), world.depth_of(&"objective", &"room"), fraction)
-		vertices.append(tube.to_local(world.on_depth(pixel, depth, &"room")))
+		var weights := registration * (CROP.position + corner)
+		vertices.append(eye + (lens - eye) * weights.x - eye * weights.y)
 		texture_coordinates.append(corner)
 	uv = texture_coordinates
 	_refresh()

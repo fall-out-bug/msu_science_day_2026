@@ -7,8 +7,12 @@ signal stepped
 
 const Space = preload("res://observatory_space.gd")
 const PACE := 1.65
-const HEIGHT := 1.62
-const ATLAS_FOOT := Vector2(80, 248)
+const HEIGHT := 1.65 # Standing height in metres.
+# Atlas edges at 60% opacity: sole y=249 in every pose, standing crown y=19.
+# Keep one ruler for all frames so bent knees and the laughing pose lower the head.
+const ATLAS_FOOT := Vector2(80, 249)
+const STANDING_PIXELS := 230.0
+const ATLAS_EYE := Vector2(89, 42)
 const ORBIT := "Ещё круг, и я сама выйду на орбиту."
 const FOCUS := "У окуляра крути кольцо потихоньку. Увидишь спиральные рукава — остановись."
 const BOUNCE := "Хи-хи. В самый угол!"
@@ -160,7 +164,7 @@ func advance_walk(delta: float) -> void:
 			last_order = 0
 		if (
 			view == &"room"
-			and world_feet.distance_to(world.anchor(&"desk_stand")) < 0.49
+			and world_feet.distance_to(world.anchor(&"desk_stand")) < 0.95
 			and read_time <= 0.0
 		):
 			_at_desk()
@@ -202,18 +206,28 @@ func _tick_star(delta: float) -> void:
 		star_time = -1.0
 
 
+func at_eyepiece() -> bool:
+	return view == &"balcony" and world_feet.distance_to(world.anchor(&"scope_stand")) < 0.04
+
+
 func _pose() -> void:
-	var head := world.project_point(world_feet + Vector3.UP * HEIGHT, view)
-	var height := (feet.y - head.y) / ATLAS_FOOT.y
-	var breath := 0.0
+	var crown := world.project_point(world_feet + Vector3.UP * HEIGHT, view)
+	var up := (crown - feet) / STANDING_PIXELS
+	var pixel_size := -up.y
 	if walking:
 		var cycle := fposmod(stride, 1.0)
 		actor.frame = [1, 2, 3, 2][int(cycle * 4.0)]
 	else:
 		actor.frame = 4 if gesture > 0.0 else 0
-		breath = sin(idle_time * 1.75) * 0.003
-	actor.scale = Vector2(facing * height, height * (1.0 + breath))
-	actor.position = feet
+		up *= 1.0 + sin(idle_time * 1.75) * 0.002
+	# Lean into the diagonal eyepiece from the accessible side of the tripod.
+	# Both soles stay planted while the upper body follows the actual tilted tube.
+	if not walking and at_eyepiece():
+		facing = -1
+		var eye_offset := ATLAS_EYE - ATLAS_FOOT
+		var ocular := world.project_anchor(&"eyepiece", view)
+		up = (ocular - feet - Vector2.RIGHT * facing * pixel_size * eye_offset.x) / -eye_offset.y
+	actor.transform = Transform2D(Vector2.RIGHT * facing * pixel_size, -up, feet)
 
 
 func _draw() -> void:
