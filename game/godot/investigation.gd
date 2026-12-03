@@ -178,6 +178,7 @@ var camera := []
 var pack_root := ASSETS
 var checkpoint_path := SAVE_PATH
 var save_warning := ""
+var journal_session_id := ""
 var _preserve_save := false
 
 
@@ -385,9 +386,10 @@ func label_count() -> int:
 	return count
 
 
-func reset() -> void:
+func reset(new_journal_session_id := "") -> void:
 	dispatch("RESET")
 	view = INTRO
+	journal_session_id = new_journal_session_id
 	sample_index = 0
 	trial_choice = ""
 	found_ids.clear()
@@ -397,6 +399,7 @@ func reset() -> void:
 
 
 func restore_progress() -> String:
+	journal_session_id = ""
 	if not FileAccess.file_exists(checkpoint_path):
 		return ""
 	var saved: Variant = JSON.parse_string(FileAccess.get_file_as_string(checkpoint_path))
@@ -413,6 +416,9 @@ func restore_progress() -> String:
 		return error
 	_preserve_save = false
 	save_warning = ""
+	var saved_session_id: Variant = saved.get("journalSessionId")
+	if saved_session_id is String:
+		journal_session_id = saved_session_id
 	if saved.view != INTRO:
 		view = saved.view
 		sample_index = int(saved.sample)
@@ -513,6 +519,7 @@ func save_progress() -> void:
 		"schema": 2,
 		"campaign": campaign.serialize(),
 		"view": view,
+		"journalSessionId": journal_session_id,
 		"sample": sample_index,
 		"trial": trial_choice,
 		"found": Array(found_ids),

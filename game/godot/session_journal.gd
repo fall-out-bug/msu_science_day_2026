@@ -101,16 +101,21 @@ func start(game_version: String, protocol_version: String) -> String:
 	return shift.sessionId
 
 
-func restore(game_version: String, protocol_version: String) -> String:
+func restore(game_version: String, protocol_version: String, session_id: String) -> String:
+	if has_open_shift(game_version, protocol_version, session_id):
+		return session_id
+	return start(game_version, protocol_version)
+
+
+func has_open_shift(game_version: String, protocol_version: String, session_id: String) -> bool:
 	var shift := _latest()
-	if (
+	return (
 		not shift.is_empty()
 		and not shift.closed
+		and shift.sessionId == session_id
 		and shift.gameVersion == game_version
 		and shift.protocolVersion == protocol_version
-	):
-		return shift.sessionId
-	return start(game_version, protocol_version)
+	)
 
 
 func record(type: String, detail := {}) -> bool:

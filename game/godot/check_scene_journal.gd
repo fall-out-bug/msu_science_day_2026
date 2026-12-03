@@ -50,6 +50,8 @@ func run(check: SceneTree) -> void:
 	_check_error_codes(check, checkpoint + ".errors")
 	if check.failed:
 		return
+	var first_save := FileAccess.get_file_as_string(checkpoint)
+	var first_journal := FileAccess.get_file_as_string(journal_path)
 	var saved_hash := FileAccess.get_sha256(checkpoint)
 	var journal_hash := FileAccess.get_sha256(journal_path)
 	await check._activate("Новая смена")
@@ -83,7 +85,98 @@ func run(check: SceneTree) -> void:
 		current.sessionId != previous.sessionId and current.events[0].type == "session_started",
 		"Новая смена получает новый идентификатор"
 	)
-	await _unavailable_storage(check, checkpoint)
+	await _play_second_shift(check, previous, current)
+	if not check.failed:
+		await _check_mismatched_shifts(check, first_save, first_journal)
+	if not check.failed:
+		await _unavailable_storage(check, checkpoint)
+
+
+func _play_second_shift(check: SceneTree, previous: Dictionary, current: Dictionary) -> void:
+	var checkpoint: String = check.checkpoint
+	var journal_path := checkpoint + ".journal"
+	var saved_hash := FileAccess.get_sha256(checkpoint)
+	var journal_hash := FileAccess.get_sha256(journal_path)
+	await _reopen(check, checkpoint, journal_path)
+	check._expect(
+		(
+			FileAccess.get_sha256(checkpoint) == saved_hash
+			and FileAccess.get_sha256(journal_path) == journal_hash
+		),
+		"Перезапуск после сброса сохраняет ещё не начатую смену"
+	)
+	await check._activate("Помочь Нике")
+	var started: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(journal_path))
+	check._expect(
+		started.sessions.size() == 2 and started.sessions.back().sessionId == current.sessionId,
+		"После перезапуска начать уже открытую вторую смену"
+	)
+	if check.failed:
+		return
+	var resumed: Dictionary = started.sessions.back()
+	check._expect(
+		(
+			resumed.events.slice(0, current.events.size()) == current.events
+			and resumed.events.size() == current.events.size() + 1
+			and resumed.events.back().detail == {"phase": "story"}
+		),
+		"Продолжить журнал со вступления без дубля"
+	)
+	await check._activate("Найти галактики на карте")
+	check._expect(
+		check._find(check.scene, "Снимки задания · 0 из 4", true) != null,
+		"Второй игрок видит пустую выборку"
+	)
+	await check._collect()
+	await check._try_tutorial()
+	await check._activate("Messier 85")
+	await check._activate("Гладкая")
+	check._expect(
+		check._find(check.scene, "Размечено 1 из 4", true) != null,
+		"Второй игрок разметил первый снимок с нуля"
+	)
+	await _reopen(check, checkpoint, journal_path)
+	await check._activate("Продолжить смену")
+	check._expect(
+		(
+			check._find(check.scene, "Размечено 1 из 4", true) != null
+			and check._saved_campaign().labels.child_m85 == "smooth"
+		),
+		"После перезапуска восстановить метку второго игрока"
+	)
+	var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(journal_path))
+	check._expect(stored.sessions.size() == 2, "Оставить в журнале ровно две смены")
+	if stored.sessions.size() != 2:
+		return
+	var second: Dictionary = stored.sessions[1]
+	var labels: Array = (
+		second
+		. events
+		. filter(func(event): return event.type == "label_set")
+		. map(func(event): return event.detail)
+	)
+	var collected: Array = second.events.filter(
+		func(event): return event.type == "map_target_collected"
+	)
+	check._expect(stored.sessions[0] == previous, "Сохранить закрытый журнал первого игрока")
+	(
+		check
+		. _expect(
+			(
+				second.sessionId == current.sessionId
+				and not second.closed
+				and collected.size() == 4
+				and (
+					labels
+					== [
+						{"phase": "tutorial", "imageId": "tutorial_ic2006", "after": "spiral"},
+						{"imageId": "child_m85", "after": "smooth"},
+					]
+				)
+			),
+			"Сохранить отдельные действия второго игрока в той же смене"
+		)
+	)
 
 
 func _check_resume_events(check: SceneTree, before: Dictionary, path: String) -> void:
@@ -97,6 +190,62 @@ func _check_resume_events(check: SceneTree, before: Dictionary, path: String) ->
 	check._expect(
 		phases == ["final"],
 		"Записать восстановленный финал без вступления при продолжении и возврате из «О проекте»"
+	)
+
+
+func _check_mismatched_shifts(check: SceneTree, first_save: String, first_journal: String) -> void:
+	var checkpoint: String = check.checkpoint
+	var second_save := FileAccess.get_file_as_string(checkpoint)
+	var second_journal := FileAccess.get_file_as_string(checkpoint + ".journal")
+	var legacy: Dictionary = JSON.parse_string(second_save)
+	legacy.erase("journalSessionId")
+	await _resume_separately(check, "old-journal", second_save, first_journal, "labels")
+	await _resume_separately(check, "old-save", first_save, second_journal, "final")
+	await _resume_separately(check, "legacy", JSON.stringify(legacy), second_journal, "labels")
+
+
+func _resume_separately(
+	check: SceneTree, suffix: String, progress: String, history: String, view: String
+) -> void:
+	var checkpoint: String = check.checkpoint + "." + suffix
+	var journal_path := checkpoint + ".journal"
+	for pair in [[checkpoint, progress], [journal_path, history]]:
+		var file := FileAccess.open(pair[0], FileAccess.WRITE)
+		file.store_string(pair[1])
+		file.close()
+	var previous: Dictionary = JSON.parse_string(history)
+	await _reopen(check, checkpoint, journal_path)
+	await check._activate("Продолжить смену")
+	var stored: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(journal_path))
+	check._expect(
+		stored.sessions.size() == previous.sessions.size() + 1,
+		"Открыть отдельную запись журнала при несовпадении: " + suffix
+	)
+	if check.failed:
+		return
+	for index in previous.sessions.size():
+		var earlier: Dictionary = previous.sessions[index]
+		earlier.closed = true
+		check._expect(stored.sessions[index] == earlier, "Сохранить прежние события: " + suffix)
+	var saved: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(checkpoint))
+	var former: Dictionary = JSON.parse_string(progress)
+	var latest: Dictionary = stored.sessions.back()
+	check._expect(
+		(
+			saved.view == view
+			and saved.found == former.found
+			and saved.campaign.state.labels == former.campaign.state.labels
+			and saved.campaign.state.current == former.campaign.state.current
+		),
+		"Продолжить исходный игровой прогресс: " + suffix
+	)
+	check._expect(
+		(
+			saved.get("journalSessionId") == latest.sessionId
+			and not latest.closed
+			and latest.events.back().detail == {"phase": view}
+		),
+		"Привязать сохранение к новой записи: " + suffix
 	)
 
 

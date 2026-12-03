@@ -18,6 +18,7 @@ const PHASES := {
 var path := SessionJournal.PATH
 var export_directory := OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
 var _session: SessionJournal
+var _session_id := ""
 var _active := false
 var _last_phase := ""
 
@@ -36,11 +37,13 @@ func record(type: String, detail := {}) -> bool:
 	return _active and _session.record(type, detail)
 
 
-func reset() -> void:
-	record("session_reset")
-	_session.start(GAME_VERSION, CampaignSession.PROTOCOL)
+func reset(previous_session_id := "") -> String:
+	if _session.has_open_shift(GAME_VERSION, CampaignSession.PROTOCOL, previous_session_id):
+		_session.record("session_reset")
+	_session_id = _session.start(GAME_VERSION, CampaignSession.PROTOCOL)
 	_active = true
 	_last_phase = ""
+	return _session_id
 
 
 func perform(
@@ -55,7 +58,9 @@ func perform(
 	var current: Dictionary = investigation.campaign.state
 	match action:
 		"START", "RESUME":
-			_begin(action == "RESUME")
+			investigation.journal_session_id = _begin(
+				action == "RESUME", investigation.journal_session_id
+			)
 		"SET_LABEL":
 			var detail := {"imageId": payload.id, "after": payload.label}
 			if previous_label != null:
@@ -135,15 +140,17 @@ func add_panel(
 	export_button.grab_focus()
 
 
-func _begin(resume: bool) -> void:
+func _begin(resume: bool, expected_session_id: String) -> String:
 	if _active:
-		return
+		return _session_id
 	_active = true
-	if resume:
-		_session.restore(GAME_VERSION, CampaignSession.PROTOCOL)
-	else:
-		_session.start(GAME_VERSION, CampaignSession.PROTOCOL)
-		enter("intro")
+	_session_id = _session.restore(GAME_VERSION, CampaignSession.PROTOCOL, expected_session_id)
+	if not resume:
+		if _session_id == expected_session_id:
+			_last_phase = "intro"
+		else:
+			enter("intro")
+	return _session_id
 
 
 func _experiment(run: Dictionary, scope: String) -> Dictionary:

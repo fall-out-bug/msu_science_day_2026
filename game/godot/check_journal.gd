@@ -62,7 +62,10 @@ func _round_trip() -> bool:
 	_expect(not journal.record("help_opened", {123: true}), "Reject non-string field names")
 
 	var resumed: RefCounted = journal_script.new(path)
-	_expect(resumed.restore(GAME, PROTOCOL) == session, "Continue the same shift after reopening")
+	_expect(
+		resumed.restore(GAME, PROTOCOL, session) == session,
+		"Continue the same shift after reopening"
+	)
 	_expect(
 		resumed.record("label_set", {"imageId": "child_m85", "after": "smooth"}), "Record label"
 	)
@@ -108,11 +111,12 @@ func _round_trip() -> bool:
 	)
 	_expect(first.channel == "desktop" and first.startedAt > 0, "Timestamp the shift")
 	var reopened: RefCounted = journal_script.new(path)
-	_expect(reopened.restore(GAME, PROTOCOL) != next, "A closed shift cannot be reopened")
+	_expect(reopened.restore(GAME, PROTOCOL, next) != next, "A closed shift cannot be reopened")
 	var mismatch: RefCounted = journal_script.new(path)
 	var prior: String = mismatch.diagnostics().sessionId
 	_expect(
-		mismatch.restore(GAME, "other-protocol") != prior, "Start separately after protocol change"
+		mismatch.restore(GAME, "other-protocol", prior) != prior,
+		"Start separately after protocol change"
 	)
 	DirAccess.remove_absolute(path)
 	DirAccess.remove_absolute(output)
@@ -209,7 +213,8 @@ func _write_failure() -> bool:
 	_expect(journal.diagnostics().storage == "disk", "Clear memory-only mode on successful write")
 	var restarted: RefCounted = journal_script.new(path)
 	_expect(
-		restarted.restore(GAME, PROTOCOL) == session, "Persist original shift after storage returns"
+		restarted.restore(GAME, PROTOCOL, session) == session,
+		"Persist original shift after storage returns"
 	)
 	_expect(restarted.diagnostics().warning.is_empty(), "Clear warning after recovery")
 	DirAccess.remove_absolute(path)
@@ -230,7 +235,7 @@ func _invalid_storage() -> bool:
 	file.store_string(invalid)
 	file.close()
 	var reopened: RefCounted = journal_script.new(path)
-	reopened.restore(GAME, PROTOCOL)
+	reopened.restore(GAME, PROTOCOL, "")
 	_expect(
 		not reopened.diagnostics().warning.is_empty(), "Report malformed previously stored data"
 	)

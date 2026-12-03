@@ -150,8 +150,12 @@ func _open_current() -> void:
 			return
 		investigation.view = "briefing"
 		_checkpoint()
-	elif investigation.campaign.state.phase == "intro" and not _perform("RESUME"):
-		return
+	elif investigation.campaign.state.phase == "intro":
+		var saved_session_id := investigation.journal_session_id
+		if not _perform("RESUME"):
+			return
+		if investigation.journal_session_id != saved_session_id:
+			_checkpoint()
 	journal.enter(investigation.view)
 	match investigation.view:
 		"map":
@@ -870,8 +874,7 @@ func _restart() -> void:
 	if is_instance_valid(sky):
 		sky.queue_free()
 		sky = null
-	investigation.reset()
-	journal.reset()
+	investigation.reset(journal.reset(investigation.journal_session_id))
 	_show_room()
 
 
