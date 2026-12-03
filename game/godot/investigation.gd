@@ -71,7 +71,7 @@ const REVIEW_BRIEFING := (
 )
 const REPAIR_BRIEFING := (
 	"Ника · Сначала проверим старые метки в обучающей выборке. "
-	+ "Ошибки в них могут повлиять на ответы модели."
+	+ "Если исправить метки и оставить те же снимки и схему сети, изменятся ли ответы?"
 )
 const WORKBENCH_ACTION_LABELS := {
 	"bridge": "Посмотреть готовую сеть",
@@ -97,13 +97,14 @@ const GUIDE_BRIEFINGS := {
 		+ "Выбери, что изменить — число свёрток, состав или порядок слоёв."
 	),
 	"independent-observe": "Ника · Сравни ответы на трёх снимках. Счёт может остаться прежним.",
-	"complete": "Ника · Ты сравнил сети. Можно изменить схему и снова проверить ответы."
+	"complete": "Ника · Перепутала ли сеть какие-нибудь классы? Загляни в «Ошибки и метрики»."
 }
 const FINAL_EXPLANATION := (
-	"Ника · Ты собрал и разметил снимки, проверил предсказания и сравнил две схемы. "
-	+ "Так работают в Data Science — науке о данных. Эти три итоговых снимка исключили из "
-	+ "обучения. Они были заранее известны авторам. Три примера не дают надёжной оценки "
-	+ "качества модели на других галактиках."
+	"Ника · Ты сам разметил четыре снимка для обучения. Чтобы понять, поможет ли модель разобрать "
+	+ "архив, мы сравнили её ответы после проверки меток и смены схемы. "
+	+ "Так работают в Data Science — науке о данных. Для сравнения взяли три проверочных снимка. "
+	+ "Три итоговых были известны авторам, а сеть на них не училась. "
+	+ "По этим примерам рано судить о качестве сортировки всего архива."
 )
 const CREDITS := [
 	(
@@ -214,10 +215,16 @@ func dispatch(action: String, payload := {}) -> String:
 
 func guide_briefing() -> String:
 	var state := campaign.state
+	if state.cnnGuide == "complete" and not state.current:
+		return "Ника · Проверь схему, чтобы сравнить ответы."
 	if state.cnnGuide != "bridge":
 		return GUIDE_BRIEFINGS.get(state.cnnGuide, "")
-	var before: Dictionary = state.baseline.result.review
-	var after: Dictionary = state.correctedReview.result.review
+	var baseline: Dictionary = state.baseline
+	var corrected: Dictionary = state.correctedReview
+	if baseline.labelKey == corrected.labelKey and baseline.architecture == corrected.architecture:
+		return "Ника · Ты подтвердил старые метки. Данные и ответы сети остались прежними."
+	var before: Dictionary = baseline.result.review
+	var after: Dictionary = corrected.result.review
 	return bridge_briefing(before.correct, after.correct, after.total)
 
 
@@ -307,11 +314,18 @@ func comparison_text(title: String, previous: Dictionary, current: Dictionary) -
 			)
 		)
 	lines.append("Совпадения со справочными метками: %d/3 → %d/3." % [a.correct, b.correct])
-	if previous.architecture != current.architecture and previous.labelKey == current.labelKey:
+	var same_architecture: bool = previous.architecture == current.architecture
+	var same_labels: bool = previous.labelKey == current.labelKey
+	var comparison_context := ""
+	if same_architecture and not same_labels:
+		comparison_context = "Метки другие, а снимки и схема те же."
+	elif same_labels and not same_architecture:
+		comparison_context = "Снимки и метки те же."
+	if not comparison_context.is_empty():
 		var observation := "На этих снимках ответы сети остались прежними."
 		if not changed_photos.is_empty():
 			observation = "Для %s сеть теперь отвечает иначе." % ", ".join(changed_photos)
-		lines.append("Ника · Снимки и метки те же. " + observation)
+		lines.append("Ника · %s %s" % [comparison_context, observation])
 	return "\n".join(lines)
 
 
