@@ -32,6 +32,35 @@ func _key(key: Key, down: bool) -> void:
 	Input.flush_buffered_events()
 
 
+func _hover(pixel: Vector2) -> void:
+	var motion := InputEventMouseMotion.new()
+	motion.position = pixel
+	motion.global_position = pixel
+	root.push_input(motion, true)
+
+
+func _check_place_names(scene: Control) -> void:
+	var marker: Button = scene.receiver_button
+	var other: Button = scene.eyepiece_button
+	_hover(Vector2(650, 540))
+	_expect(is_zero_approx(marker.self_modulate.a), "Idle place keeps only its pin")
+	_hover(marker.global_position + Vector2(marker.get("pin")))
+	_expect(marker.self_modulate.a > 0.99, "Hovering the receiver reveals its name")
+	_hover(Vector2(650, 540))
+	_expect(is_zero_approx(marker.self_modulate.a), "Leaving a place folds away its card")
+	marker.grab_focus()
+	_expect(marker.self_modulate.a > 0.99, "Keyboard focus reveals the name")
+	scene.sound_button.grab_focus()
+	_key(KEY_H, true)
+	_key(KEY_H, false)
+	await process_frame
+	_expect(marker.self_modulate.a > 0.99 and other.self_modulate.a > 0.99, "H reveals both names")
+	# Let the production timer expire on the next tick.
+	scene.place_hint_timer.start(0.01)
+	await create_timer(0.05).timeout
+	_expect(is_zero_approx(marker.self_modulate.a), "Temporary place names expire")
+
+
 func _check_scale(nika, world) -> void:
 	var image: Image = nika.actor.texture.get_image()
 	var crown := PackedInt32Array()
@@ -115,6 +144,7 @@ func _run() -> void:
 	root.add_child(scene)
 	await process_frame
 	var world = scene.world
+	await _check_place_names(scene)
 	_check_scale(scene.nika, world)
 	var scope: Vector3 = world.anchor(&"telescope")
 	for view in [&"room", &"balcony"]:
@@ -142,7 +172,7 @@ func _run() -> void:
 	var nika = scene.nika
 	_click(Vector2(245, 500))
 	_expect(nika.route.is_empty(), "A click on the console bag must not start a walk")
-	_click(scene.eyepiece_button.get_global_rect().get_center())
+	_click(scene.eyepiece_button.global_position + scene.eyepiece_button.pin)
 	for frame in 8:
 		nika.advance_walk(1.0 / 60.0)
 	_click(Vector2(630, 603))
@@ -152,7 +182,7 @@ func _run() -> void:
 		nika.feet.distance_to(Vector2(630, 603)) < 1.0 and scene.room.visible,
 		"Floor click cancels the eyepiece action"
 	)
-	_click(scene.eyepiece_button.get_global_rect().get_center())
+	_click(scene.eyepiece_button.global_position + scene.eyepiece_button.pin)
 	var previous: Vector3 = scene.nika.world_feet
 	var crossed := false
 	for frame in 450:
@@ -182,7 +212,7 @@ func _run() -> void:
 	scene._close_eyepiece()
 	_click(Vector2(700, 490))
 	_expect(nika.route.is_empty(), "Click on parapet masonry cannot move the walker")
-	_click(scene.terrace.door_button.get_global_rect().get_center())
+	_click(scene.terrace.door_button.global_position + scene.terrace.door_button.pin)
 	for frame in 360:
 		scene.nika.advance_walk(1.0 / 60.0)
 		if scene.nika.route.is_empty():
@@ -206,7 +236,7 @@ func _run() -> void:
 	nika._process(0.2)
 	_expect(nika.world_feet.is_equal_approx(released_at), "Release stops walking")
 	# Reversing immediately outside must go back through the same painted sill.
-	_click(scene.terrace.door_button.get_global_rect().get_center())
+	_click(scene.terrace.door_button.global_position + scene.terrace.door_button.pin)
 	for frame in 180:
 		nika.advance_walk(1.0 / 60.0)
 		if nika.view == &"room":

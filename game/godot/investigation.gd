@@ -178,6 +178,7 @@ var sample_index := 0
 var trial_choice := ""
 var camera := []
 var pack_root := ASSETS
+var night_pass := preload("res://night_pass.gd").new()
 var checkpoint_path := SAVE_PATH
 var save_warning := ""
 var journal_session_id := ""
@@ -419,6 +420,7 @@ func restore_progress() -> String:
 		return error
 	_preserve_save = false
 	save_warning = ""
+	night_pass.restore(saved.get("nightPass"))
 	var saved_session_id: Variant = saved.get("journalSessionId")
 	if saved_session_id is String:
 		journal_session_id = saved_session_id
@@ -556,6 +558,7 @@ func save_progress() -> void:
 		"found": Array(found_ids),
 		"measurements": measurements,
 		"camera": camera,
+		"nightPass": night_pass.snapshot(),
 	}
 	file.store_string(JSON.stringify(snapshot))
 	file.flush()

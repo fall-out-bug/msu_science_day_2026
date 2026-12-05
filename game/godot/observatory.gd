@@ -32,8 +32,10 @@ const Space = preload("res://observatory_space.gd")
 var investigation := Investigation.new()
 var journal := ObservatoryJournal.new()
 var room: Control
+var place_hint_timer := Timer.new()
 var room_actions: Control
 var nika: NikaWalk
+var exposure := preload("res://night_exposure.gd").new()
 var night_audio := NightAudio.new()
 var terrace: Terrace
 var door_button: Button
@@ -185,6 +187,29 @@ func _build_room() -> void:
 	terrace.drive_changed.connect(night_audio.set_drive_speed)
 	terrace.sound_requested.connect(_toggle_sound)
 	terrace.sound_button.text = sound_button.text
+	add_child(exposure)
+	exposure.setup(self)
+	place_hint_timer.one_shot = true
+	place_hint_timer.wait_time = 4.8
+	add_child(place_hint_timer)
+	place_hint_timer.timeout.connect(get_tree().call_group.bind(&"place_markers", &"reveal", false))
+	_add_places_help(room_actions, Vector2(26, 626))
+	_add_places_help(terrace.hints, Vector2(26, 20))
+
+
+func _add_places_help(parent: Control, at: Vector2) -> void:
+	var help := _button("Показать места", _reveal_places)
+	help.add_theme_font_size_override("font_size", 16)
+	help.tooltip_text = "Подсветить предметы на несколько секунд (H)"
+	_fixed(parent, help, Rect2(at, Vector2(159, 36)))
+
+
+func _reveal_places() -> void:
+	if terrace.is_visible_in_tree():
+		terrace._reveal_hints()
+	get_tree().call_group(&"place_markers", &"reveal", true)
+	place_hint_timer.start()
+
 
 
 func _room_marker(title: String, action: Callable, site: StringName, offset: Vector2, extent: Vector2, tint: Color) -> Button:
@@ -261,9 +286,7 @@ func _show_room() -> void:
 	eyepiece_button.queue_redraw()
 	warning.text = investigation.save_warning
 	if investigation.view == Investigation.INTRO:
-		room_line = (
-			"Найдём Messier 85? Телескоп на балконе. У окуляра выбери «Найти галактику». Снимок разберём за компьютером."
-		)
+		room_line = exposure.room_note()
 		computer.text = "Разобрать снимки"
 	elif investigation.campaign.state.phase == "intro":
 		room_line = "Снимки и твои метки остались на столе. Продолжим?"
@@ -360,6 +383,7 @@ func _listen_to_photo(etude: bool) -> void:
 func _toggle_sound() -> void:
 	muted = not muted
 	night_audio.set_muted(muted)
+	exposure.set_muted(muted)
 	sound_button.text = "Звук выключен" if muted else "Звук включён"
 	if is_instance_valid(terrace):
 		terrace.sound_button.text = sound_button.text
@@ -1230,6 +1254,11 @@ func _drop_panel() -> void:
 
 
 func _unhandled_key_input(event: InputEvent) -> void:
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_H:
+		if is_instance_valid(terrace) and (room_actions.is_visible_in_tree() or terrace.is_visible_in_tree()):
+			_reveal_places()
+			get_viewport().set_input_as_handled()
+			return
 	if is_instance_valid(modal_shade) and event.is_action_pressed("ui_cancel"):
 		_show_room()
 		get_viewport().set_input_as_handled()

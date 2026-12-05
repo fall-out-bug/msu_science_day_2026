@@ -911,6 +911,8 @@ func _press_button(button: Button, text: String) -> void:
 		)
 	if mode == "mouse":
 		var point := button.get_global_rect().get_center()
+		if button.is_in_group(&"place_markers"):
+			point = button.global_position + Vector2(button.get("pin"))
 		_mouse_move(point)
 		_mouse_button(point, true)
 		_mouse_button(point, false)

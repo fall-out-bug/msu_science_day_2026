@@ -213,6 +213,10 @@ unique_name_in_owner = true
 position = Vector3(-0.1358, 0.79984, -0.36)
 gizmo_extents = 0.12
 
+[node name="field_plan" type="Marker3D" parent="Fixtures/Bench"]
+unique_name_in_owner = true
+position = Vector3(0.03678, 0.441288, -0.280561)
+
 [node name="monitor" type="Marker3D" parent="Fixtures/Bench"]
 unique_name_in_owner = true
 position = Vector3(0.1323, 0.91619, -0.39)
@@ -227,6 +231,14 @@ gizmo_extents = 0.12
 unique_name_in_owner = true
 position = Vector3(0.32863, 0.45286, -0.36)
 gizmo_extents = 0.12
+
+[node name="shutter_base" type="Marker3D" parent="Fixtures/Console"]
+unique_name_in_owner = true
+position = Vector3(0.538332, 0.452857, -0.36)
+
+[node name="shutter_stand" type="Marker3D" parent="Fixtures/Console"]
+unique_name_in_owner = true
+position = Vector3(1.119883, -0.41, -0.122982)
 
 [node name="base_stand" type="Marker3D" parent="Fixtures/Console"]
 unique_name_in_owner = true
@@ -262,6 +274,10 @@ gizmo_extents = 0.12
 unique_name_in_owner = true
 position = Vector3(0.068087, 0.786304, 0.139436)
 gizmo_extents = 0.12
+
+[node name="shutter_remote" type="Marker3D" parent="Fixtures/TelescopeStation"]
+unique_name_in_owner = true
+position = Vector3(0.055688, 0.786304, 0.366941)
 
 [node name="telescope" type="Marker3D" parent="Fixtures/TelescopeStation"]
 unique_name_in_owner = true
