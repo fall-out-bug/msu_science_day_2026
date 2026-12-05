@@ -56,15 +56,19 @@
 
 ## Для разработчиков
 
+[Настольная версия на Godot](game/godot/README.md) находится в `game/godot`.
+В README игры описаны подготовка данных, запуск из исходников и экспорт.
+
 [Дизайн-документы, схемы и обзоры](https://sd2026.beetles.family/design/)
 собираются из `docs/` и автоматически обновляются после изменений в `main`.
 Markdown, HTML и схемы Mermaid публикуются с устойчивыми ссылками;
 исторические материалы сохраняют свои редакции.
 [Как добавить материал и проверить публикацию](tools/design-site/README.md).
 
-Игра написана на JavaScript, HTML и CSS. Для запуска исходников достаточно
-открыть [`designlab/galaxy-shift/index.html`](designlab/galaxy-shift/index.html)
-в браузере. Сборка и научные расчёты выполняются отдельно.
+Браузерная версия написана на JavaScript, HTML и CSS. Для запуска исходников
+достаточно открыть в браузере
+[`designlab/galaxy-shift/index.html`](designlab/galaxy-shift/index.html).
+Сборка и научные расчёты выполняются отдельно.
 
 [Исходники, сборка и проверки](designlab/galaxy-shift/README.md)
 · [Дизайн игры](docs/design-2026-10-09/night-of-discoveries.md)

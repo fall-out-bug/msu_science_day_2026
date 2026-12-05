@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+  <!-- One grey level corresponds to 800/255 pixels of projected floor depth. -->
+  <defs>
+    <linearGradient id="console" gradientUnits="userSpaceOnUse" x1="0" x2="300">
+      <stop stop-color="#bcbcbc"/><stop offset="1" stop-color="#999999"/>
+    </linearGradient>
+    <linearGradient id="desk" gradientUnits="userSpaceOnUse" x1="921" x2="1240">
+      <stop stop-color="#949494"/><stop offset="1" stop-color="#ffffff"/>
+    </linearGradient>
+  </defs>
+  <!-- Door surround and the face of the room-side jambs. -->
+  <path fill="#939393" d="M0 0H341V465L0 464ZM386 0H396V421L365 448H347V0H359V405L386 391ZM638 0H1280V458H638Z"/>
+  <!-- Cabinet top, shelves, bag and instrument case beside the door. -->
+  <path fill="url(#console)" d="M0 299L288 282L299 285V297L290 301V347L281 351V329L264 329L257 345L253 328L237 332L230 355L211 354L201 353V507L188 512L185 476V528L145 553L84 565L81 570L55 570L53 577L0 592Z"/>
+  <path fill="#a5a5a5" d="M201 398Q220 382 245 389L262 401L278 478Q280 499 263 507L236 517L202 512Z"/>
+  <!-- The near edge of the long worktop and its solid banks of drawers. -->
+  <path fill="url(#desk)" d="M921 292L940 289L948 290L951 286L972 287L986 287L987 168L1094 157L1100 157L1102 160L1228 145L1242 143L1245 153L1251 139L1251 129L1266 121L1280 117V720H1168V629L1135 610V720H1083V701L1079 700V637L1025 561V373L1012 364V499L1002 496V355L982 345V497L969 493V336L940 318V467L931 464V312L922 307Z"/>
+</svg>
